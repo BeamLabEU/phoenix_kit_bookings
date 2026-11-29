@@ -35,41 +35,58 @@ defmodule PhoenixKitBookings.Web.Admin.SettingsLive do
 
   @impl true
   def handle_event("save", %{"settings" => params}, socket) do
-    if Policy.manage_all?(socket.assigns[:phoenix_kit_current_scope]) do
-      enabled = params["user_services_enabled"] == "true"
-      max = parse_max(params["max_services_per_user"])
+    notify_email = params |> Map.get("notify_email") |> trimmed()
 
-      Settings.update_boolean_setting_with_module(
-        "bookings_user_services_enabled",
-        enabled,
-        "bookings"
-      )
+    cond do
+      not Policy.manage_all?(socket.assigns[:phoenix_kit_current_scope]) ->
+        {:noreply, socket}
 
-      Settings.update_setting_with_module(
-        "bookings_max_services_per_user",
-        Integer.to_string(max),
-        "bookings"
-      )
+      # A typo here silently stops the regular-slot warnings, so a value that
+      # cannot be an address is refused before anything is saved.
+      notify_email != "" and not Regex.match?(~r/\A[^\s@]+@[^\s@]+\.[^\s@]+\z/, notify_email) ->
+        {:noreply,
+         put_flash(socket, :error, gettext("The notification address is not a valid email."))}
 
-      notify_email = String.trim(params["notify_email"] || "")
-
-      Settings.update_setting_with_module("bookings_notify_email", notify_email, "bookings")
-
-      {:noreply,
-       socket
-       |> put_flash(:info, gettext("Settings saved."))
-       |> assign(user_services_enabled: enabled, max_services: max, notify_email: notify_email)}
-    else
-      {:noreply, socket}
+      true ->
+        save(socket, params, notify_email)
     end
   end
 
-  defp parse_max(value) do
-    case Integer.parse(to_string(value)) do
+  defp trimmed(value) when is_binary(value), do: String.trim(value)
+  defp trimmed(_value), do: ""
+
+  defp save(socket, params, notify_email) do
+    enabled = params["user_services_enabled"] == "true"
+    max = parse_max(params["max_services_per_user"])
+
+    Settings.update_boolean_setting_with_module(
+      "bookings_user_services_enabled",
+      enabled,
+      "bookings"
+    )
+
+    Settings.update_setting_with_module(
+      "bookings_max_services_per_user",
+      Integer.to_string(max),
+      "bookings"
+    )
+
+    Settings.update_setting_with_module("bookings_notify_email", notify_email, "bookings")
+
+    {:noreply,
+     socket
+     |> put_flash(:info, gettext("Settings saved."))
+     |> assign(user_services_enabled: enabled, max_services: max, notify_email: notify_email)}
+  end
+
+  defp parse_max(value) when is_binary(value) do
+    case Integer.parse(value) do
       {n, _} when n >= 0 -> n
       _ -> 1
     end
   end
+
+  defp parse_max(_value), do: 1
 
   @impl true
   def render(assigns) do

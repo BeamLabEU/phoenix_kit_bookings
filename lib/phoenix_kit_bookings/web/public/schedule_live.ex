@@ -55,7 +55,13 @@ defmodule PhoenixKitBookings.Web.Public.ScheduleLive do
 
   @impl true
   def handle_info({:bookings_service_changed, _uuid}, socket), do: {:noreply, load(socket)}
-  def handle_info({:bookings_changed, _uuid}, socket), do: {:noreply, load(socket)}
+  # Every booking on the site arrives here; only one on a service this page
+  # shows can change a seat count on it, so the rest cost no reload.
+  def handle_info({:bookings_changed, service_uuid}, socket) do
+    if Map.has_key?(Map.get(socket.assigns, :services, %{}), service_uuid),
+      do: {:noreply, load(socket)},
+      else: {:noreply, socket}
+  end
 
   def handle_info(message, socket) do
     Logger.debug("Public.ScheduleLive ignored unhandled message: #{inspect(message)}")

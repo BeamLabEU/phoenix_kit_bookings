@@ -80,13 +80,18 @@ defmodule PhoenixKitBookings.Web.Public.EventCard do
             navigate={Paths.public_event(@event.uuid)}
             class="btn btn-primary btn-sm"
           >
-            {gettext("Sign up")}
+            {if signup_online?(@service), do: gettext("Sign up"), else: gettext("Details")}
           </.link>
         </div>
       </div>
     </div>
     """
   end
+
+  # A display-only service lists its events but takes no sign-ups online:
+  # its card leads to the details, where the page says so.
+  defp signup_online?(%Service{bookable_online: false}), do: false
+  defp signup_online?(_service), do: true
 
   @doc "\"18:00–19:30\" in the site frame (dates added when it spans days)."
   def time_range(%Event{starts_at: starts_at, ends_at: ends_at}) do

@@ -70,6 +70,27 @@ defmodule PhoenixKitBookings.Web.NewAdminLiveTest do
       assert Services.get_service(service.uuid).ical_url == stored
     end
 
+    test "a price option naming an address with no account is refused by name", %{conn: conn} do
+      service = slot_service_fixture()
+      client = user_fixture()
+      {:ok, view, _} = live(conn, "/en/admin/bookings/services/#{service.uuid}/edit")
+
+      html =
+        view
+        |> form("#bookings-add-price-option", %{
+          "price_option" => %{
+            "name" => "Solo",
+            "price" => "25",
+            "entitlement" => "users",
+            "user_emails" => "#{client.email}, nobody-here@example.com"
+          }
+        })
+        |> render_submit()
+
+      assert html =~ "nobody-here@example.com"
+      assert PriceOptions.list_options(service.uuid) == []
+    end
+
     test "adds a price option for chosen accounts and a regular slot", %{conn: conn} do
       service = slot_service_fixture()
       client = user_fixture()

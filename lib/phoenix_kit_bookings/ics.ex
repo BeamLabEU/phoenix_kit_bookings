@@ -13,9 +13,12 @@ defmodule PhoenixKitBookings.ICS do
   use Gettext, backend: PhoenixKitBookings.Gettext
 
   @doc """
-  The .ics file content for a booking. `sequence:` (an integer) marks a
-  revision of an earlier file — the same UID with a higher SEQUENCE makes a
-  calendar move the entry instead of adding a second one.
+  The .ics file content for a booking. Its SEQUENCE is the seconds from
+  the booking's creation to its last change, so every revision (an approval,
+  a move, a cancellation) carries a higher one than the file before it — the
+  same UID with a higher SEQUENCE makes a calendar update the entry instead
+  of adding a second one, or ignoring the newer file as an older one.
+  `sequence:` overrides it.
   """
   def booking_ics(%Booking{} = booking, %Service{} = service, manage_url, opts \\ []) do
     now = DateTime.utc_now()
@@ -32,7 +35,7 @@ defmodule PhoenixKitBookings.ICS do
         "SUMMARY:#{escape(service.name)}",
         "STATUS:#{ical_status(booking.status)}"
       ] ++
-        sequence_lines(opts[:sequence]) ++
+        sequence_lines(Keyword.get_lazy(opts, :sequence, fn -> revision(booking) end)) ++
         dt_lines(booking) ++
         [
           "DESCRIPTION:#{escape(gettext("Manage or cancel: %{url}", url: manage_url))}",
@@ -58,7 +61,12 @@ defmodule PhoenixKitBookings.ICS do
     Enum.reverse([last | lines])
   end
 
-  defp sequence_lines(n) when is_integer(n) and n > 0, do: ["SEQUENCE:#{n}"]
+  defp revision(%Booking{inserted_at: %DateTime{} = created, updated_at: %DateTime{} = changed}),
+    do: max(DateTime.diff(changed, created), 0)
+
+  defp revision(_booking), do: 0
+
+  defp sequence_lines(n) when is_integer(n) and n >= 0, do: ["SEQUENCE:#{n}"]
   defp sequence_lines(_), do: []
 
   defp dt_lines(%Booking{starts_at: %DateTime{} = starts_at} = booking) do

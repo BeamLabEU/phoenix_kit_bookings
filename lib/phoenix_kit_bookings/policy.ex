@@ -192,9 +192,18 @@ defmodule PhoenixKitBookings.Policy do
     end)
   end
 
+  # An imported booking is a fact of its source calendar: cancelling it here
+  # would free the time until the next sync puts it back, on top of whatever
+  # was booked meanwhile. `source` is stamped at insert and never changes.
   def cancel_booking(scope, booking, opts \\ []) do
     with_booking_service(scope, booking, fn ->
-      PhoenixKitBookings.Bookings.cancel_booking(booking, Actor.opts(scope) ++ opts)
+      case booking do
+        %{source: "import"} ->
+          {:error, :imported_booking, nil}
+
+        _ ->
+          PhoenixKitBookings.Bookings.cancel_booking(booking, Actor.opts(scope) ++ opts)
+      end
     end)
   end
 

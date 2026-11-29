@@ -131,7 +131,7 @@ defmodule PhoenixKitBookings.Services do
   def update_service(%Service{} = service, attrs, opts \\ []) do
     service
     |> Service.changeset(attrs)
-    |> repo().update()
+    |> repo().update(stale_error_field: :uuid)
     |> tap_log("bookings.service_updated", opts)
     |> tap_broadcast()
   end
@@ -141,7 +141,7 @@ defmodule PhoenixKitBookings.Services do
       when status in ["active", "inactive"] do
     service
     |> Service.status_changeset(status)
-    |> repo().update()
+    |> repo().update(stale_error_field: :uuid)
     |> tap_log("bookings.service_status_changed", opts)
     |> tap_broadcast()
   end
@@ -150,7 +150,7 @@ defmodule PhoenixKitBookings.Services do
   def trash_service(%Service{} = service, opts \\ []) do
     service
     |> Service.status_changeset("trashed")
-    |> repo().update()
+    |> repo().update(stale_error_field: :uuid)
     |> tap_log("bookings.service_trashed", opts)
     |> tap_broadcast()
   end
@@ -158,7 +158,7 @@ defmodule PhoenixKitBookings.Services do
   def restore_service(%Service{} = service, opts \\ []) do
     service
     |> Service.status_changeset("active")
-    |> repo().update()
+    |> repo().update(stale_error_field: :uuid)
     |> tap_log("bookings.service_restored", opts)
     |> tap_broadcast()
   end
@@ -169,7 +169,7 @@ defmodule PhoenixKitBookings.Services do
   """
   def delete_service(%Service{} = service, opts \\ []) do
     service
-    |> repo().delete()
+    |> repo().delete(stale_error_field: :uuid)
     |> tap_log("bookings.service_deleted", opts)
     |> tap_broadcast()
   end
@@ -205,7 +205,7 @@ defmodule PhoenixKitBookings.Services do
 
   def delete_rule(%AvailabilityRule{} = rule, opts \\ []) do
     rule
-    |> repo().delete()
+    |> repo().delete(stale_error_field: :uuid)
     |> tap_log("bookings.availability_rule_removed", opts,
       resource_type: "bookings_service",
       resource_uuid: rule.service_uuid
@@ -294,7 +294,7 @@ defmodule PhoenixKitBookings.Services do
   def set_unit_active(%Unit{} = unit, active?, opts \\ []) when is_boolean(active?) do
     unit
     |> Ecto.Changeset.change(active: active?)
-    |> repo().update()
+    |> repo().update(stale_error_field: :uuid)
     |> tap_log("bookings.unit_updated", opts,
       resource_type: "bookings_service",
       resource_uuid: unit.service_uuid
@@ -305,7 +305,7 @@ defmodule PhoenixKitBookings.Services do
   @doc "Deletes a unit; its past bookings keep history via ON DELETE SET NULL."
   def delete_unit(%Unit{} = unit, opts \\ []) do
     unit
-    |> repo().delete()
+    |> repo().delete(stale_error_field: :uuid)
     |> tap_log("bookings.unit_removed", opts,
       resource_type: "bookings_service",
       resource_uuid: unit.service_uuid

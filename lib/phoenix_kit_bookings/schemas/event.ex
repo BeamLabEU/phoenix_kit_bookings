@@ -26,6 +26,9 @@ defmodule PhoenixKitBookings.Schemas.Event do
   import Ecto.Changeset
 
   @statuses ~w(scheduled cancelled)
+  # INTEGER columns: a larger value would raise in the database, not fail
+  # validation.
+  @max_int 2_147_483_647
 
   @primary_key {:uuid, UUIDv7, autogenerate: true}
   @foreign_key_type UUIDv7
@@ -76,7 +79,7 @@ defmodule PhoenixKitBookings.Schemas.Event do
     |> validate_required([:service_uuid, :title, :starts_at, :ends_at, :status])
     |> validate_length(:title, max: 255)
     |> validate_length(:location, max: 255)
-    |> validate_number(:capacity, greater_than: 0)
+    |> validate_number(:capacity, greater_than: 0, less_than_or_equal_to: @max_int)
     # NUMERIC(12,2): ten integer digits, after rounding to cents.
     |> validate_number(:price,
       greater_than_or_equal_to: 0,

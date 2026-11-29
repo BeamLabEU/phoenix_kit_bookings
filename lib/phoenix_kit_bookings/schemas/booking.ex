@@ -110,6 +110,10 @@ defmodule PhoenixKitBookings.Schemas.Booking do
     |> check_constraint(:starts_at, name: :bookings_timed_order)
     |> check_constraint(:starts_on, name: :bookings_dated_order)
     |> check_constraint(:status, name: :bookings_status)
+    # A rate or an event deleted between its read and this insert is a
+    # changeset error, not a raise inside the locked create.
+    |> foreign_key_constraint(:price_option_uuid)
+    |> foreign_key_constraint(:event_uuid)
   end
 
   defp put_range(changeset, {%DateTime{} = starts_at, %DateTime{} = ends_at}) do
@@ -180,6 +184,7 @@ defmodule PhoenixKitBookings.Schemas.Booking do
     |> put_change(:ends_at, nil)
     |> put_change(:starts_on, nil)
     |> put_change(:ends_on, nil)
+    |> put_change(:time_zone, nil)
   end
 
   @doc "True when the booking still occupies capacity."

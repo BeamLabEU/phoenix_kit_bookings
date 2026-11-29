@@ -9,6 +9,8 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
   use PhoenixKitWeb, :live_view
   use Gettext, backend: PhoenixKitBookings.Gettext
 
+  require Logger
+
   alias PhoenixKit.Users.Auth
   alias PhoenixKitBookings.{HostProfiles, ICalImport, Paths, Policy, PriceOptions, Pricing}
   alias PhoenixKitBookings.ICalImport.HTTPFetcher
@@ -190,7 +192,9 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
            Policy.set_unit_active(scope(socket), socket.assigns.service, unit, !unit.active) do
       {:noreply, socket |> put_flash(:info, gettext("Unit updated.")) |> load_units()}
     else
-      _ -> {:noreply, put_flash(socket, :error, gettext("Could not update that unit."))}
+      _ ->
+        {:noreply,
+         socket |> put_flash(:error, gettext("Could not update that unit.")) |> load_units()}
     end
   end
 
@@ -199,43 +203,46 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
          {:ok, _} <- Policy.delete_unit(scope(socket), socket.assigns.service, unit) do
       {:noreply, socket |> put_flash(:info, gettext("Unit deleted.")) |> load_units()}
     else
-      _ -> {:noreply, put_flash(socket, :error, gettext("Could not delete that unit."))}
+      _ ->
+        {:noreply,
+         socket |> put_flash(:error, gettext("Could not delete that unit.")) |> load_units()}
     end
   end
 
   def handle_event("add_price_option", %{"price_option" => params}, socket) do
-    attrs = normalize_option_params(params)
-
-    case Policy.add_price_option(scope(socket), socket.assigns.service, attrs) do
-      {:ok, _option} ->
-        {:noreply, socket |> put_flash(:info, gettext("Price option added.")) |> load_rules()}
-
-      {:error, :not_allowed} ->
-        {:noreply, put_flash(socket, :error, gettext("You can't edit that service."))}
-
-      {:error, changeset} ->
-        {:noreply, put_flash(socket, :error, rule_error(changeset))}
+    case unknown_emails(params) do
+      [] -> add_price_option(socket, normalize_option_params(params))
+      unknown -> {:noreply, put_flash(socket, :error, unknown_emails_message(unknown))}
     end
   end
 
   def handle_event("toggle_price_option", %{"uuid" => uuid}, socket) do
-    with %PriceOption{} = option <- Enum.find(socket.assigns.price_options, &(&1.uuid == uuid)),
+    # Read as stored: the list on this page may predate another tab's edit.
+    with %PriceOption{} = option <- PriceOptions.get_option(socket.assigns.service.uuid, uuid),
          {:ok, _} <-
            Policy.update_price_option(scope(socket), socket.assigns.service, option, %{
              "active" => !option.active
            }) do
       {:noreply, socket |> put_flash(:info, gettext("Price option updated.")) |> load_rules()}
     else
-      _ -> {:noreply, put_flash(socket, :error, gettext("Could not update that price option."))}
+      _ ->
+        {:noreply,
+         socket
+         |> put_flash(:error, gettext("Could not update that price option."))
+         |> load_rules()}
     end
   end
 
   def handle_event("delete_price_option", %{"uuid" => uuid}, socket) do
-    with %PriceOption{} = option <- Enum.find(socket.assigns.price_options, &(&1.uuid == uuid)),
+    with %PriceOption{} = option <- PriceOptions.get_option(socket.assigns.service.uuid, uuid),
          {:ok, _} <- Policy.delete_price_option(scope(socket), socket.assigns.service, option) do
       {:noreply, socket |> put_flash(:info, gettext("Price option deleted.")) |> load_rules()}
     else
-      _ -> {:noreply, put_flash(socket, :error, gettext("Could not delete that price option."))}
+      _ ->
+        {:noreply,
+         socket
+         |> put_flash(:error, gettext("Could not delete that price option."))
+         |> load_rules()}
     end
   end
 
@@ -263,11 +270,15 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
   end
 
   def handle_event("delete_regular_slot", %{"uuid" => uuid}, socket) do
-    with %{} = slot <- Enum.find(socket.assigns.regular_slots, &(&1.uuid == uuid)),
+    with %{} = slot <- RegularSlots.get_slot(socket.assigns.service.uuid, uuid),
          {:ok, _} <- Policy.delete_regular_slot(scope(socket), socket.assigns.service, slot) do
       {:noreply, socket |> put_flash(:info, gettext("Regular slot removed.")) |> load_rules()}
     else
-      _ -> {:noreply, put_flash(socket, :error, gettext("Could not remove that regular slot."))}
+      _ ->
+        {:noreply,
+         socket
+         |> put_flash(:error, gettext("Could not remove that regular slot."))
+         |> load_rules()}
     end
   end
 
@@ -296,7 +307,9 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
       {:noreply,
        socket |> put_flash(:info, gettext("Availability rule removed.")) |> load_rules()}
     else
-      _ -> {:noreply, put_flash(socket, :error, gettext("Could not remove that rule."))}
+      _ ->
+        {:noreply,
+         socket |> put_flash(:error, gettext("Could not remove that rule.")) |> load_rules()}
     end
   end
 
@@ -355,15 +368,46 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
            gettext("Calendar sync failed: %{reason}", reason: ICalImport.describe(reason))
          )}
 
+      # A crashed task's reason is a stacktrace: it goes to the log, not the page.
       {:exit, reason} ->
+        Logger.warning(
+          "[Bookings] iCal sync of #{socket.assigns.service.uuid} crashed: #{inspect(reason)}"
+        )
+
         {:noreply,
          put_flash(
            socket,
            :error,
-           gettext("Calendar sync failed: %{reason}", reason: inspect(reason))
+           gettext("Calendar sync failed unexpectedly. The details are in the server log.")
          )}
     end
   end
+
+  defp add_price_option(socket, attrs) do
+    case Policy.add_price_option(scope(socket), socket.assigns.service, attrs) do
+      {:ok, _option} ->
+        {:noreply, socket |> put_flash(:info, gettext("Price option added.")) |> load_rules()}
+
+      {:error, :not_allowed} ->
+        {:noreply, put_flash(socket, :error, gettext("You can't edit that service."))}
+
+      {:error, changeset} ->
+        {:noreply, put_flash(socket, :error, rule_error(changeset))}
+    end
+  end
+
+  # A "users" option names accounts by email: a typo would silently shrink
+  # who can book at it, so an address with no account is refused by name.
+  defp unknown_emails(%{"entitlement" => "users"} = params) do
+    params["user_emails"]
+    |> split_emails()
+    |> Enum.filter(&is_nil(resolve_user_uuid(&1)))
+  end
+
+  defp unknown_emails(_params), do: []
+
+  defp unknown_emails_message(unknown),
+    do: gettext("No account has these addresses: %{emails}", emails: Enum.join(unknown, ", "))
 
   # A "users" option lists accounts by email, one per line or comma.
   defp normalize_option_params(params) do
@@ -379,15 +423,18 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
     }
   end
 
-  defp resolve_user_uuids(nil), do: []
-
   defp resolve_user_uuids(text) do
     text
-    |> String.split([",", "\n", " "], trim: true)
+    |> split_emails()
     |> Enum.map(&resolve_user_uuid/1)
     |> Enum.reject(&is_nil/1)
     |> Enum.uniq()
   end
+
+  defp split_emails(text) when is_binary(text),
+    do: String.split(text, [",", "\n", " "], trim: true)
+
+  defp split_emails(_text), do: []
 
   defp resolve_user_uuid(email) when is_binary(email) and email != "" do
     case Auth.get_user_by_email(String.trim(email)) do

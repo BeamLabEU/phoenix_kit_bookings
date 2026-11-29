@@ -82,10 +82,7 @@ defmodule PhoenixKitBookings.Notifier do
         ) <>
         "\n\n" <> manage_line(booking)
 
-    ics =
-      ICS.booking_ics(booking, service, manage_url(booking),
-        sequence: DateTime.to_unix(DateTime.utc_now())
-      )
+    ics = ICS.booking_ics(booking, service, manage_url(booking))
 
     deliver(
       booking.customer_email,

@@ -210,7 +210,7 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
     do: {:noreply, socket}
 
   def handle_event("availability_month", %{"month" => iso}, socket) do
-    case Date.from_iso8601(iso || "") do
+    case Date.from_iso8601(if(is_binary(iso), do: iso, else: "")) do
       {:ok, date} ->
         # Never before the current month: the calendar shows what is ahead.
         month =

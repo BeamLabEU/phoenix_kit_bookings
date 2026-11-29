@@ -25,6 +25,9 @@ defmodule PhoenixKitBookings.Schemas.PriceOption do
   import Ecto.Changeset
 
   @entitlements ~w(everyone users role flag)
+  # INTEGER columns: a larger value would raise in the database, not fail
+  # validation.
+  @max_int 2_147_483_647
   @price_pers ~w(booking hour day night)
 
   @primary_key {:uuid, UUIDv7, autogenerate: true}
@@ -70,6 +73,10 @@ defmodule PhoenixKitBookings.Schemas.PriceOption do
     |> update_change(:flag_key, &blank_to_nil/1)
     |> validate_required([:name, :price, :entitlement])
     |> validate_length(:name, max: 255)
+    |> validate_number(:position,
+      greater_than_or_equal_to: -@max_int - 1,
+      less_than_or_equal_to: @max_int
+    )
     # NUMERIC(12,2): ten integer digits, after rounding to cents.
     |> validate_number(:price,
       greater_than_or_equal_to: 0,

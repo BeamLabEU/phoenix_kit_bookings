@@ -145,6 +145,7 @@ defmodule PhoenixKitBookings.Events do
   def create_event(attrs, opts \\ []) do
     %Event{}
     |> Event.changeset(attrs)
+    |> refuse_day_service()
     |> repo().insert()
     |> tap_log("bookings.event_created", opts)
   end
@@ -162,9 +163,12 @@ defmodule PhoenixKitBookings.Events do
     (`Bookings.service_full_for_event?/3`) or is a day/night service;
     each moved customer is emailed the new times with an updated `.ics`
     and their reminder is rescheduled (both skipped with `notify: false`);
-  - a status change to `"cancelled"` is committed in the same locked write,
-    so no sign-up slips in, and then cancels the event's bookings like
-    `cancel_event/2`.
+  - a status change to `"cancelled"` cancels the event's active bookings in
+    the same transaction, under the event's lock, so no sign-up slips in and
+    a crash cannot leave a cancelled event with active bookings; their mail,
+    waitlist notices and activity follow the commit.
+  - the service must be minute-based: an event cannot be created on, or
+    moved onto, a day/night service (whose capacity reads dates).
 
   The service rows are locked before the event row, the order a sign-up
   takes them in. Returns `{:ok, event}`, `{:error, changeset}`, or
@@ -172,12 +176,14 @@ defmodule PhoenixKitBookings.Events do
   someone else meanwhile).
   """
   def update_event(%Event{uuid: uuid}, attrs, opts \\ []) do
+    opts = Keyword.put_new(opts, :reason, "event cancelled")
+
     uuid
-    |> locked_update(attrs)
+    |> locked_update(attrs, opts)
     |> after_update(opts)
   end
 
-  defp locked_update(uuid, attrs) do
+  defp locked_update(uuid, attrs, opts) do
     repo().transaction(fn ->
       current = get_event(uuid) || repo().rollback(:not_found)
       lock_services([current.service_uuid, attrs["service_uuid"] || attrs[:service_uuid]])
@@ -185,12 +191,16 @@ defmodule PhoenixKitBookings.Events do
 
       if locked.service_uuid != current.service_uuid, do: repo().rollback(:conflict)
 
-      changeset = locked |> Event.changeset(attrs) |> check_taken(locked)
+      changeset =
+        locked
+        |> Event.changeset(attrs)
+        |> check_taken(locked)
+        |> refuse_day_service()
 
       case repo().update(changeset) do
         {:ok, event} ->
           moved = move_bookings(locked, event)
-          {event, locked, moved, cancellations(event)}
+          {event, locked, moved, cancellations(event, opts)}
 
         {:error, cs} ->
           repo().rollback(cs)
@@ -219,8 +229,7 @@ defmodule PhoenixKitBookings.Events do
       do: Bookings.broadcast_changed(prior.service_uuid)
 
     if event.status == "cancelled" do
-      cancel_opts = Keyword.put_new(opts, :reason, "event cancelled")
-      Enum.each(cancellations, &Bookings.cancel_booking(&1, cancel_opts))
+      Enum.each(cancellations, &Bookings.announce_cancelled(&1, opts))
 
       action =
         if prior.status == "cancelled",
@@ -312,6 +321,21 @@ defmodule PhoenixKitBookings.Events do
       else: changeset
   end
 
+  # Sign-ups are timed bookings; a day/night service's capacity reads dates
+  # and would never see them. Judged whenever the service is set, booked or
+  # not, so an empty event cannot be parked on one and then sold.
+  defp refuse_day_service(%Ecto.Changeset{valid?: false} = changeset), do: changeset
+
+  defp refuse_day_service(changeset) do
+    with true <- changeset.data.uuid == nil or Ecto.Changeset.changed?(changeset, :service_uuid),
+         %Service{time_unit: unit} when unit != "minutes" <-
+           Services.get_service(Ecto.Changeset.get_field(changeset, :service_uuid)) do
+      Ecto.Changeset.add_error(changeset, :service_uuid, "must be a minute-based service")
+    else
+      _ -> changeset
+    end
+  end
+
   defp moves?(changeset),
     do: Enum.any?([:service_uuid, :starts_at, :ends_at], &Ecto.Changeset.changed?(changeset, &1))
 
@@ -379,18 +403,13 @@ defmodule PhoenixKitBookings.Events do
     update_event(event, %{status: "cancelled"}, opts)
   end
 
-  # Snapshot recipients under the event lock. Reopening the event can then
-  # accept new sign-ups, even within the cancellation timestamp's precision.
-  defp cancellations(%Event{status: "cancelled", uuid: uuid, updated_at: cancelled_at}) do
-    repo().all(
-      from(b in Booking,
-        where: b.event_uuid == ^uuid and b.status in ["pending", "confirmed"],
-        where: b.inserted_at <= ^cancelled_at
-      )
-    )
-  end
+  # Cancelled in the same transaction as the event's status, under its lock:
+  # a crash after the commit cannot leave active bookings on a cancelled
+  # event, and a sign-up (which takes the same lock) cannot slip in between.
+  defp cancellations(%Event{status: "cancelled", uuid: uuid}, opts),
+    do: Bookings.cancel_event_bookings(uuid, opts)
 
-  defp cancellations(_event), do: []
+  defp cancellations(_event, _opts), do: []
 
   @doc "Deletes an event; its bookings stay (their `event_uuid` is cleared)."
   def delete_event(%Event{} = event, opts \\ []) do

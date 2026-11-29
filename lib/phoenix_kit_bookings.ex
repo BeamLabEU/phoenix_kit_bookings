@@ -203,6 +203,9 @@ defmodule PhoenixKitBookings do
         gettext_backend: PhoenixKitBookings.Gettext,
         permission: module_key(),
         parent: :admin_bookings,
+        # Host profiles are site-wide: an own-services holder would only be
+        # bounced from the page, so the entry is not offered to them.
+        visible: &PhoenixKitBookings.Policy.manage_all?/1,
         live_view: {PhoenixKitBookings.Web.Admin.HostsLive, :index}
       },
       %Tab{

@@ -649,4 +649,48 @@ defmodule PhoenixKitBookings.ICalImport.ParserTest do
       assert rem(Date.diff(DateTime.to_date(a), first_tuesday), 14) == 0
     end
   end
+
+  test "a counted series begun long before the window still imports its occurrences there" do
+    # 3 000 daily occurrences from 2021: COUNT spends itself from DTSTART,
+    # but the per-rule cap must not be spent on the years before the window.
+    %{events: events} =
+      parse("""
+      BEGIN:VEVENT\r
+      UID:counted@example.com\r
+      DTSTART:20210101T100000Z\r
+      DTEND:20210101T110000Z\r
+      RRULE:FREQ=DAILY;COUNT=3000\r
+      END:VEVENT\r
+      """)
+
+    # 2021-01-01 + 2 999 days = 2029-03-18, so the whole window is covered:
+    # Jan 1 to Dec 30 (the window closes at midnight, before Dec 31's 10:00).
+    assert length(events) == 364
+    assert hd(events).range == {:datetime, ~U[2026-01-01 10:00:00Z], ~U[2026-01-01 11:00:00Z]}
+  end
+
+  test "a COUNT that ends before the window imports nothing" do
+    %{events: []} =
+      parse("""
+      BEGIN:VEVENT\r
+      UID:over@example.com\r
+      DTSTART:20250101T100000Z\r
+      DTEND:20250101T110000Z\r
+      RRULE:FREQ=DAILY;COUNT=10\r
+      END:VEVENT\r
+      """)
+  end
+
+  test "NUL bytes and bytes that are not UTF-8 do not reach the occurrence" do
+    %{events: [event]} =
+      parse(
+        "BEGIN:VEVENT\r\nUID:u\xff1\r\nSUMMARY:Caf\xe9\0 night\r\n" <>
+          "DTSTART:20260310T090000Z\r\nDTEND:20260310T100000Z\r\nEND:VEVENT\r\n"
+      )
+
+    assert String.valid?(event.uid)
+    assert String.valid?(event.summary)
+    refute event.summary =~ <<0>>
+    assert event.summary == "Caf\uFFFD night"
+  end
 end

@@ -782,6 +782,34 @@ defmodule PhoenixKitBookings.Bookings do
   def cancel_booking(%Booking{} = _booking, _opts),
     do: {:error, :not_cancellable, @already_cancelled}
 
+  @doc false
+  # For `Events`: cancels every active booking of an event in ONE statement,
+  # inside the caller's transaction (which holds the event row), so the
+  # event's status and its bookings commit together and no sign-up can slip
+  # in between. Returns the cancelled rows for `announce_cancelled/2`.
+  def cancel_event_bookings(event_uuid, opts) do
+    now = DateTime.truncate(DateTime.utc_now(), :second)
+
+    {_n, rows} =
+      from(b in Booking,
+        where: b.event_uuid == ^event_uuid and b.status in ["pending", "confirmed"],
+        select: b
+      )
+      |> repo().update_all(set: [{:updated_at, now} | Booking.status_changes("cancelled", opts)])
+
+    rows
+  end
+
+  @doc false
+  # The after-commit half of a cancellation made by `cancel_event_bookings/2`:
+  # activity, broadcast, the customer's mail (unless `notify: false`) and the
+  # waitlist — what `cancel_booking/2` does after its own UPDATE.
+  def announce_cancelled(%Booking{} = booking, opts) do
+    {:ok, booking}
+    |> tap_lifecycle("bookings.booking_cancelled", opts, &Notifier.booking_cancelled/2)
+    |> tap_waitlist()
+  end
+
   # One conditional UPDATE: the status is checked and changed in the same
   # statement, so of two writers exactly one wins, and a struct read before
   # another session moved the booking cannot move it back.

@@ -319,7 +319,9 @@ Repo-local aliases:
   flat price; unpriced services carry no total.
 - Email (`Notifier` + `ICS`): every send goes through `PhoenixKit.Mailer`
   and is best-effort (rescue + log; a mail failure never fails the
-  operation). Confirmations attach an `.ics`. `Workers.ReminderWorker`
+  operation). Confirmations attach an `.ics` whose SEQUENCE is the seconds
+  from `inserted_at` to `updated_at`, so each revision (approval, move,
+  cancellation) outranks the file before it. `Workers.ReminderWorker`
   (Oban, `:default` queue) is scheduled at creation for
   `starts_at - reminder_minutes` and re-checks state at fire time, so
   cancellations need no job bookkeeping; day-mode bookings, past reminder
@@ -425,7 +427,7 @@ missing server or a failed broadcast is a no-op.
 
 | Topic | Message | Subscribers |
 |---|---|---|
-| `phoenix_kit_bookings:bookings` (`Bookings.admin_topic/0`) | `{:bookings_changed, service_uuid}` | admin `BookingsLive` |
+| `phoenix_kit_bookings:bookings` (`Bookings.admin_topic/0`) | `{:bookings_changed, service_uuid}` | admin `BookingsLive`; public `ScheduleLive` / `HostLive` (reload only for a service they show) |
 | `phoenix_kit_bookings:service:<uuid>` (`Bookings.service_topic/1`) | `{:bookings_changed, service_uuid}` on every booking mutation and every hold taken or released | the public flows (exactly one topic each) |
 | `phoenix_kit_bookings:services` (`Services.services_topic/0`) | `{:bookings_service_changed, service_uuid}` on every service, rule and unit mutation | admin `ServicesLive` |
 
@@ -476,8 +478,9 @@ contexts return (`:invalid_range`, `:too_short`, `:too_long`, `:in_past`,
 `:insufficient_notice`, `:too_far_ahead`, `:outside_availability`,
 `:overlap`, `:at_capacity`, `:login_required`, `:service_unavailable`,
 `:not_cancellable`, `:not_pending`, `:cancel_window_passed`, `:rate_limited`,
-`:invalid_waitlist`, `:price_option_unavailable`, `:event_unavailable`) to a user-facing string; LiveViews never show a raw atom
-or engine string.
+`:invalid_waitlist`, `:price_option_unavailable`, `:event_unavailable`,
+`:total_too_large`, `:imported_booking`) to a user-facing string; LiveViews
+never show a raw atom or engine string.
 
 ## Database & migrations
 
@@ -569,8 +572,9 @@ schema (the conformance test enforces it).
   `external_source` and the full current list; rows of that source are
   upserted by `external_id` and the missing ones removed, nothing else is
   touched. Imported bookings skip the engine (facts), need no customer, send
-  no mail and hold one seat each; the admin list cannot cancel them (the next
-  sync would bring them back).
+  no mail and hold one seat each; `Policy.cancel_booking/3` refuses them
+  (`:imported_booking`) and the admin list hides the button (the next sync
+  would bring them back, on top of whatever was booked meanwhile).
 - **iCal** (`ICalImport` + `ICalImport.Parser`): own small parser (limits in
   its moduledoc); the fetcher is `config :phoenix_kit_bookings, :ical_fetcher`
   (default `HTTPFetcher`; tests swap it). The URL is admin input fetched by
@@ -585,15 +589,26 @@ schema (the conformance test enforces it).
   (`HTTPFetcher.redact/1`) and never logs them. The service form refuses
   `localhost` and non-public IP literals up front. A cut-off body (no
   `END:VCALENDAR`) or one over 20 000 occurrences is an error and deletes
-  nothing. Syncs of one service are serialised by its row lock, and a read
-  that began before the last applied one is dropped (`Imports`'
+  nothing; so is one whose expansion runs past 20 s or 256 MB (the parse runs
+  in its own monitored process with a deadline and `max_heap_size`: the feed
+  is a third party's input). A COUNT spends itself from DTSTART but the
+  per-rule cap only on what reaches the window. NUL is dropped and non-UTF-8
+  bytes become U+FFFD before anything reaches Postgres, and a raise anywhere
+  in a sync is stamped as its error instead of crashing the job. Syncs of
+  one service are serialised by its row lock, and a read that began before
+  the last applied one is dropped (`Imports`'
   `:fetched_at`, kept per source in the service's `settings`).
 - **Price options** are re-judged inside the locked create; the public flow
   offers only entitled ones and drops anything else the client sends.
 - **Regular slots** never block: flag + activity + owner email.
 - **Availability view** (`AvailabilityView`, `AvailabilityCalendar`) shows
   occupancy, not bookability: notice and max-advance are not applied.
-- **Events** bypass the service's availability rules; their seats still
+- **Events** live on minute services only: creating one on, or moving one
+  onto, a day/night service is refused, booked or not (that capacity reads
+  dates and would never see the sign-ups). They bypass the service's
+  availability rules and its provider's other bookings (the organiser chose
+  the time; the event occupies the provider whether or not anyone signs
+  up); their seats still
   occupy the service for its own picker. A sign-up takes its times and
   price from the event row under lock, and its seats count against the
   service's: a sign-up is refused unless the event's seats taken plus this
@@ -609,7 +624,12 @@ schema (the conformance test enforces it).
   destination is a day/night service), mailing each
   customer a "Booking moved" `.ics` and rescheduling the reminder (a
   reminder job carries the start it was made for; an outdated one sends
-  nothing); a status change to `cancelled` cancels its bookings.
+  nothing); a status change to `cancelled` cancels its active bookings in
+  the same transaction (`Bookings.cancel_event_bookings/2`, one conditional
+  UPDATE), and their mail, waitlist and activity follow the commit
+  (`Bookings.announce_cancelled/2`). A move mails every moved customer
+  unless the update itself passes `notify: false`: a booking's own
+  `notify: false` at creation is not stored.
 - **Totals**: a price or a stamped total beyond `NUMERIC(12,2)` is a
   validation error / `:total_too_large`, never a database raise.
 
@@ -622,6 +642,10 @@ schema (the conformance test enforces it).
   hour wider than the booking (advisory only).
 - `Imports`' `:fetched_at` compares wall clocks: two app nodes with skewed
   clocks can rank two overlapping reads the wrong way round.
+- Two VEVENTs sharing a UID (and RECURRENCE-ID) import as one: the later in
+  the file wins, not the higher `SEQUENCE`.
+- An `.ics` SEQUENCE has one-second precision: two revisions of a booking in
+  the same second carry the same number.
 - `HTTPFetcher` no longer uses core's test-only `RemoteFetch`
   `:unsafe_resolver`; a public resolver option there is a core question.
 

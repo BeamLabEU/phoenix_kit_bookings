@@ -107,13 +107,13 @@ defmodule PhoenixKitBookings.PriceOptions do
   def update_option(%PriceOption{} = option, attrs, opts \\ []) do
     option
     |> PriceOption.changeset(attrs)
-    |> repo().update()
+    |> repo().update(stale_error_field: :uuid)
     |> tap_log("bookings.price_option_updated", option.service_uuid, opts)
   end
 
   def delete_option(%PriceOption{} = option, opts \\ []) do
     option
-    |> repo().delete()
+    |> repo().delete(stale_error_field: :uuid)
     |> tap_log("bookings.price_option_removed", option.service_uuid, opts)
   end
 

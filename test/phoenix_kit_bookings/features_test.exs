@@ -325,6 +325,29 @@ defmodule PhoenixKitBookings.FeaturesTest do
       assert ics2 =~ "DTSTART;VALUE=DATE:20300610"
       assert ics2 =~ "DTEND;VALUE=DATE:20300612"
     end
+
+    test "every revision carries a higher SEQUENCE than the file before it" do
+      created = ~U[2030-06-01 08:00:00Z]
+      service = %PhoenixKitBookings.Schemas.Service{name: "Room"}
+
+      booking = %Booking{
+        uuid: Ecto.UUID.generate(),
+        status: "pending",
+        starts_at: ~U[2030-06-10 10:00:00Z],
+        ends_at: ~U[2030-06-10 11:00:00Z],
+        inserted_at: created,
+        updated_at: created
+      }
+
+      moved = %{booking | updated_at: DateTime.add(created, 60)}
+      approved = %{moved | status: "confirmed", updated_at: DateTime.add(created, 120)}
+
+      assert ICS.booking_ics(booking, service, "u") =~ "SEQUENCE:0\r\n"
+      assert ICS.booking_ics(moved, service, "u") =~ "SEQUENCE:60\r\n"
+      # An approval after a move ranks as the newer file, so a calendar
+      # takes its CONFIRMED over the move's TENTATIVE.
+      assert ICS.booking_ics(approved, service, "u") =~ "SEQUENCE:120\r\n"
+    end
   end
 
   describe "reminder worker" do

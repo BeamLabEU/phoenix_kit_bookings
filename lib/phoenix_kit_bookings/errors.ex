@@ -33,6 +33,9 @@ defmodule PhoenixKitBookings.Errors do
 
   def message(:not_cancellable, _), do: gettext("This booking has already been cancelled.")
 
+  def message(:imported_booking, _),
+    do: gettext("This booking comes from an imported calendar; change it there.")
+
   def message(:not_pending, _), do: gettext("This booking is no longer waiting for approval.")
 
   def message(:cancel_window_passed, _),

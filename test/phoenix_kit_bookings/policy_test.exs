@@ -2,8 +2,9 @@ defmodule PhoenixKitBookings.PolicyTest do
   use PhoenixKitBookings.DataCase, async: true
 
   alias Ecto.Adapters.SQL
+  alias PhoenixKit.Dashboard.Tab
   alias PhoenixKit.Settings
-  alias PhoenixKitBookings.{Policy, Services}
+  alias PhoenixKitBookings.{Bookings, Imports, Policy, PriceOptions, Services}
   alias PhoenixKitBookings.Test.Repo
 
   # Real Scope structs, mirroring LiveCase.fake_scope/1 (DataCase doesn't
@@ -244,5 +245,39 @@ defmodule PhoenixKitBookings.PolicyTest do
 
       assert {:ok, _} = Policy.restore_service(admin_scope(), Services.get_service(first.uuid))
     end
+  end
+
+  describe "imported bookings and vanished rows" do
+    test "an imported booking cannot be cancelled here, whatever the client sends" do
+      service = slot_service_fixture()
+      starts = Date.utc_today() |> Date.add(2) |> DateTime.new!(~T[10:00:00], "Etc/UTC")
+
+      {:ok, _} =
+        Imports.sync_bookings(service, "ical", [
+          %{external_id: "busy", range: {starts, DateTime.add(starts, 3600)}}
+        ])
+
+      [imported] = Imports.list_imported_bookings(service.uuid, "ical")
+
+      assert {:error, :imported_booking, _} = Policy.cancel_booking(admin_scope(), imported)
+      assert Bookings.get_booking(imported.uuid).status == "confirmed"
+    end
+
+    test "deleting a price option another tab already deleted is an error, not a raise" do
+      service = slot_service_fixture()
+
+      {:ok, option} =
+        Policy.add_price_option(admin_scope(), service, %{"name" => "Member", "price" => "5"})
+
+      assert {:ok, _} = Policy.delete_price_option(admin_scope(), service, option)
+      assert {:error, %Ecto.Changeset{}} = PriceOptions.delete_option(option)
+    end
+  end
+
+  test "the Hosts tab is offered to site-wide managers only" do
+    hosts = Enum.find(PhoenixKitBookings.admin_tabs(), &(&1.id == :admin_bookings_hosts))
+
+    assert Tab.visible?(hosts, admin_scope())
+    refute Tab.visible?(hosts, user_scope())
   end
 end

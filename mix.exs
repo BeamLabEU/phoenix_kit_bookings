@@ -103,6 +103,10 @@ defmodule PhoenixKitBookings.MixProject do
       # LiveView is needed for the admin and public pages.
       {:phoenix_live_view, "~> 1.1"},
 
+      # The module's own translation backend (PhoenixKitBookings.Gettext) and
+      # every `use Gettext` compile against it; core's requirement is the same.
+      {:gettext, "~> 1.0"},
+
       # Docs
       {:ex_doc, "~> 0.34", only: :dev, runtime: false},
 

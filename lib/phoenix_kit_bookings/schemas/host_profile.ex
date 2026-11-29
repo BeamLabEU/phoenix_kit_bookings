@@ -17,6 +17,9 @@ defmodule PhoenixKitBookings.Schemas.HostProfile do
   alias PhoenixKit.Utils.Slug
 
   @statuses ~w(active inactive)
+  # INTEGER columns: a larger value would raise in the database, not fail
+  # validation.
+  @max_int 2_147_483_647
 
   @primary_key {:uuid, UUIDv7, autogenerate: true}
   @foreign_key_type UUIDv7
@@ -57,6 +60,10 @@ defmodule PhoenixKitBookings.Schemas.HostProfile do
     |> Slug.put_slug(:name, max_length: 160)
     |> validate_required([:name, :slug, :status])
     |> validate_length(:name, max: 255)
+    |> validate_number(:position,
+      greater_than_or_equal_to: -@max_int - 1,
+      less_than_or_equal_to: @max_int
+    )
     |> validate_length(:headline, max: 255)
     |> validate_length(:slug, max: 160)
     |> validate_format(:slug, ~r/\A[a-z0-9][a-z0-9-]*\z/,

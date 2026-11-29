@@ -38,6 +38,9 @@ defmodule PhoenixKitBookings.Schemas.Service do
 
   @statuses ~w(active inactive trashed)
   @time_units ~w(minutes day night)
+  # INTEGER columns: a larger value would raise in the database, not fail
+  # validation.
+  @max_int 2_147_483_647
   @signup_policies ~w(anyone login_required)
   @price_pers ~w(booking hour day night)
 
@@ -173,19 +176,28 @@ defmodule PhoenixKitBookings.Schemas.Service do
     )
     |> validate_inclusion(:time_unit, @time_units)
     |> validate_inclusion(:signup_policy, @signup_policies)
-    |> validate_number(:duration, greater_than: 0)
-    |> validate_number(:slot_interval, greater_than: 0)
-    |> validate_number(:min_duration, greater_than: 0)
-    |> validate_number(:max_duration, greater_than: 0)
-    |> validate_number(:buffer_before, greater_than_or_equal_to: 0)
-    |> validate_number(:buffer_after, greater_than_or_equal_to: 0)
-    |> validate_number(:min_notice, greater_than_or_equal_to: 0)
-    |> validate_number(:max_advance, greater_than: 0)
-    |> validate_number(:seats, greater_than: 0)
-    |> validate_number(:min_stay, greater_than: 0)
-    |> validate_number(:max_stay, greater_than: 0)
-    |> validate_number(:cancel_notice, greater_than_or_equal_to: 0)
-    |> validate_number(:reminder_minutes, greater_than: 0)
+    |> validate_number(:duration, greater_than: 0, less_than_or_equal_to: @max_int)
+    |> validate_number(:slot_interval, greater_than: 0, less_than_or_equal_to: @max_int)
+    |> validate_number(:min_duration, greater_than: 0, less_than_or_equal_to: @max_int)
+    |> validate_number(:max_duration, greater_than: 0, less_than_or_equal_to: @max_int)
+    |> validate_number(:buffer_before,
+      greater_than_or_equal_to: 0,
+      less_than_or_equal_to: @max_int
+    )
+    |> validate_number(:buffer_after,
+      greater_than_or_equal_to: 0,
+      less_than_or_equal_to: @max_int
+    )
+    |> validate_number(:min_notice, greater_than_or_equal_to: 0, less_than_or_equal_to: @max_int)
+    |> validate_number(:max_advance, greater_than: 0, less_than_or_equal_to: @max_int)
+    |> validate_number(:seats, greater_than: 0, less_than_or_equal_to: @max_int)
+    |> validate_number(:min_stay, greater_than: 0, less_than_or_equal_to: @max_int)
+    |> validate_number(:max_stay, greater_than: 0, less_than_or_equal_to: @max_int)
+    |> validate_number(:cancel_notice,
+      greater_than_or_equal_to: 0,
+      less_than_or_equal_to: @max_int
+    )
+    |> validate_number(:reminder_minutes, greater_than: 0, less_than_or_equal_to: @max_int)
     # NUMERIC(12,2): ten integer digits, after rounding to cents.
     |> validate_number(:price,
       greater_than_or_equal_to: 0,

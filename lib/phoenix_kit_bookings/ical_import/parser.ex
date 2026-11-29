@@ -37,8 +37,12 @@ defmodule PhoenixKitBookings.ICalImport.Parser do
   - A body without both `BEGIN:VCALENDAR` and `END:VCALENDAR` (a page, or a
     feed cut off in transit) is `{:error, :not_a_calendar}`, as is one the
     reader trips over; a feed expanding to more than 20 000 occurrences in
-    the window is `{:error, :too_many_events}`. Neither imports anything,
-    so neither deletes what an earlier sync imported.
+    the window, or one whose expansion takes more than 20 seconds or 256 MB,
+    is `{:error, :too_many_events}`. Neither imports anything, so neither
+    deletes what an earlier sync imported.
+  - NUL bytes are dropped and bytes that are not UTF-8 become U+FFFD, so a
+    legacy Latin-1 feed imports (with its accents replaced) instead of
+    failing in the database.
 
   ## Limits
 
@@ -65,6 +69,10 @@ defmodule PhoenixKitBookings.ICalImport.Parser do
   @max_steps 100_000
   # Months a monthly BYDAY/BYMONTHDAY rule walks at most (500 years).
   @max_months 6_000
+  # What expanding one feed may cost: wall time and heap (in words, 256 MB
+  # on a 64-bit VM). A feed over either is refused as too large.
+  @max_parse_ms 20_000
+  @max_heap_words 32 * 1024 * 1024
 
   @weekdays %{"MO" => 1, "TU" => 2, "WE" => 3, "TH" => 4, "FR" => 5, "SA" => 6, "SU" => 7}
 
@@ -81,15 +89,49 @@ defmodule PhoenixKitBookings.ICalImport.Parser do
     until = Keyword.fetch!(opts, :until)
     tz = Keyword.get(opts, :tz, "Etc/UTC")
 
-    lines = text |> String.trim_leading("\uFEFF") |> unfold()
+    lines = text |> scrub() |> String.trim_leading("\uFEFF") |> unfold()
 
     # A body cut off in transit still starts like a calendar; read as one it
     # would list fewer events, and the sync would delete the missing ones.
     # Judged on whole (unfolded) lines, so a value cannot fake the end.
     if envelope?(lines, "BEGIN:VCALENDAR") and envelope?(lines, "END:VCALENDAR") do
-      do_parse(lines, from, until, tz)
+      bounded(fn -> do_parse(lines, from, until, tz) end)
     else
       {:error, :not_a_calendar}
+    end
+  end
+
+  # Postgres refuses NUL in text and bytes that are not UTF-8; a legacy
+  # Latin-1 exporter sends the latter. Either, left in a SUMMARY or UID,
+  # would raise in the insert and stall the feed on every sync.
+  defp scrub(text) do
+    text = String.replace(text, <<0>>, "")
+    if String.valid?(text), do: text, else: String.replace_invalid(text)
+  end
+
+  # The feed is someone else's input: whatever it costs to expand is spent
+  # in a separate process with a deadline and a heap ceiling, so a feed
+  # built to be expensive fails as too large instead of holding the node.
+  defp bounded(fun) do
+    {pid, ref} =
+      :erlang.spawn_opt(fn -> exit({:shutdown, {:parsed, fun.()}}) end, [
+        :monitor,
+        {:max_heap_size, %{size: @max_heap_words, kill: true, error_logger: false}}
+      ])
+
+    receive do
+      {:DOWN, ^ref, :process, ^pid, {:shutdown, {:parsed, result}}} -> result
+      {:DOWN, ^ref, :process, ^pid, :killed} -> {:error, :too_many_events}
+      {:DOWN, ^ref, :process, ^pid, _crash} -> {:error, :not_a_calendar}
+    after
+      @max_parse_ms ->
+        Process.exit(pid, :kill)
+
+        receive do
+          {:DOWN, ^ref, :process, ^pid, _} -> :ok
+        end
+
+        {:error, :too_many_events}
     end
   end
 
@@ -412,8 +454,10 @@ defmodule PhoenixKitBookings.ICalImport.Parser do
     masters = Enum.filter(masters, & &1.busy?)
     overrides = Enum.filter(overrides, & &1.busy?)
 
-    {occurrences, unsupported} =
-      Enum.reduce(masters, {[], 0}, fn event, {acc, unsupported} ->
+    # Counted as it goes: a feed far over the cap stops expanding there
+    # instead of building every occurrence first.
+    {occurrences, _total, unsupported} =
+      Enum.reduce_while(masters, {[], 0, 0}, fn event, {acc, total, unsupported} ->
         {starts, supported?} = occurrence_starts(event, from, until)
         excluded = MapSet.new(event.exdates, &instant_key/1)
 
@@ -426,8 +470,13 @@ defmodule PhoenixKitBookings.ICalImport.Parser do
           |> Enum.map(&occurrence(event, &1, event.rrule != nil))
 
         counted? = supported? and not event.tz_fallback?
-        {kept ++ acc, if(counted?, do: unsupported, else: unsupported + 1)}
+        total = total + length(kept)
+        next = {[kept | acc], total, if(counted?, do: unsupported, else: unsupported + 1)}
+
+        if total > @max_feed_occurrences, do: {:halt, next}, else: {:cont, next}
       end)
+
+    occurrences = Enum.concat(occurrences)
 
     override_occurrences =
       Enum.map(overrides, fn event ->
@@ -585,15 +634,13 @@ defmodule PhoenixKitBookings.ICalImport.Parser do
       # ignored and not counted, RFC 5545 §3.3.10; DTSTART itself is kept.
       |> Stream.reject(&(&1 != start and in_gap?(&1)))
 
-    case count do
-      nil ->
-        stream
-        |> Stream.reject(&(Date.compare(start_date(&1), earliest) == :lt))
-        |> Enum.take(@max_occurrences)
-
-      count ->
-        Enum.take(stream, min(count, @max_occurrences))
-    end
+    # COUNT spends itself from DTSTART, past occurrences included; the
+    # per-rule cap applies only to what can reach the window, or a counted
+    # series begun years ago would spend it in the past and import nothing.
+    stream
+    |> then(&if(count, do: Stream.take(&1, count), else: &1))
+    |> Stream.reject(&(Date.compare(start_date(&1), earliest) == :lt))
+    |> Enum.take(@max_occurrences)
   end
 
   # Whole INTERVAL-periods between DTSTART and `earliest`, one held back.

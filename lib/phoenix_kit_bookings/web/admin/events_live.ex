@@ -121,6 +121,8 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
     {:noreply, socket |> assign(filter: filter) |> load()}
   end
 
+  def handle_event("filter", _params, socket), do: {:noreply, socket}
+
   def handle_event("new", _params, socket), do: {:noreply, new_form(socket)}
 
   def handle_event("edit", %{"uuid" => uuid}, socket) do

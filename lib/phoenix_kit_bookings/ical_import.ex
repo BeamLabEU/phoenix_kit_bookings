@@ -56,9 +56,18 @@ defmodule PhoenixKitBookings.ICalImport do
       {:error, :no_url}
     else
       service
-      |> do_sync(url, opts)
+      |> safe_sync(url, opts)
       |> tap(&stamp(service, &1))
     end
+  end
+
+  # A raise anywhere in the sync (a value the database refuses, a dropped
+  # connection) is stamped like any other failure, so the admin sees it and
+  # the last successful sync time stops looking current.
+  defp safe_sync(service, url, opts) do
+    do_sync(service, url, opts)
+  rescue
+    e -> {:error, e}
   end
 
   defp do_sync(service, url, opts) do

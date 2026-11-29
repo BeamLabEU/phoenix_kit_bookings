@@ -381,33 +381,58 @@ defmodule PhoenixKitBookings.EventsTest do
                Bookings.create_event_booking(stale, customer_attrs(), notify: false)
     end
 
-    test "saving a cancelled event finishes an interrupted sweep, sparing later sign-ups" do
+    test "cancelling commits the event and its bookings together" do
+      event = event_fixture(slot_service_fixture(%{"seats" => 5}), %{"capacity" => 3})
+      {:ok, a} = Bookings.create_event_booking(event, customer_attrs(), notify: false)
+      {:ok, b} = Bookings.create_event_booking(event, customer_attrs(), notify: false)
+
+      assert {:ok, %{status: "cancelled"}} = Events.cancel_event(event, notify: false)
+
+      for booking <- [a, b] do
+        stored = Bookings.get_booking(booking.uuid)
+        assert stored.status == "cancelled"
+        assert stored.cancel_reason == "event cancelled"
+        assert stored.cancelled_at
+      end
+    end
+
+    test "saving a cancelled event cancels whatever is still active on it" do
+      # Left by a sweep that ran after the commit and never finished (before
+      # the cancellation moved into the event's transaction).
       event = event_fixture(slot_service_fixture(%{"seats" => 5}), %{"capacity" => 3})
       {:ok, early} = Bookings.create_event_booking(event, customer_attrs(), notify: false)
       {:ok, later} = Bookings.create_event_booking(event, customer_attrs(), notify: false)
-
-      # The cancellation committed at 12:00 but its sweep never ran; `later`
-      # was taken after a reinstatement that has since been undone again.
-      stamp = DateTime.utc_now() |> DateTime.add(-3600) |> DateTime.truncate(:second)
       repo = PhoenixKit.RepoHelper.repo()
 
       repo.update_all(from(e in PhoenixKitBookings.Schemas.Event, where: e.uuid == ^event.uuid),
-        set: [status: "cancelled", updated_at: stamp]
-      )
-
-      repo.update_all(from(b in PhoenixKitBookings.Schemas.Booking, where: b.uuid == ^early.uuid),
-        set: [inserted_at: DateTime.add(stamp, -60)]
-      )
-
-      repo.update_all(from(b in PhoenixKitBookings.Schemas.Booking, where: b.uuid == ^later.uuid),
-        set: [inserted_at: DateTime.add(stamp, 60)]
+        set: [status: "cancelled"]
       )
 
       assert {:ok, %{status: "cancelled"}} =
                Events.update_event(event, %{"status" => "cancelled"}, notify: false)
 
       assert Bookings.get_booking(early.uuid).status == "cancelled"
-      assert Bookings.get_booking(later.uuid).status == "confirmed"
+      assert Bookings.get_booking(later.uuid).status == "cancelled"
+    end
+
+    test "an event cannot be put on a day/night service, booked or not" do
+      hotel = hotel_service_fixture()
+
+      assert {:error, changeset} =
+               Events.create_event(%{
+                 "service_uuid" => hotel.uuid,
+                 "title" => "Stay night",
+                 "starts_at" => at(4, 18),
+                 "ends_at" => at(4, 20),
+                 "status" => "scheduled"
+               })
+
+      assert %{service_uuid: ["must be a minute-based service"]} = errors_on(changeset)
+
+      empty = event_fixture(slot_service_fixture())
+
+      assert {:error, changeset} = Events.update_event(empty, %{"service_uuid" => hotel.uuid})
+      assert %{service_uuid: ["must be a minute-based service"]} = errors_on(changeset)
     end
 
     test "an update is judged on the stored row, not on a stale struct" do

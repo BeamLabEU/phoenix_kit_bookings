@@ -345,6 +345,25 @@ defmodule PhoenixKitBookings.Web.AdminLiveTest do
 
       assert PhoenixKitBookings.Bookings.get_booking(booking.uuid).status == "cancelled"
     end
+
+    test "a hand-crafted cancel of an imported booking is refused", %{conn: conn} do
+      service = slot_service_fixture()
+      starts_at = DateTime.new!(Date.add(Date.utc_today(), 2), ~T[10:00:00], "Etc/UTC")
+
+      {:ok, _} =
+        PhoenixKitBookings.Imports.sync_bookings(service, "ical", [
+          %{external_id: "busy", range: {starts_at, DateTime.add(starts_at, 3600)}}
+        ])
+
+      [imported] = PhoenixKitBookings.Imports.list_imported_bookings(service.uuid, "ical")
+      conn = put_test_scope(conn, fake_scope())
+      {:ok, view, _html} = live(conn, "/en/admin/bookings/reservations?filter=confirmed")
+
+      html = render_click(view, "cancel", %{"uuid" => imported.uuid})
+
+      assert html =~ "imported calendar"
+      assert Bookings.get_booking(imported.uuid).status == "confirmed"
+    end
   end
 
   describe "owner notifications for site services" do
@@ -364,6 +383,20 @@ defmodule PhoenixKitBookings.Web.AdminLiveTest do
         }
       })
 
+      assert PhoenixKit.Settings.get_setting("bookings_notify_email", "") == "desk@example.com"
+
+      html =
+        view
+        |> element("form")
+        |> render_submit(%{
+          "settings" => %{
+            "user_services_enabled" => "false",
+            "max_services_per_user" => "1",
+            "notify_email" => "desk@example"
+          }
+        })
+
+      assert html =~ "not a valid email"
       assert PhoenixKit.Settings.get_setting("bookings_notify_email", "") == "desk@example.com"
 
       service = slot_service_fixture()

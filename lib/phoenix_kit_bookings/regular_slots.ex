@@ -146,13 +146,13 @@ defmodule PhoenixKitBookings.RegularSlots do
   def update_slot(%RegularSlot{} = slot, attrs, opts \\ []) do
     slot
     |> RegularSlot.changeset(attrs)
-    |> repo().update()
+    |> repo().update(stale_error_field: :uuid)
     |> tap_log("bookings.regular_slot_updated", slot.service_uuid, opts)
   end
 
   def delete_slot(%RegularSlot{} = slot, opts \\ []) do
     slot
-    |> repo().delete()
+    |> repo().delete(stale_error_field: :uuid)
     |> tap_log("bookings.regular_slot_removed", slot.service_uuid, opts)
   end
 
