@@ -4,6 +4,97 @@ All notable changes to **PhoenixKitBookings** are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.3.0 - 2026-11-29
+
+Imported busy time, scheduled events and the public schedule, with price
+options and regular slots on the booking core. It ships the V3 schema, so run
+`mix phoenix_kit.update` after upgrading.
+
+### Added
+
+- **V3 schema.** It adds import references on bookings and rules, the
+  `host_ref`, `bookable_online` and iCal columns and `host_profile_uuid` on
+  services, and four new tables: `price_options`, `host_profiles`, `events` and
+  `regular_slots`. `up/1` is idempotent, and `down(version: 2)` removes exactly
+  what V3 added. `expected_schema/0` covers all ten tables.
+- **Imports.** `Imports.sync_bookings/4` and `sync_rules/4` replace one
+  source's rows by `external_id` and touch nothing else. Imported bookings are
+  facts: they skip the engine, need no customer, send no mail and hold one seat
+  each. The admin cannot cancel them.
+- **iCal feed import.**
+  - Each service can carry a feed URL. It is synced hourly on the module's own
+    `bookings_sync` queue (`oban_queues/0`, `oban_crons/0`) and on demand from
+    the service form.
+  - The parser is the module's own. It handles `RRULE` (DAILY, WEEKLY, MONTHLY
+    and YEARLY, with weekly `BYDAY` and monthly `BYDAY`/`BYMONTHDAY`), `EXDATE`,
+    `RECURRENCE-ID`, feed `VTIMEZONE`s, and skips the spring-forward gap.
+  - The fetcher only connects to public addresses, rechecked on every redirect.
+    It allows ports 80 and 443 and caps the body at 5 MB.
+  - Credentials in the URL are sent as HTTP Basic auth and are redacted in the
+    form.
+  - A LAN feed needs `config :phoenix_kit_bookings, ical_allowed_hosts:`.
+- **Price options.** Per-service rates open to everyone, to chosen accounts, to
+  a role, or to a user flag. They are re-judged inside the locked create.
+- **Regular slots.** Who usually has a weekly time. A booking by someone else
+  is flagged to the owner (or to `bookings_notify_email` for a site service)
+  and is never refused.
+- **Events and host profiles.**
+  - An event is a dated occurrence of a service with its own capacity and price.
+    It can be signed up for at `/bookings/events/:uuid`, and its seats count
+    against the service's (`ignore_service_capacity` opts out).
+  - Rescheduling an event moves its bookings along and emails each customer a
+    "Booking moved" `.ics`. Cancelling it cancels them in the same transaction.
+  - There is a public schedule at `/bookings/schedule` and host pages at
+    `/bookings/hosts/:slug`. Admins get an Events page and a Hosts page (Hosts
+    is site-wide managers only).
+- **Availability view.** A display-only month calendar showing free, partial,
+  booked and closed days. A widget can show it with `"mode" => "availability"`,
+  and a service with `bookable_online: false` always does.
+- **The module's own Gettext backend** with an Estonian and a Russian
+  catalogue. Every page, email, error and `.ics` string translates.
+
+### Changed
+
+- **Core floor raised to `phoenix_kit >= 3.5.0 and < 4.0.0`**, the
+  ecosystem-wide minimum. The ceiling stays open across core 3.x.
+- **`gettext ~> 1.0` and `mint ~> 1.6` are direct dependencies.**
+- **The `.ics` SEQUENCE is the booking's revision.** It is the number of
+  seconds from creation to the last change, so an approval sent after a move
+  ranks as newer. It used to be Unix seconds on moves and absent otherwise.
+- **A price option naming an address with no account is refused**, and the
+  error names the address. It used to be dropped silently.
+- **The notification address on the settings page must look like an email.**
+
+### Fixed
+
+- **iCal feeds:**
+  - **A counted `RRULE` begun before the window imported nothing.**
+    `COUNT=3000` from 2021 spent its budget on the past and left the coming year
+    open.
+  - **A feed built to be expensive could hold the node for minutes.** Expansion
+    now stops at the occurrence cap as it goes, and runs under a 20 s deadline
+    and a 256 MB heap ceiling.
+  - **A NUL or non-UTF-8 byte in a feed stalled its sync for good**, with no
+    error shown. Such bytes are now scrubbed, and any failure is stamped on the
+    service.
+- **Events:**
+  - **An event on a day/night service sold seats the room never counted.** Such
+    events are now refused.
+  - **A crash after an event's cancellation could leave its bookings active.**
+  - **Event cards offered "Sign up" for a display-only service.**
+- **Admin pages:**
+  - **A crafted request could cancel an imported booking.**
+  - **The service form crashed when another tab had already deleted** a price
+    option, a regular slot, a rule or a unit.
+  - **Crafted parameters crashed several handlers.**
+- **Database errors:**
+  - **Integers past the int4 range raised in the database** instead of failing
+    validation.
+  - **A rate or an event deleted mid-booking raised inside the locked create.**
+- **Public pages:**
+  - **The public schedule and host pages reloaded on every booking site-wide.**
+    They now reload only for the services they show.
+
 ## 0.2.0 - 2026-11-06
 
 The move to core 3.4, plus the fixes from a review of the whole module:
