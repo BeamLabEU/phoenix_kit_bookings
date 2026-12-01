@@ -646,8 +646,9 @@ schema (the conformance test enforces it).
   the file wins, not the higher `SEQUENCE`.
 - An `.ics` SEQUENCE has one-second precision: two revisions of a booking in
   the same second carry the same number.
-- `HTTPFetcher` no longer uses core's test-only `RemoteFetch`
-  `:unsafe_resolver`; a public resolver option there is a core question.
+- `HTTPFetcher` keeps its own Mint fetch instead of core's `RemoteFetch`
+  (whose `resolver:` is public since core 3.10): `RemoteFetch` refuses a URL
+  carrying credentials, and a private feed sends them as Basic auth.
 
 Feature behaviour lives in the `@moduledoc`s (`Engine`, `Bookings`,
 `Policy`, `BookingFlow`, `Migrations.Schema`, `BookingWidgetLive`). The
