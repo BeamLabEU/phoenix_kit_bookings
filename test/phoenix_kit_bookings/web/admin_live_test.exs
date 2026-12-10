@@ -155,11 +155,24 @@ defmodule PhoenixKitBookings.Web.AdminLiveTest do
       assert trail(view) == {"Bookings", ["Services"], "New service"}
 
       {:ok, view, html} = live(conn, "/en/admin/bookings/services/#{service.uuid}/edit")
-      assert trail(view) == {"Bookings", ["Services", service.name], "Edit"}
+      assert trail(view) == {"Bookings", ["Services"], "Edit #{service.name}"}
+      assert :sys.get_state(view.pid).socket.assigns.page_heading == service.name
       assert html =~ "<h2 class=\"text-2xl font-bold\">#{service.name}</h2>"
 
       {:ok, view, _} = live(conn, "/en/admin/settings/bookings")
       assert trail(view) == {"Settings", [], "Bookings"}
+    end
+
+    test "renaming a service on its edit page renames the header and the tab", %{conn: conn} do
+      service = slot_service_fixture()
+      {:ok, view, _} = live(admin_conn(conn), "/en/admin/bookings/services/#{service.uuid}/edit")
+
+      view
+      |> form("#bookings-service-form", %{"service" => %{"name" => "Renamed studio"}})
+      |> render_submit()
+
+      assert trail(view) == {"Bookings", ["Services"], "Edit Renamed studio"}
+      assert :sys.get_state(view.pid).socket.assigns.page_heading == "Renamed studio"
     end
   end
 
