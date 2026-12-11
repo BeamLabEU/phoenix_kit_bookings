@@ -110,6 +110,15 @@ Repo-local aliases:
   Phoenix.LiveView`. The routed public pages (`BookLive`, `ManageLive`,
   `Public.ServicesLive`) wrap in `LayoutWrapper.app_layout`; admin LVs and
   the widget never do.
+- Admin header: the service edit page follows core's edit-page rule
+  (`dev_docs/guides/2026-09-25-admin-header-trail.md` in core): no record
+  crumb, `page_title` "Edit <name>" for the tab, `page_heading` the name for
+  the bar, no `page_heading_path` (a service has no admin page of its own).
+  A core without `page_heading` (every release up to 3.11.0) shows
+  `Services / Edit <name>`. `ServiceFormLive.assign_service/2` is the only
+  way `@service` is replaced after mount, so a rename reaches the header.
+  Call `PhoenixKitWeb.PageHeading.assign_edit/3` instead once the core
+  floor has it.
 - Gettext: every user-facing string — pages, components, errors, emails,
   `Format`, `Pricing.tag/1`, the `.ics` text — goes through the module's own
   `PhoenixKitBookings.Gettext`, catalogue in `priv/gettext/` (`et`, `ru`;

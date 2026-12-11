@@ -174,6 +174,18 @@ defmodule PhoenixKitBookings.Web.AdminLiveTest do
       assert trail(view) == {"Bookings", ["Services"], "Edit Renamed studio"}
       assert :sys.get_state(view.pid).socket.assigns.page_heading == "Renamed studio"
     end
+
+    # Core's `PageHeading.display_name/1` trims; the tab must not read
+    # "Edit  Padded " for a name saved with spaces around it.
+    test "a name saved with spaces around it is shown trimmed", %{conn: conn} do
+      service = slot_service_fixture(%{"name" => "  Padded studio "})
+      assert service.name == "  Padded studio "
+
+      {:ok, view, _} = live(admin_conn(conn), "/en/admin/bookings/services/#{service.uuid}/edit")
+
+      assert trail(view) == {"Bookings", ["Services"], "Edit Padded studio"}
+      assert :sys.get_state(view.pid).socket.assigns.page_heading == "Padded studio"
+    end
   end
 
   describe "ownership scoping" do

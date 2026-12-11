@@ -148,6 +148,32 @@ defmodule PhoenixKitBookings.Web.NewAdminLiveTest do
       assert html =~ "Calendar synced: 1 added"
       assert [_] = Imports.list_imported_bookings(service.uuid, "ical")
     end
+
+    # The sync reloads the service row. A rename another admin made meanwhile
+    # must reach the tab and the header with it, not only `@service`.
+    test "Sync now picks up a rename made elsewhere", %{conn: conn} do
+      previous = Application.get_env(:phoenix_kit_bookings, :ical_fetcher)
+      Application.put_env(:phoenix_kit_bookings, :ical_fetcher, FakeFetcher)
+
+      on_exit(fn ->
+        if previous,
+          do: Application.put_env(:phoenix_kit_bookings, :ical_fetcher, previous),
+          else: Application.delete_env(:phoenix_kit_bookings, :ical_fetcher)
+      end)
+
+      service = slot_service_fixture(%{"ical_url" => "https://cal.example.com/x.ics"})
+      {:ok, view, _} = live(conn, "/en/admin/bookings/services/#{service.uuid}/edit")
+
+      {:ok, _} = Services.update_service(service, %{"name" => "Renamed elsewhere"})
+
+      view |> element("#bookings-sync-ical") |> render_click()
+      html = render_async(view, 5_000)
+
+      assigns = :sys.get_state(view.pid).socket.assigns
+      assert assigns.page_title == "Edit Renamed elsewhere"
+      assert assigns.page_heading == "Renamed elsewhere"
+      assert html =~ "<h2 class=\"text-2xl font-bold\">Renamed elsewhere</h2>"
+    end
   end
 
   test "reservations mark imported rows and regular-slot conflicts", %{conn: conn} do

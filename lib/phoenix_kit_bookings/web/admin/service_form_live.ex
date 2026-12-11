@@ -57,8 +57,13 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
 
   # Header trail: Bookings / Services / New service, and
   # Bookings / Services / <service> on an edit page, whose tab reads
-  # "Edit <service>". The service has no page of its own (the list is it),
-  # so the header name is not a link. `heading` is the in-page title.
+  # "Edit <service>" (core's edit-page rule: `page_title` is the tab,
+  # `page_heading` the bar). A core that predates `page_heading`, which is
+  # every release up to 3.11.0, shows `page_title` in the bar instead:
+  # Bookings / Services / Edit <service>. The service has no page of its own
+  # (the list is it), so the header name is not a link. `heading` is the
+  # in-page title. Whatever replaces `@service` goes through
+  # `assign_service/2`, so a rename reaches all three.
   defp header_assigns(:new, _service) do
     [
       page_section: gettext("Bookings"),
@@ -80,11 +85,21 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
     ]
   end
 
+  # Trimmed, as core's `PageHeading.display_name/1` does it.
   defp display_name(%Service{name: name}) when is_binary(name) do
-    if String.trim(name) == "", do: gettext("Untitled"), else: name
+    case String.trim(name) do
+      "" -> gettext("Untitled")
+      trimmed -> trimmed
+    end
   end
 
   defp display_name(_service), do: gettext("Untitled")
+
+  defp assign_service(socket, %Service{} = service) do
+    socket
+    |> assign(service: service)
+    |> assign(header_assigns(socket.assigns.action, service))
+  end
 
   defp load_rules(%{assigns: %{service: %Service{uuid: nil}}} = socket),
     do: assign(socket, rules: [], units: [], price_options: [], regular_slots: [])
@@ -343,8 +358,8 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
     socket =
       socket
       |> assign(syncing: false)
-      |> assign(
-        service: Services.get_service(socket.assigns.service.uuid) || socket.assigns.service
+      |> assign_service(
+        Services.get_service(socket.assigns.service.uuid) || socket.assigns.service
       )
       |> load_rules()
 
@@ -500,8 +515,8 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
         {:noreply,
          socket
          |> put_flash(:info, gettext("%{name} saved.", name: service.name))
-         |> assign(header_assigns(:edit, service))
-         |> assign(service: service, form: to_form(Service.changeset(service, %{})))}
+         |> assign_service(service)
+         |> assign(form: to_form(Service.changeset(service, %{})))}
 
       {:error, :not_allowed} ->
         {:noreply, put_flash(socket, :error, gettext("You can't edit that service."))}
