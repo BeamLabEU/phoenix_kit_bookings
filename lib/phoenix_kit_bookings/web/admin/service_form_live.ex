@@ -56,9 +56,9 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
   end
 
   # Header trail: Bookings / Services / New service, and
-  # Bookings / Services / <service> / Edit. The service has no page of its
-  # own (the list is it), so its crumb is text, not a link. `heading` is
-  # the in-page title, which names the record where the trail says "Edit".
+  # Bookings / Services / <service> on an edit page, whose tab reads
+  # "Edit <service>". The service has no page of its own (the list is it),
+  # so the header name is not a link. `heading` is the in-page title.
   defp header_assigns(:new, _service) do
     [
       page_section: gettext("Bookings"),
@@ -73,14 +73,18 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
     [
       page_section: gettext("Bookings"),
       page_section_path: Paths.admin_reservations(),
-      page_crumbs: [
-        %{label: gettext("Services"), path: Paths.admin_services()},
-        %{label: service.name}
-      ],
-      page_title: gettext("Edit"),
-      heading: service.name
+      page_crumbs: [%{label: gettext("Services"), path: Paths.admin_services()}],
+      page_title: gettext("Edit %{name}", name: display_name(service)),
+      page_heading: display_name(service),
+      heading: display_name(service)
     ]
   end
+
+  defp display_name(%Service{name: name}) when is_binary(name) do
+    if String.trim(name) == "", do: gettext("Untitled"), else: name
+  end
+
+  defp display_name(_service), do: gettext("Untitled")
 
   defp load_rules(%{assigns: %{service: %Service{uuid: nil}}} = socket),
     do: assign(socket, rules: [], units: [], price_options: [], regular_slots: [])
@@ -496,6 +500,7 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
         {:noreply,
          socket
          |> put_flash(:info, gettext("%{name} saved.", name: service.name))
+         |> assign(header_assigns(:edit, service))
          |> assign(service: service, form: to_form(Service.changeset(service, %{})))}
 
       {:error, :not_allowed} ->
