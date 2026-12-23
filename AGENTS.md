@@ -15,7 +15,7 @@ in details, manage the booking through a signed token and join a waitlist;
 the admin manages reservations (approval queue, cancel), services
 (availability rules, named units, trash) and the self-service policy.
 
-- **Depends on:** `phoenix_kit` `>= 3.5.0 and < 4.0.0` (Hex; the ecosystem-wide
+- **Depends on:** `phoenix_kit` `>= 3.13.0 and < 4.0.0` (Hex; the ecosystem-wide
   minimum core, with the ceiling open across later 3.x
   minors; `core_pin_conformance_test.exs` guards it), `phoenix_live_calendar`
   `~> 0.5` (hard; the booking rules engine). Staff is read schemalessly, never
@@ -114,8 +114,8 @@ Repo-local aliases:
   (`dev_docs/guides/2026-09-25-admin-header-trail.md` in core): no record
   crumb, `page_title` "Edit <name>" for the tab, `page_heading` the name for
   the bar, no `page_heading_path` (a service has no admin page of its own).
-  A core without `page_heading` (every release up to 3.11.0) shows
-  `Services / Edit <name>`. `ServiceFormLive.assign_service/2` is the only
+  A core without `page_heading` (every release up to 3.11.0, all below the
+  floor) shows `Services / Edit <name>`. `ServiceFormLive.assign_service/2` is the only
   way `@service` is replaced after mount, so a rename reaches the header.
   Call `PhoenixKitWeb.PageHeading.assign_edit/3` instead once the core
   floor has it.
@@ -232,7 +232,7 @@ Repo-local aliases:
   and `parse_datetime_local/2`. Never turn the setting into one number and
   add it: a scalar offset is an hour off across every daylight-saving switch
   and plain UTC on IANA sites. `test/core_pin_conformance_test.exs` guards the
-  core pin; keep the compound form (a three-segment `~> 3.5.0` would exclude
+  core pin; keep the compound form (a three-segment `~> 3.13.0` would exclude
   every later core minor and break `mix deps.get` in hosts).
 - `Engine.site_tz/0` is a settings query. Operations that convert many
   values (`validate_request/5`, `bookable_slots/6`) read it once and pass it
@@ -687,7 +687,20 @@ publish has succeeded.
 
 - Commit messages start with an action verb (`Add`, `Update`, `Fix`, `Remove`, `Merge`).
 - Version bumps and CHANGELOG entries land with the release commit on upstream, not in feature PRs.
-- Review files live in `dev_docs/pull_requests/{year}/{pr_number}-{slug}/{AGENT}_REVIEW.md`, one file per reviewing agent, never edited by another agent; `FOLLOW_UP.md` records how each finding was resolved. Severities: `BUG - CRITICAL/HIGH/MEDIUM`, `IMPROVEMENT - HIGH/MEDIUM`, `NITPICK`.
+- **Review files** (same rule as `phoenix_kit` core). Where a review goes depends on what was reviewed:
+
+  | What was reviewed | Where the review goes |
+  |---|---|
+  | One pull request | `dev_docs/pull_requests/{year}/{pr_number}-{slug}/{AGENT}_REVIEW.md` |
+  | A release (everything since the last release, before the next) | `dev_docs/release_reviews/{version}/{AGENT}_REVIEW.md` |
+  | Anything else (direct commits, a batch of merges, a topic, a week) | `dev_docs/reviews/{YYYY-MM-DD}-{topic}/{AGENT}_REVIEW.md` |
+
+- ⚠️ **`dev_docs/pull_requests/` holds pull requests only.** Every folder in it starts with a real PR number. A review of anything that is not one PR goes to `release_reviews/` or `reviews/`. A review of several PRs at once writes one file per PR there and its summary in `reviews/`.
+- **Only `pull_requests/` has a `{year}/` level.** `release_reviews/` is by version (`1.2.0`, no `v`), `reviews/` by the day of the review and a topic (`2026-11-05-direct-commits`).
+- **A release review is filed under the version it is for**, not under a date. The folder is made when the first review is written, and is used by every agent reviewing that release.
+- **Each agent writes its own file** (`CLAUDE_REVIEW.md`, `CODEX_REVIEW.md`, `GEMINI_REVIEW.md`, …) and never edits another agent's. A second review of the same thing by the same agent is a new section in its own file, or a file with the date in its name (`CODEX_REVIEW_2026-11-21.md`). `FOLLOW_UP.md` beside the reviews records how each finding was resolved.
+- **A review is written to its file, not only said in the chat.** A review that fixed things names the commits.
+- **Severities:** `BUG - CRITICAL/HIGH/MEDIUM`, `IMPROVEMENT - HIGH/MEDIUM`, `NITPICK`.
 
 ## TODOs
 
