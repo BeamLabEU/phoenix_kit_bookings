@@ -12,7 +12,7 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
 
   require Logger
 
-  alias PhoenixKitBookings.{Bookings, Engine, Events, HostProfiles, Paths, Policy}
+  alias PhoenixKitBookings.{Bookings, Engine, Events, HostProfiles, Paths, Policy, Services}
   alias PhoenixKitBookings.Schemas.Event
   alias PhoenixKitBookings.Web.Format
   alias PhoenixKitBookings.Web.Public.EventCard
@@ -50,7 +50,11 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
 
     assign(socket,
       events: events,
-      services: Map.new(Policy.visible_services(scope, include_trashed: true), &{&1.uuid, &1}),
+      services:
+        scope
+        |> Policy.visible_services(include_trashed: true)
+        |> Services.with_effective_seats()
+        |> Map.new(&{&1.uuid, &1}),
       service_options: Enum.map(services, &{&1.name, &1.uuid}),
       host_options: Enum.map(HostProfiles.list_profiles(), &{&1.name, &1.uuid}),
       taken: Bookings.event_seats_taken_map(Enum.map(events, & &1.uuid))
@@ -248,7 +252,7 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
                 </div>
               </td>
               <td class="text-sm">
-                {Map.get(@taken, event.uuid, 0)} / {event.capacity || gettext("service capacity")}
+                {Map.get(@taken, event.uuid, 0)} / {event.capacity || service_seats(@services, event) || gettext("service capacity")}
               </td>
               <td>
                 <span class={if event.status == "scheduled", do: "badge badge-success", else: "badge badge-ghost"}>
@@ -273,7 +277,14 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
                     class="btn btn-xs btn-ghost join-item"
                     phx-click="delete_event"
                     phx-value-uuid={event.uuid}
-                    data-confirm={gettext("Delete this event? Its bookings stay in the reservations list.")}
+                    data-confirm={
+                      if event.status == "scheduled",
+                        do:
+                          gettext(
+                            "Delete this event? Its bookings stay active and nobody is told. To cancel them and notify everyone, use Cancel instead."
+                          ),
+                        else: gettext("Delete this event? Its bookings stay in the reservations list.")
+                    }
                   >
                     {gettext("Delete")}
                   </button>
@@ -378,6 +389,14 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
       </div>
     </div>
     """
+  end
+
+  # An event with no capacity of its own takes its service's (units or seats).
+  defp service_seats(services, event) do
+    case services[event.service_uuid] do
+      %{seats: seats} -> seats
+      nil -> nil
+    end
   end
 
   defp interpolate(msg, opts) do

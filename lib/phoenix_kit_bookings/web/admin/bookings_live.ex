@@ -163,7 +163,7 @@ defmodule PhoenixKitBookings.Web.Admin.BookingsLive do
       <div>
         <h2 class="text-2xl font-bold">{gettext("Reservations")}</h2>
         <p class="text-sm text-base-content/60 mt-1">
-          {gettext("All bookings across services. Pending entries hold their seat until approved or declined.")}
+          {gettext("All bookings across services. Pending entries hold their seat until approved or cancelled.")}
         </p>
       </div>
 

@@ -851,6 +851,7 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
                     class="btn btn-xs btn-ghost"
                     phx-click="delete_rule"
                     phx-value-uuid={rule.uuid}
+                    data-confirm={gettext("Remove this availability rule?")}
                   >
                     {gettext("Remove")}
                   </button>
@@ -1086,6 +1087,7 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
                     class="btn btn-xs btn-ghost"
                     phx-click="delete_regular_slot"
                     phx-value-uuid={slot.uuid}
+                    data-confirm={gettext("Remove this regular slot?")}
                   >
                     {gettext("Remove")}
                   </button>

@@ -106,6 +106,10 @@ defmodule PhoenixKitBookings.Web.AdminLiveTest do
       assert [rule] = Services.list_rules(service.uuid)
       assert rule.days_of_week == [1, 2]
 
+      assert view
+             |> element(~s{button[phx-click="delete_rule"][phx-value-uuid="#{rule.uuid}"]})
+             |> render() =~ ~s(data-confirm="Remove this availability rule?")
+
       view
       |> element(~s{button[phx-click="delete_rule"][phx-value-uuid="#{rule.uuid}"]})
       |> render_click()
