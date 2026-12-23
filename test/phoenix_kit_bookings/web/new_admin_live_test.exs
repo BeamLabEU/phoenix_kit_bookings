@@ -131,7 +131,9 @@ defmodule PhoenixKitBookings.Web.NewAdminLiveTest do
       [slot] = RegularSlots.list_slots(service.uuid)
 
       assert view
-             |> element(~s{button[phx-click="delete_regular_slot"][phx-value-uuid="#{slot.uuid}"]})
+             |> element(
+               ~s{button[phx-click="delete_regular_slot"][phx-value-uuid="#{slot.uuid}"]}
+             )
              |> render() =~ ~s(data-confirm="Remove this regular slot?")
     end
 
