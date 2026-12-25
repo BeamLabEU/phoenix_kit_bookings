@@ -289,6 +289,26 @@ defmodule PhoenixKitBookings.Web.NewAdminLiveTest do
       refute html =~ "service capacity"
     end
 
+    test "the inherited seats follow a change to the service made elsewhere", %{conn: conn} do
+      service = freeform_service_fixture()
+      starts = DateTime.utc_now() |> DateTime.add(3, :day) |> DateTime.truncate(:second)
+
+      {:ok, _event} =
+        Events.create_event(%{
+          "service_uuid" => service.uuid,
+          "title" => "Inherited seats",
+          "starts_at" => starts,
+          "ends_at" => DateTime.add(starts, 3600)
+        })
+
+      {:ok, view, _html} = live(conn, "/en/admin/bookings/events")
+
+      seats = service.seats + 6
+      {:ok, _} = Services.update_service(service, %{"seats" => seats})
+
+      assert render(view) =~ ~r{(?<!\d)0\s*/\s*#{seats}\b}
+    end
+
     test "deleting a scheduled event warns that its bookings stay active", %{conn: conn} do
       service = slot_service_fixture()
       starts = DateTime.utc_now() |> DateTime.add(3, :day) |> DateTime.truncate(:second)

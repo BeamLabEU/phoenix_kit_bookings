@@ -21,8 +21,14 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       case PhoenixKit.Config.pubsub_server() do
-        nil -> :ok
-        pubsub -> Phoenix.PubSub.subscribe(pubsub, Bookings.admin_topic())
+        nil ->
+          :ok
+
+        pubsub ->
+          Phoenix.PubSub.subscribe(pubsub, Bookings.admin_topic())
+          # The Places column shows a service's seats, which change with the
+          # service and its units, not with a booking.
+          Phoenix.PubSub.subscribe(pubsub, Services.services_topic())
       end
     end
 
@@ -194,6 +200,7 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
 
   @impl true
   def handle_info({:bookings_changed, _uuid}, socket), do: {:noreply, load(socket)}
+  def handle_info({:bookings_service_changed, _uuid}, socket), do: {:noreply, load(socket)}
 
   def handle_info(message, socket) do
     Logger.debug("EventsLive ignored unhandled message: #{inspect(message)}")
