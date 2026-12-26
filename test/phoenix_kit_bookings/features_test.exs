@@ -164,6 +164,21 @@ defmodule PhoenixKitBookings.FeaturesTest do
       assert Pricing.tag(service) == nil
     end
 
+    test "the price tag drops a per-unit suffix that doesn't fit the shape" do
+      room = hotel_service_fixture(%{"price" => "80", "currency" => "EUR", "price_per" => "hour"})
+      assert Pricing.tag(room) == "80.00 EUR"
+
+      massage =
+        slot_service_fixture(%{"price" => "50", "currency" => "EUR", "price_per" => "night"})
+
+      assert Pricing.tag(massage) == "50.00 EUR"
+
+      nightly =
+        hotel_service_fixture(%{"price" => "80", "currency" => "EUR", "price_per" => "night"})
+
+      assert Pricing.tag(nightly) == "80.00 EUR / night"
+    end
+
     test "fractional hours price proportionally" do
       service = freeform_service_fixture(%{"price" => "10.00", "price_per" => "hour"})
       ends = DateTime.add(tomorrow_at(6), 90 * 60, :second)
