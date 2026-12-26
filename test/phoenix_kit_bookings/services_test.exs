@@ -38,6 +38,46 @@ defmodule PhoenixKitBookings.ServicesTest do
     end
   end
 
+  describe "update_service/3 — time unit" do
+    test "refuses a timed <-> dated switch while bookings are upcoming" do
+      service = slot_service_fixture()
+      starts = DateTime.new!(Date.add(Date.utc_today(), 1), ~T[10:00:00], "Etc/UTC")
+
+      {:ok, _} =
+        PhoenixKitBookings.Bookings.create_booking(
+          service,
+          {starts, DateTime.add(starts, 3600, :second)},
+          customer_attrs()
+        )
+
+      assert {:error, changeset} = Services.update_service(service, %{"time_unit" => "night"})
+      assert %{time_unit: _} = errors_on(changeset)
+      assert Services.get_service(service.uuid).time_unit == "minutes"
+
+      # Other fields still save.
+      assert {:ok, _} = Services.update_service(service, %{"name" => "Renamed"})
+    end
+
+    test "allows day <-> night, and any switch on an empty service" do
+      hotel = hotel_service_fixture()
+      d = Date.add(Date.utc_today(), 2)
+
+      {:ok, _} =
+        PhoenixKitBookings.Bookings.create_booking(
+          hotel,
+          {:dates, d, Date.add(d, 1)},
+          customer_attrs()
+        )
+
+      assert {:ok, %{time_unit: "day"}} = Services.update_service(hotel, %{"time_unit" => "day"})
+
+      empty = slot_service_fixture()
+
+      assert {:ok, %{time_unit: "night"}} =
+               Services.update_service(empty, %{"time_unit" => "night"})
+    end
+  end
+
   describe "availability rules" do
     test "minute services require times; day services forbid them" do
       slot = slot_service_fixture()

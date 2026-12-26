@@ -235,4 +235,14 @@ defmodule PhoenixKitBookings.ICalImport.SyncTest do
       assert ICalSyncWorker.__opts__()[:queue] == :bookings_sync
     end
   end
+
+  test "clearing the feed URL removes the rows it imported" do
+    service = slot_service_fixture(%{"ical_url" => "https://cal.example.com/gone.ics"})
+    Process.put(:ical_response, feed([{"a", at(1, 10), at(1, 11)}]))
+    assert {:ok, %{inserted: 1}} = ICalImport.sync_service(service)
+
+    service = Services.get_service(service.uuid)
+    assert {:ok, %{ical_url: nil}} = Services.update_service(service, %{"ical_url" => ""})
+    assert Imports.list_imported_bookings(service.uuid, "ical") == []
+  end
 end
