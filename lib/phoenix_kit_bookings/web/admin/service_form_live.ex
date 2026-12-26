@@ -369,10 +369,11 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
          put_flash(
            socket,
            :info,
-           gettext("Calendar synced: %{inserted} added, %{updated} updated, %{deleted} removed.",
+           gettext(
+             "Calendar synced: %{inserted} added, %{updated} updated, %{cancelled} cancelled.",
              inserted: stats.inserted,
              updated: stats.updated,
-             deleted: stats.deleted
+             cancelled: stats.cancelled
            )
          )}
 
