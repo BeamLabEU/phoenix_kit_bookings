@@ -337,11 +337,13 @@ Repo-local aliases:
   flat price; unpriced services carry no total.
 - Email (`Notifier` + `ICS`): every send goes through `PhoenixKit.Mailer`
   and is best-effort (rescue + log; a mail failure never fails the
-  operation). Confirmations attach an `.ics` whose SEQUENCE is the seconds
-  from `inserted_at` to `updated_at`, so each revision (approval, move,
-  cancellation) outranks the file before it. `Workers.ReminderWorker`
+  operation). Confirmation, move and cancellation mails attach an `.ics`
+  (one UID per booking) whose SEQUENCE is the seconds from `inserted_at` to
+  `updated_at`, so each revision (approval, move, cancellation) outranks the
+  file before it; the cancellation's carries `STATUS:CANCELLED`. `Workers.ReminderWorker`
   (Oban, `:default` queue) is scheduled at creation for
-  `starts_at - reminder_minutes` and re-checks state at fire time, so
+  `starts_at - reminder_minutes` and re-checks state at fire time (only a
+  `confirmed` booking is reminded; one still pending approval is not), so
   cancellations need no job bookkeeping; day-mode bookings, past reminder
   moments and a missing Oban all no-op.
 - `notify: false` on `create_booking/4`, `confirm_booking/2` and

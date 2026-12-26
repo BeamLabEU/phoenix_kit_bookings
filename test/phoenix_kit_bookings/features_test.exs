@@ -369,6 +369,21 @@ defmodule PhoenixKitBookings.FeaturesTest do
     end
   end
 
+  describe "reminder worker and approval" do
+    test "a booking still pending approval gets no reminder" do
+      service = slot_service_fixture(%{"reminder_minutes" => 60, "require_approval" => true})
+
+      {:ok, booking} =
+        Bookings.create_booking(service, {tomorrow_at(10), tomorrow_at(11)}, customer_attrs())
+
+      assert booking.status == "pending"
+      # Drain the request-received mail.
+      assert_email_sent()
+      assert :ok = ReminderWorker.perform(%Oban.Job{args: %{"booking_uuid" => booking.uuid}})
+      refute_email_sent()
+    end
+  end
+
   describe "unit and provider buffers" do
     test "a unit keeps the service's buffer free after a booking" do
       service = slot_service_fixture(%{"buffer_after" => 30})
