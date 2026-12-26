@@ -86,7 +86,9 @@ defmodule PhoenixKitBookings.ICalImport.SyncTest do
     Process.put(:ical_response, feed([{"a", at(1, 10), at(1, 11)}, {"b", at(2, 10), at(2, 11)}]))
     assert {:ok, %{inserted: 0, updated: 1, cancelled: 0}} = ICalImport.sync_service(service)
 
-    back = Enum.find(Imports.list_imported_bookings(service.uuid, "ical"), &(&1.external_id == "a"))
+    back =
+      Enum.find(Imports.list_imported_bookings(service.uuid, "ical"), &(&1.external_id == "a"))
+
     assert back.uuid == rows["a"].uuid
     assert back.status == "confirmed"
     assert back.cancelled_at == nil
