@@ -36,4 +36,18 @@ defmodule PhoenixKitBookings.RateLimitTest do
   test "with no address and no peer there is nothing to count" do
     assert :ok = RateLimit.check(nil, nil)
   end
+
+  test "holds have their own per-peer ceiling, apart from submissions" do
+    ip = {10, 1, rem(System.unique_integer([:positive]), 250), 7}
+
+    for _ <- 1..20, do: assert(:ok = RateLimit.check_hold(ip))
+
+    assert {:error, :rate_limited} = RateLimit.check_hold(ip)
+    # The booking bucket of the same peer is untouched.
+    assert :ok = RateLimit.check(address(), ip)
+  end
+
+  test "a hold with no known peer is not counted" do
+    for _ <- 1..25, do: assert(:ok = RateLimit.check_hold(nil))
+  end
 end

@@ -458,11 +458,14 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
 
   # Reserve the picked range while the visitor types (best-effort — a
   # failed hold never blocks the flow; the locked create still decides).
+  # A peer past its hold budget (`RateLimit.check_hold/1`) simply gets none.
   defp take_hold(socket, range) do
     Bookings.release_hold(socket.assigns[:hold_uuid])
 
-    case Bookings.create_hold(socket.assigns.service, range) do
-      {:ok, hold} -> assign(socket, hold_uuid: hold.uuid)
+    with :ok <- RateLimit.check_hold(socket.assigns[:peer_ip]),
+         {:ok, hold} <- Bookings.create_hold(socket.assigns.service, range) do
+      assign(socket, hold_uuid: hold.uuid)
+    else
       _ -> assign(socket, hold_uuid: nil)
     end
   end
