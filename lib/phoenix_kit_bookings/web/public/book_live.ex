@@ -109,6 +109,7 @@ defmodule PhoenixKitBookings.Web.Public.BookLive do
               avail_statuses={@avail_statuses}
               price_options={@price_options}
               price_option_uuid={@price_option_uuid}
+              return_to={@url_path}
             />
           </div>
         </div>

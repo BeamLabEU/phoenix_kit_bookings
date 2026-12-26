@@ -516,6 +516,11 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
   attr(:price_options, :list, default: [])
   attr(:price_option_uuid, :string, default: nil)
 
+  attr(:return_to, :string,
+    default: nil,
+    doc: "Where log-in sends the visitor back to; the service's book page when nil"
+  )
+
   def flow(%{view_mode: :availability} = assigns) do
     ~H"""
     <div class="flex flex-col gap-4" id={"booking-flow-#{@service.uuid}"}>
@@ -559,6 +564,11 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
         </p>
       </div>
 
+      <.login_notice
+        :if={@service.signup_policy == "login_required" and is_nil(@current_user)}
+        return_to={@return_to || Paths.public_book(@service.slug)}
+      />
+
       <div :if={@flow_error} class="alert alert-warning text-sm">{@flow_error}</div>
 
       <%= case @step do %>
@@ -589,6 +599,23 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
         <% :done -> %>
           <.done service={@service} booking={@booking} />
       <% end %>
+    </div>
+    """
+  end
+
+  attr(:return_to, :string, required: true)
+
+  @doc """
+  Says up front that a service takes bookings from signed-in visitors only,
+  with a log-in link that comes back to `return_to`.
+  """
+  def login_notice(assigns) do
+    ~H"""
+    <div class="alert alert-info text-sm" id="login-required-notice">
+      <span>
+        {gettext("Booking this service needs an account.")}
+        <a href={Paths.login(@return_to)} class="link font-medium">{gettext("Log in to book")}</a>
+      </span>
     </div>
     """
   end

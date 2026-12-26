@@ -344,6 +344,33 @@ defmodule PhoenixKitBookings.Web.PublicLiveTest do
       assert html =~ "Please log in"
     end
 
+    test "login_required service says so up front, with a log-in link back to the page",
+         %{conn: conn} do
+      service = slot_service_fixture(%{"signup_policy" => "login_required"})
+
+      {:ok, view, _html} = live(conn, "/book/#{service.slug}")
+
+      assert has_element?(view, "#login-required-notice")
+
+      href =
+        view
+        |> element("#login-required-notice a")
+        |> render()
+        |> then(&Regex.run(~r/href="([^"]+)"/, &1, capture: :all_but_first))
+        |> hd()
+        |> String.replace("&amp;", "&")
+
+      uri = URI.parse(href)
+      assert uri.path =~ "/users/log-in"
+      assert URI.decode_query(uri.query)["return_to"] =~ "/book/#{service.slug}"
+    end
+
+    test "an open service shows no log-in notice", %{conn: conn} do
+      service = slot_service_fixture()
+      {:ok, view, _html} = live(conn, "/book/#{service.slug}")
+      refute has_element?(view, "#login-required-notice")
+    end
+
     test "unknown slug renders the not-found panel", %{conn: conn} do
       {:ok, _view, html} = live(conn, "/book/no-such-service")
       assert html =~ "does not exist"
