@@ -30,6 +30,14 @@ defmodule PhoenixKitBookings.ServicesTest do
       assert %{max_duration: _} = errors_on(changeset)
     end
 
+    test "bounds max_advance so the picker's date math stays in the calendar" do
+      {:error, changeset} =
+        Services.create_service(%{"name" => "Far", "max_advance" => 9_999_999})
+
+      assert %{max_advance: _} = errors_on(changeset)
+      assert {:ok, _} = Services.create_service(%{"name" => "Ten years", "max_advance" => 3650})
+    end
+
     test "enforces slug uniqueness" do
       {:ok, _} = Services.create_service(%{"name" => "A", "slug" => "the-slug"})
       {:error, changeset} = Services.create_service(%{"name" => "B", "slug" => "the-slug"})

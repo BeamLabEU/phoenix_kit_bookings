@@ -41,6 +41,7 @@ defmodule PhoenixKitBookings.Schemas.Service do
   # INTEGER columns: a larger value would raise in the database, not fail
   # validation.
   @max_int 2_147_483_647
+  @max_advance_days 3650
   @signup_policies ~w(anyone login_required)
   @price_pers ~w(booking hour day night)
 
@@ -189,7 +190,10 @@ defmodule PhoenixKitBookings.Schemas.Service do
       less_than_or_equal_to: @max_int
     )
     |> validate_number(:min_notice, greater_than_or_equal_to: 0, less_than_or_equal_to: @max_int)
-    |> validate_number(:max_advance, greater_than: 0, less_than_or_equal_to: @max_int)
+    # Days ahead, added to today on every picker render: past ~8000 years
+    # Date.add leaves the calendar and the public page raises, and the
+    # day/night picker builds one entry per day. Ten years is plenty.
+    |> validate_number(:max_advance, greater_than: 0, less_than_or_equal_to: @max_advance_days)
     |> validate_number(:seats, greater_than: 0, less_than_or_equal_to: @max_int)
     |> validate_number(:min_stay, greater_than: 0, less_than_or_equal_to: @max_int)
     |> validate_number(:max_stay, greater_than: 0, less_than_or_equal_to: @max_int)
