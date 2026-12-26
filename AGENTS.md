@@ -355,7 +355,14 @@ Repo-local aliases:
 - Waitlist (`Schemas.WaitlistEntry`): join is idempotent per
   service+email+date, the address compared without case, and a date already
   past is refused; a cancellation notifies every open entry for every date the
-  booking touched (notify-all, first-to-book) and flips them to `notified`.
+  booking touched and that is not yet past (notify-all, first-to-book). Each
+  entry is claimed `open` → `notified` before its mail goes out (two
+  cancellations mail it once) and handed back to `open` if the mail fails.
+- Service edits (`Services.update_service/3`): a `time_unit` switch between
+  timed and dated is refused on `:time_unit` while the service has upcoming
+  active bookings, unexpired holds or scheduled events (capacity is read per
+  shape; day ↔ night is free), checked under the service row lock. Clearing
+  `ical_url` removes the rows that feed imported.
 - Cancellation windows: `cancel_notice` minutes before start; day-mode
   rounds up to whole days.
 

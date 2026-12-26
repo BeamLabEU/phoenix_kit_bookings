@@ -1028,7 +1028,15 @@ defmodule PhoenixKitBookings.Bookings do
         result
 
       service ->
-        Enum.each(freed_dates(booking), &notify_waitlist_date(service, &1))
+        # A date already gone (a late cancel of a past booking) opens
+        # nothing anyone can still book.
+        today = Engine.today()
+
+        booking
+        |> freed_dates()
+        |> Enum.reject(&(Date.compare(&1, today) == :lt))
+        |> Enum.each(&notify_waitlist_date(service, &1))
+
         result
     end
   end
@@ -1042,10 +1050,26 @@ defmodule PhoenixKitBookings.Bookings do
       where: w.status == "open"
     )
     |> repo().all()
-    |> Enum.each(fn entry ->
-      Notifier.waitlist_opening(entry, service, date)
-      entry |> Ecto.Changeset.change(status: "notified") |> repo().update()
-    end)
+    |> Enum.each(&notify_waitlist_entry(&1, service, date))
+  end
+
+  # Claim the entry (open → notified) before mailing, so two cancellations
+  # at once mail it once; a failed mail hands it back to open, so a later
+  # cancellation still tells that person.
+  defp notify_waitlist_entry(entry, service, date) do
+    claim = from(w in WaitlistEntry, where: w.uuid == ^entry.uuid and w.status == "open")
+    now = DateTime.truncate(DateTime.utc_now(), :second)
+
+    case repo().update_all(claim, set: [status: "notified", updated_at: now]) do
+      {1, _} ->
+        if Notifier.waitlist_opening(entry, service, date) != :ok do
+          from(w in WaitlistEntry, where: w.uuid == ^entry.uuid and w.status == "notified")
+          |> repo().update_all(set: [status: "open"])
+        end
+
+      _ ->
+        :ok
+    end
   end
 
   # Every date the booking touched. The end is exclusive, so one ending at

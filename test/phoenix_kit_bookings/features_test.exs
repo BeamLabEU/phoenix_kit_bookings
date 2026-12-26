@@ -430,6 +430,34 @@ defmodule PhoenixKitBookings.FeaturesTest do
                Repo.get(PhoenixKitBookings.Schemas.WaitlistEntry, entry.uuid)
     end
 
+    test "cancelling a past booking tells nobody about a date already gone" do
+      service = hotel_service_fixture(%{"seats" => 1})
+      past = future_date(-3)
+
+      booking =
+        Repo.insert!(%Booking{
+          service_uuid: service.uuid,
+          starts_on: past,
+          ends_on: Date.add(past, 1),
+          status: "confirmed",
+          customer_name: "No-show",
+          customer_email: "noshow@example.com"
+        })
+
+      entry =
+        Repo.insert!(%PhoenixKitBookings.Schemas.WaitlistEntry{
+          service_uuid: service.uuid,
+          date: past,
+          customer_name: "Late",
+          customer_email: "late@example.com"
+        })
+
+      {:ok, _} = Bookings.cancel_booking(booking, notify: false)
+
+      assert %{status: "open"} = Repo.get(PhoenixKitBookings.Schemas.WaitlistEntry, entry.uuid)
+      refute_email_sent()
+    end
+
     test "a date already past is refused" do
       service = slot_service_fixture()
 
