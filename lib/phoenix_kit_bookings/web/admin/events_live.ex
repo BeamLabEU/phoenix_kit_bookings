@@ -89,6 +89,22 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
     assign(socket, editing: event, form: to_form(params, as: :event), form_errors: [])
   end
 
+  # The pickable services, plus — when editing an event whose service is
+  # trashed — that service, so the select keeps it instead of falling to the
+  # first option and moving the event (and its sign-ups) on save.
+  defp form_service_options(options, %Event{service_uuid: uuid}, services) do
+    if Enum.any?(options, fn {_name, option_uuid} -> option_uuid == uuid end) do
+      options
+    else
+      case Map.get(services, uuid) do
+        nil -> options
+        service -> [{gettext("%{name} (trashed)", name: service.name), uuid} | options]
+      end
+    end
+  end
+
+  defp form_service_options(options, _editing, _services), do: options
+
   defp to_local_input(%DateTime{} = dt),
     do: dt |> Engine.utc_to_frame() |> Calendar.strftime("%Y-%m-%dT%H:%M")
 
@@ -339,7 +355,7 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
               <.select
                 field={@form[:service_uuid]}
                 label={gettext("Service")}
-                options={@service_options}
+                options={form_service_options(@service_options, @editing, @services)}
               />
               <.select
                 field={@form[:host_profile_uuid]}

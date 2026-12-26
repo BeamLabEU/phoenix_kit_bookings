@@ -250,6 +250,39 @@ defmodule PhoenixKitBookings.Web.NewAdminLiveTest do
       assert Events.get_event(event.uuid).status == "cancelled"
     end
 
+    test "editing an event of a trashed service keeps it on that service", %{conn: conn} do
+      trashed = slot_service_fixture()
+      _other = slot_service_fixture()
+      starts = DateTime.utc_now() |> DateTime.add(3, :day) |> DateTime.truncate(:second)
+
+      {:ok, event} =
+        Events.create_event(%{
+          "service_uuid" => trashed.uuid,
+          "title" => "Stays put",
+          "starts_at" => starts,
+          "ends_at" => DateTime.add(starts, 3600)
+        })
+
+      {:ok, _} = Services.trash_service(trashed)
+      {:ok, view, _} = live(conn, "/en/admin/bookings/events")
+
+      view
+      |> element(~s{button[phx-click="edit"][phx-value-uuid="#{event.uuid}"]})
+      |> render_click()
+
+      assert view
+             |> element(~s{#bookings-event-form option[value="#{trashed.uuid}"][selected]})
+             |> has_element?()
+
+      view
+      |> form("#bookings-event-form", %{"event" => %{"title" => "Renamed"}})
+      |> render_submit()
+
+      reloaded = Events.get_event(event.uuid)
+      assert reloaded.title == "Renamed"
+      assert reloaded.service_uuid == trashed.uuid
+    end
+
     test "the form saves the ignore-the-service's-capacity switch", %{conn: conn} do
       service = slot_service_fixture()
       {:ok, view, _} = live(conn, "/en/admin/bookings/events")
