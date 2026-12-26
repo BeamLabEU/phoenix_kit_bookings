@@ -11,17 +11,17 @@ msgstr ""
 "Language: ru\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100 != 11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10||n%100>=20) ? 1 : 2);\n"
 
-#: lib/phoenix_kit_bookings/pricing.ex:79
+#: lib/phoenix_kit_bookings/pricing.ex:82
 #, elixir-autogen, elixir-format
 msgid "%{amount} / day"
 msgstr "%{amount} / день"
 
-#: lib/phoenix_kit_bookings/pricing.ex:78
+#: lib/phoenix_kit_bookings/pricing.ex:79
 #, elixir-autogen, elixir-format
 msgid "%{amount} / hour"
 msgstr "%{amount} / час"
 
-#: lib/phoenix_kit_bookings/pricing.ex:80
+#: lib/phoenix_kit_bookings/pricing.ex:85
 #, elixir-autogen, elixir-format
 msgid "%{amount} / night"
 msgstr "%{amount} / ночь"

@@ -11,17 +11,17 @@ msgstr ""
 "Language: et\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/phoenix_kit_bookings/pricing.ex:79
+#: lib/phoenix_kit_bookings/pricing.ex:82
 #, elixir-autogen, elixir-format
 msgid "%{amount} / day"
 msgstr "%{amount} / päev"
 
-#: lib/phoenix_kit_bookings/pricing.ex:78
+#: lib/phoenix_kit_bookings/pricing.ex:79
 #, elixir-autogen, elixir-format
 msgid "%{amount} / hour"
 msgstr "%{amount} / tund"
 
-#: lib/phoenix_kit_bookings/pricing.ex:80
+#: lib/phoenix_kit_bookings/pricing.ex:85
 #, elixir-autogen, elixir-format
 msgid "%{amount} / night"
 msgstr "%{amount} / öö"
