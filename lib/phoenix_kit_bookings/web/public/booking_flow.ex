@@ -418,7 +418,7 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
 
     busy = Bookings.provider_blocking_events(service, range)
 
-    case Engine.validate_request(service, rules, range, active, extra_events: busy) do
+    case validate_pick(service, rules, range, active, busy) do
       :ok ->
         if service.signup_policy == "login_required" and is_nil(socket.assigns.current_user) do
           {:noreply,
@@ -443,6 +443,16 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
          socket
          |> assign(flow_error: Errors.message(reason), flow_error_reason: reason)
          |> refresh_pick()}
+    end
+  end
+
+  # The locked create also refuses a range no single unit is free for
+  # (`Bookings.unit_available?/2`); say so at the pick, not after the form.
+  defp validate_pick(service, rules, range, active, busy) do
+    with :ok <- Engine.validate_request(service, rules, range, active, extra_events: busy) do
+      if Bookings.unit_available?(service, range),
+        do: :ok,
+        else: {:error, :at_capacity, "No single unit is free for the whole stay"}
     end
   end
 

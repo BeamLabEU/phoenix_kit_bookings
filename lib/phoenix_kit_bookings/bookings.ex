@@ -48,6 +48,7 @@ defmodule PhoenixKitBookings.Bookings do
   @hold_ttl_seconds 5 * 60
 
   @service_unavailable "This service is not currently bookable"
+  @no_unit_free "No single unit is free for the whole stay"
   @already_cancelled "This booking is already cancelled"
   @total_too_large "The total is larger than a booking can hold"
   # total_price is NUMERIC(12,2).
@@ -390,6 +391,7 @@ defmodule PhoenixKitBookings.Bookings do
   defp insert_validated(:ok, changeset, effective, units, range, opts) do
     option = opts[:price_option]
     priced = Pricing.apply_option(effective, option)
+    unit_uuid = pick_unit!(units, effective, range)
 
     total = Pricing.total(priced, range) |> check_total!()
 
@@ -397,7 +399,7 @@ defmodule PhoenixKitBookings.Bookings do
       changeset
       |> Ecto.Changeset.change(
         status: initial_status(effective, Ecto.Changeset.get_field(changeset, :source)),
-        unit_uuid: pick_unit(units, effective, range),
+        unit_uuid: unit_uuid,
         total_price: total,
         currency: if(priced.price, do: priced.currency),
         price_option_uuid: option && option.uuid
@@ -450,10 +452,33 @@ defmodule PhoenixKitBookings.Bookings do
     end
   end
 
+  # With active units every booking gets one: capacity is counted per date
+  # (or per moment), but a unit has to be free for the WHOLE range, so a stay
+  # can pass capacity (room A taken night 1, room B night 2) with no single
+  # room for both nights. That is a full service, not a unit-less booking.
+  defp pick_unit!([], _service, _range), do: nil
+
+  defp pick_unit!(units, service, range) do
+    pick_unit(units, service, range) ||
+      repo().rollback({:rejected, :at_capacity, @no_unit_free})
+  end
+
+  @doc """
+  Whether `range` can be given one unit for its whole length: true for a
+  service without active units (its capacity pools), else whether some active
+  unit is not taken by an active booking anywhere in the range. Advisory, like
+  the picker's other checks: `create_booking/4` decides under the lock.
+  """
+  def unit_available?(%Service{} = service, range) do
+    case Services.list_active_units(service.uuid) do
+      [] -> true
+      units -> pick_unit(units, service, range) != nil
+    end
+  end
+
   # The first (by name) active unit not taken by an active booking. Legacy
   # bookings without a unit consume capacity but no unit — the capacity check
   # has already guaranteed the count fits.
-  defp pick_unit([], _service, _range), do: nil
 
   defp pick_unit(units, service, range) do
     occupied =
