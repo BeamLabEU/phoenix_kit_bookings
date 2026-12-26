@@ -34,7 +34,7 @@ msgstr[0] "%{count} выбранный аккаунт"
 msgstr[1] "%{count} выбранных аккаунта"
 msgstr[2] "%{count} выбранных аккаунтов"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:886
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:926
 #, elixir-autogen, elixir-format
 msgid "%{count} day"
 msgid_plural "%{count} days"
@@ -47,7 +47,7 @@ msgstr[2] "%{count} дней"
 msgid "%{count} min"
 msgstr "%{count} мин"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:885
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:925
 #, elixir-autogen, elixir-format
 msgid "%{count} night"
 msgid_plural "%{count} nights"
@@ -60,7 +60,7 @@ msgstr[2] "%{count} ночей"
 msgid "%{count} on waitlist"
 msgstr "%{count} в листе ожидания"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:903
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:943
 #, elixir-autogen, elixir-format
 msgid "%{count} open day in the current booking window."
 msgid_plural "%{count} open days in the current booking window."
@@ -124,11 +124,6 @@ msgstr "%{name} перемещён в корзину."
 #, elixir-autogen, elixir-format
 msgid "%{name} permanently deleted."
 msgstr "%{name} удалён навсегда."
-
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:118
-#, elixir-autogen, elixir-format
-msgid "%{name} restored."
-msgstr "%{name} восстановлен."
 
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:517
 #, elixir-autogen, elixir-format
@@ -260,7 +255,7 @@ msgstr "Как у услуги"
 msgid "Assigned:"
 msgstr "Назначено:"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:872
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:912
 #, elixir-autogen, elixir-format
 msgid "Assigned: %{name}"
 msgstr "Назначено: %{name}"
@@ -287,7 +282,7 @@ msgstr "Доступность"
 msgid "Availability just opened up for %{service} on %{date}. First come, first served:"
 msgstr "Для %{service} освободилось время %{date}. Кто первый, тот и получит:"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:515
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:533
 #, elixir-autogen, elixir-format
 msgid "Availability only — this service is not booked on this site."
 msgstr "Только доступность — эта услуга не бронируется на этом сайте."
@@ -302,7 +297,7 @@ msgstr "Правило доступности добавлено."
 msgid "Availability rule removed."
 msgstr "Правило доступности удалено."
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:825
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:865
 #, elixir-autogen, elixir-format
 msgid "Back"
 msgstr "Назад"
@@ -349,7 +344,7 @@ msgstr "Бронируется на сайте (выкл.: публичная с
 msgid "Booked"
 msgstr "Занято"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:837
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:877
 #, elixir-autogen, elixir-format
 msgid "Booked! %{range} is yours."
 msgstr "Забронировано! %{range} — ваше время."
@@ -480,17 +475,17 @@ msgstr "Отменённые"
 msgid "Capacity (rooms / seats per slot)"
 msgstr "Вместимость (номеров / мест на слот)"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:669
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:709
 #, elixir-autogen, elixir-format
 msgid "Check availability"
 msgstr "Проверить доступность"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:656
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:696
 #, elixir-autogen, elixir-format
 msgid "Check-in"
 msgstr "Заезд"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:540
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:558
 #, elixir-autogen, elixir-format
 msgid "Check-in %{time}"
 msgstr "Заезд %{time}"
@@ -500,7 +495,7 @@ msgstr "Заезд %{time}"
 msgid "Check-in time"
 msgstr "Время заезда"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:666
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:706
 #, elixir-autogen, elixir-format
 msgid "Check-out"
 msgstr "Выезд"
@@ -531,7 +526,7 @@ msgstr "Закрыто (блокировка)"
 msgid "Coming up"
 msgstr "Скоро"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:823
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:863
 #, elixir-autogen, elixir-format
 msgid "Confirm booking"
 msgstr "Подтвердить бронирование"
@@ -541,7 +536,7 @@ msgstr "Подтвердить бронирование"
 msgid "Confirmed"
 msgstr "Подтверждённые"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:704
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:744
 #, elixir-autogen, elixir-format
 msgid "Continue"
 msgstr "Продолжить"
@@ -616,9 +611,9 @@ msgstr "Клиент"
 msgid "Customers may cancel until (minutes before start, 0 = anytime)"
 msgstr "Клиенты могут отменить до (минут до начала, 0 = в любое время)"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:615
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:686
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:714
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:655
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:726
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:754
 #, elixir-autogen, elixir-format
 msgid "Date"
 msgstr "Дата"
@@ -634,7 +629,7 @@ msgstr "Мероприятия с датой и собственной вмес�
 msgid "Day"
 msgstr "День"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:666
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:706
 #, elixir-autogen, elixir-format
 msgid "Day after the last day"
 msgstr "День после последнего дня"
@@ -737,8 +732,8 @@ msgstr "Изменить профиль ведущего"
 msgid "Edit service"
 msgstr "Изменить услугу"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:635
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:772
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:675
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:812
 #: lib/phoenix_kit_bookings/web/public/event_live.ex:221
 #, elixir-autogen, elixir-format
 msgid "Email"
@@ -802,7 +797,7 @@ msgstr "фев"
 msgid "February"
 msgstr "февраль"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:656
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:696
 #, elixir-autogen, elixir-format
 msgid "First day"
 msgstr "Первый день"
@@ -835,7 +830,7 @@ msgstr "пятница"
 
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:888
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1113
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:697
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:737
 #, elixir-autogen, elixir-format
 msgid "From"
 msgstr "С"
@@ -856,7 +851,7 @@ msgstr "Целые дни · %{stay} · %{units}"
 msgid "Full schedule"
 msgstr "Всё расписание"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:611
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:651
 #, elixir-autogen, elixir-format
 msgid "Fully booked? Join the waitlist and get an email when a spot frees up."
 msgstr "Всё занято? Встаньте в лист ожидания и получите письмо, когда место освободится."
@@ -867,7 +862,7 @@ msgid "Headline"
 msgstr "Подзаголовок"
 
 #: lib/phoenix_kit_bookings/notifier.ex:119
-#: lib/phoenix_kit_bookings/notifier.ex:183
+#: lib/phoenix_kit_bookings/notifier.ex:207
 #, elixir-autogen, elixir-format
 msgid "Hi %{name},"
 msgstr "Здравствуйте, %{name}!"
@@ -924,7 +919,7 @@ msgstr "янв"
 msgid "January"
 msgstr "январь"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:644
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:684
 #, elixir-autogen, elixir-format
 msgid "Join waitlist"
 msgstr "Встать в лист ожидания"
@@ -980,13 +975,13 @@ msgstr "Управлять всеми бронированиями"
 msgid "Manage or cancel"
 msgstr "Изменить или отменить"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:850
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:890
 #, elixir-autogen, elixir-format
 msgid "Manage or cancel this booking any time (a confirmation email with a calendar invite is on its way):"
 msgstr "Вы можете в любой момент изменить или отменить бронирование (письмо-подтверждение с приглашением в календарь уже в пути):"
 
 #: lib/phoenix_kit_bookings/ics.ex:41
-#: lib/phoenix_kit_bookings/notifier.ex:186
+#: lib/phoenix_kit_bookings/notifier.ex:210
 #, elixir-autogen, elixir-format
 msgid "Manage or cancel: %{url}"
 msgstr "Изменить или отменить: %{url}"
@@ -1076,7 +1071,7 @@ msgstr "Переместить услугу в корзину? Её бронир
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:604
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1011
 #: lib/phoenix_kit_bookings/web/admin/services_live.ex:189
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:625
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:665
 #, elixir-autogen, elixir-format
 msgid "Name"
 msgstr "Название"
@@ -1154,7 +1149,7 @@ msgstr "Мероприятий пока нет."
 msgid "No feed URL is set."
 msgstr "URL ленты не задан."
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:726
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:766
 #, elixir-autogen, elixir-format
 msgid "No free times on this date — try another day."
 msgstr "На эту дату нет свободного времени — попробуйте другой день."
@@ -1191,7 +1186,7 @@ msgstr "Услуг пока нет. Создайте услугу, чтобы н
 msgid "Not found"
 msgstr "Не найдено"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:781
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:821
 #, elixir-autogen, elixir-format
 msgid "Notes (optional)"
 msgstr "Примечания (необязательно)"
@@ -1289,7 +1284,7 @@ msgstr "Удалить навсегда эту услугу И все её бр�
 msgid "Person %{id}"
 msgstr "Сотрудник %{id}"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:777
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:817
 #: lib/phoenix_kit_bookings/web/public/event_live.ex:226
 #, elixir-autogen, elixir-format
 msgid "Phone (optional)"
@@ -1380,7 +1375,7 @@ msgstr "Публичные профили людей, которые ведут 
 msgid "Public schedule"
 msgstr "Публичное расписание"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:784
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:824
 #, elixir-autogen, elixir-format
 msgid "Rate"
 msgstr "Тариф"
@@ -1426,12 +1421,12 @@ msgstr "Напоминание — %{service} %{when}"
 msgid "Remove"
 msgstr "Удалить"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:822
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:862
 #, elixir-autogen, elixir-format
 msgid "Request booking"
 msgstr "Отправить заявку"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:840
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:880
 #, elixir-autogen, elixir-format
 msgid "Request received for %{range}. You'll hear back once it's approved."
 msgstr "Заявка на %{range} получена. Мы сообщим, когда её одобрят."
@@ -1607,6 +1602,7 @@ msgid "Slug (public URL: /book/<slug>)"
 msgstr "Слаг (публичный URL: /book/<slug>)"
 
 #: lib/phoenix_kit_bookings/notifier.ex:147
+#: lib/phoenix_kit_bookings/notifier.ex:174
 #, elixir-autogen, elixir-format
 msgid "Someone"
 msgstr "Кто-то"
@@ -1621,7 +1617,7 @@ msgstr "Что-то пошло не так. Попробуйте ещё раз."
 msgid "Specific date (optional)"
 msgstr "Конкретная дата (необязательно)"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:793
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:833
 #, elixir-autogen, elixir-format
 msgid "Standard"
 msgstr "Стандартный"
@@ -1825,7 +1821,7 @@ msgstr "Название"
 
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:892
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1117
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:701
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:741
 #, elixir-autogen, elixir-format
 msgid "To"
 msgstr "До"
@@ -1835,14 +1831,14 @@ msgstr "До"
 msgid "Too many attempts from this address. Please try again later."
 msgstr "Слишком много попыток с этого адреса. Попробуйте позже."
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:814
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:847
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:854
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:887
 #: lib/phoenix_kit_bookings/web/public/manage_live.ex:97
 #, elixir-autogen, elixir-format
 msgid "Total:"
 msgstr "Итого:"
 
-#: lib/phoenix_kit_bookings/notifier.ex:212
+#: lib/phoenix_kit_bookings/notifier.ex:236
 #, elixir-autogen, elixir-format
 msgid "Total: %{total}"
 msgstr "Итого: %{total}"
@@ -1948,11 +1944,6 @@ msgstr "Расписание"
 msgid "When"
 msgstr "Когда"
 
-#: lib/phoenix_kit_bookings/web/admin/settings_live.ex:143
-#, elixir-autogen, elixir-format
-msgid "Where the warning goes when someone books another customer's regular slot on a service without an owner. A user-owned service warns its owner."
-msgstr "Куда отправляется предупреждение, если кто-то бронирует постоянное время другого клиента у услуги без владельца. Для услуги пользователя предупреждение получает её владелец."
-
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:725
 #, elixir-autogen, elixir-format
 msgid "Who can book"
@@ -2006,7 +1997,7 @@ msgstr "Вы не можете управлять мероприятиями э�
 msgid "You don't have access to the Bookings settings."
 msgstr "У вас нет доступа к настройкам бронирований."
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:602
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:642
 #, elixir-autogen, elixir-format
 msgid "You're on the waitlist — we'll email you the moment a spot opens up."
 msgstr "Вы в листе ожидания — мы напишем, как только освободится место."
@@ -2032,12 +2023,12 @@ msgstr "Ваше бронирование %{service} (%{when}) отменено.
 msgid "Your booking is cancelled."
 msgstr "Ваше бронирование отменено."
 
-#: lib/phoenix_kit_bookings/notifier.ex:192
+#: lib/phoenix_kit_bookings/notifier.ex:216
 #, elixir-autogen, elixir-format
 msgid "Your booking is confirmed: %{service}, %{when}."
 msgstr "Ваше бронирование подтверждено: %{service}, %{when}."
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:767
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:807
 #: lib/phoenix_kit_bookings/web/public/event_live.ex:216
 #, elixir-autogen, elixir-format
 msgid "Your name"
@@ -2090,7 +2081,7 @@ msgstr "администратором"
 msgid "cancelled"
 msgstr "отменено"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:542
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:560
 #, elixir-autogen, elixir-format
 msgid "check-out %{time}"
 msgstr "выезд %{time}"
@@ -2125,12 +2116,13 @@ msgstr "в постоянное время"
 msgid "inactive"
 msgstr "неактивна"
 
-#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:752
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:792
 #, elixir-autogen, elixir-format
 msgid "needs approval"
 msgstr "требует одобрения"
 
 #: lib/phoenix_kit_bookings/notifier.ex:148
+#: lib/phoenix_kit_bookings/notifier.ex:175
 #, elixir-autogen, elixir-format
 msgid "no email"
 msgstr "без email"
@@ -2317,3 +2309,43 @@ msgstr "Удалить это постоянное время?"
 #, elixir-autogen, elixir-format
 msgid "%{name} (trashed)"
 msgstr "%{name} (в корзине)"
+
+#: lib/phoenix_kit_bookings/notifier.ex:173
+#, elixir-autogen, elixir-format
+msgid "%{customer} (%{email}) asked to book %{service}, %{when}."
+msgstr "%{customer} (%{email}) хочет забронировать: %{service}, %{when}."
+
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:289
+#, elixir-autogen, elixir-format
+msgid "%{name} restored as active."
+msgstr "%{name}: восстановлено как активное."
+
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:293
+#, elixir-autogen, elixir-format
+msgid "%{name} restored as inactive: activate it when it is ready to take bookings."
+msgstr "%{name}: восстановлено как неактивное. Активируйте, когда будете готовы принимать бронирования."
+
+#: lib/phoenix_kit_bookings/notifier.ex:180
+#, elixir-autogen, elixir-format
+msgid "Approve or decline it under Reservations: %{url}"
+msgstr "Подтвердите или отклоните его в разделе бронирований: %{url}"
+
+#: lib/phoenix_kit_bookings/notifier.ex:172
+#, elixir-autogen, elixir-format
+msgid "Booking request waiting for approval — %{service}"
+msgstr "Запрос на бронирование ждёт подтверждения — %{service}"
+
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:616
+#, elixir-autogen, elixir-format
+msgid "Booking this service needs an account."
+msgstr "Для бронирования этой услуги нужна учётная запись."
+
+#: lib/phoenix_kit_bookings/web/public/booking_flow.ex:617
+#, elixir-autogen, elixir-format
+msgid "Log in to book"
+msgstr "Войдите, чтобы забронировать"
+
+#: lib/phoenix_kit_bookings/web/admin/settings_live.ex:143
+#, elixir-autogen, elixir-format
+msgid "Where booking requests waiting for approval, and warnings about someone booking another customer's regular slot, go for a service without an owner. A user-owned service tells its owner."
+msgstr "Куда отправляются запросы на бронирование, ожидающие подтверждения, и предупреждения о том, что кто-то забронировал постоянное время другого клиента, для услуги без владельца. Для услуги пользователя уведомляется её владелец."
