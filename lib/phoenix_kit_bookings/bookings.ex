@@ -227,7 +227,17 @@ defmodule PhoenixKitBookings.Bookings do
     end
   end
 
-  defp policy_gate(service, user_uuid, source) do
+  # A disabled module takes no bookings from its public pages (the pages
+  # themselves 404 — `Web.PublicGate`); admins still can.
+  defp policy_gate(service, user_uuid, "public" = source) do
+    if PhoenixKitBookings.enabled?(),
+      do: service_gate(service, user_uuid, source),
+      else: {:error, :service_unavailable, @service_unavailable}
+  end
+
+  defp policy_gate(service, user_uuid, source), do: service_gate(service, user_uuid, source)
+
+  defp service_gate(service, user_uuid, source) do
     cond do
       service.status != "active" and source != "admin" ->
         {:error, :service_unavailable, @service_unavailable}

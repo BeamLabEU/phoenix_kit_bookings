@@ -30,7 +30,11 @@ the admin manages reservations (approval queue, cancel), services
   `settings_tabs/0` registers `Bookings` under Admin → Settings
   (`/admin/settings/bookings`). Public routes from `route_module/0`:
   `/bookings`, `/book/:slug`, `/bookings/manage/:token`, `/bookings/schedule`,
-  `/bookings/hosts/:slug`, `/bookings/events/:uuid`.
+  `/bookings/hosts/:slug`, `/bookings/events/:uuid`. While the module is
+  disabled `Web.PublicGate` (an `on_mount` of that `live_session`) answers 404
+  on all of them except the manage page, `create_booking/4` and the event
+  sign-up refuse `source: "public"`, and the embeddable widget shows its
+  not-taking-bookings notice.
 - **Oban:** own queue `bookings_sync` (`oban_queues/0`, the iCal import) and
   an hourly cron of `Workers.ICalSyncWorker` (`oban_crons/0`); reminders stay
   on core's `default`.
