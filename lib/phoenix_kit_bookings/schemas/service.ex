@@ -170,7 +170,7 @@ defmodule PhoenixKitBookings.Schemas.Service do
     # the suffix respects it rather than overflowing.
     |> Slug.put_slug(:name, max_length: 160)
     |> validate_required([:name, :slug, :time_unit, :duration, :seats, :signup_policy])
-    |> validate_length(:name, max: 255)
+    |> validate_length(:name, max: 255, count: :codepoints)
     |> validate_length(:slug, max: 160)
     |> validate_format(:slug, ~r/\A[a-z0-9][a-z0-9-]*\z/,
       message: "must be lowercase letters, digits and hyphens"
@@ -209,7 +209,7 @@ defmodule PhoenixKitBookings.Schemas.Service do
     )
     |> validate_inclusion(:price_per, @price_pers)
     |> validate_length(:currency, max: 10)
-    |> validate_length(:host_ref, max: 255)
+    |> validate_length(:host_ref, max: 255, count: :codepoints)
     |> validate_ical_url()
     |> validate_duration_bounds()
     |> validate_stay_bounds()

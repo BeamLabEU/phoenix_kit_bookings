@@ -193,8 +193,24 @@ defmodule PhoenixKitBookings.ICalImport do
   defp fit(id) when byte_size(id) <= 255, do: id
   defp fit(id), do: "sha256:" <> Base.encode16(:crypto.hash(:sha256, id), case: :lower)
 
+  # VARCHAR(n) counts code points, not graphemes (a flag emoji is two), so
+  # whole graphemes are kept while their code points still fit.
   defp truncate(nil, _), do: nil
-  defp truncate(text, max), do: String.slice(text, 0, max)
+
+  defp truncate(text, max) do
+    text
+    |> String.graphemes()
+    |> Enum.reduce_while({[], 0}, fn grapheme, {acc, count} ->
+      size = length(String.codepoints(grapheme))
+
+      if count + size <= max,
+        do: {:cont, {[grapheme | acc], count + size}},
+        else: {:halt, {acc, count}}
+    end)
+    |> elem(0)
+    |> Enum.reverse()
+    |> Enum.join()
+  end
 
   # ── Bookkeeping ──────────────────────────────────────────────────────
 

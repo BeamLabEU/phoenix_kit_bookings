@@ -71,6 +71,25 @@ defmodule PhoenixKitBookings.ICalImport.SyncTest do
     assert reloaded.ical_sync_error == nil
   end
 
+  test "a summary of multi-codepoint graphemes is cut to fit the column" do
+    service = slot_service_fixture(%{"ical_url" => "https://cal.example.com/f.ics"})
+    # 200 flags = 200 graphemes but 400 code points; VARCHAR(255) counts the latter.
+    flags = String.duplicate("\u{1F1EA}\u{1F1EA}", 200)
+    start = at(1, 10)
+
+    body =
+      "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:flags\r\n" <>
+        "DTSTART:#{stamp(start)}\r\nDTEND:#{stamp(at(1, 11))}\r\nSUMMARY:#{flags}\r\n" <>
+        "END:VEVENT\r\nEND:VCALENDAR\r\n"
+
+    Process.put(:ical_response, {:ok, body})
+    assert {:ok, %{inserted: 1}} = ICalImport.sync_service(service)
+
+    [row] = Imports.list_imported_bookings(service.uuid, "ical")
+    assert length(String.codepoints(row.customer_name)) == 254
+    assert String.length(row.customer_name) == 127
+  end
+
   test "on a night service an event covers the dates it touches" do
     hotel = hotel_service_fixture(%{"ical_url" => "https://cal.example.com/h.ics"})
     d = Date.add(Date.utc_today(), 3)
