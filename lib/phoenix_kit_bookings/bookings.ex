@@ -561,6 +561,9 @@ defmodule PhoenixKitBookings.Bookings do
   defp after_create(booking, service, opts) do
     log_and_broadcast(booking, "bookings.booking_created", opts)
     warn_regular_slot_conflict(booking, service, opts)
+    # Like the conflict warning, this goes to the owner, so a quiet create
+    # (`notify: false`, the customer's mail) still sends it.
+    if booking.status == "pending", do: Notifier.approval_requested(booking, service)
 
     if notify?(opts) do
       Notifier.booking_created(booking, service)

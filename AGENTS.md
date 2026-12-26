@@ -465,7 +465,7 @@ missing server or a failed broadcast is a no-op.
 | `bookings_enabled` | boolean | `false` | module on/off |
 | `bookings_user_services_enabled` | boolean | `false` | base-permission holders may CREATE services (off: they still manage services assigned to them) |
 | `bookings_max_services_per_user` | integer | `1` | per-user creation cap; `0` = unlimited |
-| `bookings_notify_email` | string | `""` | where a regular-slot warning goes for a service without an owner (blank = no mail) |
+| `bookings_notify_email` | string | `""` | where approval requests and regular-slot warnings go for a service without an owner (blank = no mail) |
 
 Core settings read: `"time_zone"` (the site frame), `"from_email"` /
 `"from_name"` (Notifier).
