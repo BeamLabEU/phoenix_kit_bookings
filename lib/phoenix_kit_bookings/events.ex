@@ -229,9 +229,10 @@ defmodule PhoenixKitBookings.Events do
       do: Bookings.broadcast_changed(prior.service_uuid)
 
     if event.status == "cancelled" do
-      # One broadcast per service, not one per booking: each makes every open
-      # picker and admin list reload. Mail stays in this process; an event's
-      # sign-ups are few, so an Oban fan-out is left until one outgrows that.
+      # One broadcast for the service (`tap_log/3`'s, below), not one per
+      # booking: each makes every open picker and admin list reload. Mail
+      # stays in this process; an event's sign-ups are few, so an Oban
+      # fan-out is left until one outgrows that.
       Enum.each(
         cancellations,
         &Bookings.announce_cancelled(&1, Keyword.put(opts, :broadcast, false))
@@ -240,6 +241,7 @@ defmodule PhoenixKitBookings.Events do
       cancellations
       |> Enum.map(& &1.service_uuid)
       |> Enum.uniq()
+      |> Enum.reject(&(&1 == event.service_uuid))
       |> Enum.each(&Bookings.broadcast_changed/1)
 
       action =
