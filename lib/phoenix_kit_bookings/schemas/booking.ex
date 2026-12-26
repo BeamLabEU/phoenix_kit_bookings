@@ -164,6 +164,9 @@ defmodule PhoenixKitBookings.Schemas.Booking do
     |> clear_range()
     |> put_range(range)
     |> put_change(:status, "confirmed")
+    # An entry back in its feed reactivates the row a sync cancelled.
+    |> put_change(:cancelled_at, nil)
+    |> put_change(:cancel_reason, nil)
     |> put_change(:source, "import")
     |> put_change(:external_source, external_source)
     |> put_change(:external_id, external_id)
