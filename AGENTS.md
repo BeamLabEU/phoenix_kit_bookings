@@ -598,7 +598,12 @@ schema (the conformance test enforces it).
 - **Imported entries** (`Imports`): `sync_bookings/4` / `sync_rules/4` take an
   `external_source` and the full current list; rows of that source are
   upserted by `external_id` and the missing ones removed, nothing else is
-  touched. Imported bookings skip the engine (facts), need no customer, send
+  touched. With `window: {from, until}` (the iCal import passes the span it
+  parsed) only bookings inside the window less a margin (a day timed, two
+  dated) can be missing, and those are cancelled (seat freed, row kept,
+  reactivated if the entry returns); rows outside are never touched, so
+  past imports are kept. `sync_rules/4` has no windowed caller and mirrors
+  in full. Imported bookings skip the engine (facts), need no customer, send
   no mail and hold one seat each; `Policy.cancel_booking/3` refuses them
   (`:imported_booking`) and the admin list hides the button (the next sync
   would bring them back, on top of whatever was booked meanwhile).
