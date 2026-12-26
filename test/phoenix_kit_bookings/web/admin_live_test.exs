@@ -258,6 +258,26 @@ defmodule PhoenixKitBookings.Web.AdminLiveTest do
 
       assert Bookings.get_booking(booking.uuid).status == "confirmed"
     end
+
+    test "shows the guest's phone and notes", %{conn: conn} do
+      service = slot_service_fixture()
+      starts_at = Date.utc_today() |> Date.add(1) |> DateTime.new!(~T[10:00:00], "Etc/UTC")
+
+      {:ok, booking} =
+        Bookings.create_booking(
+          service,
+          {starts_at, DateTime.add(starts_at, 3600, :second)},
+          customer_attrs(%{
+            "customer_phone" => "+372 5555 1234",
+            "notes" => "Allergic to almond oil"
+          })
+        )
+
+      {:ok, view, _html} = live(admin_conn(conn), "/en/admin/bookings/reservations")
+      row = view |> element("tr#booking-#{booking.uuid}") |> render()
+      assert row =~ "+372 5555 1234"
+      assert row =~ "Allergic to almond oil"
+    end
   end
 
   describe "service form — providers" do

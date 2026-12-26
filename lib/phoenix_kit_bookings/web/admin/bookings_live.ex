@@ -198,6 +198,15 @@ defmodule PhoenixKitBookings.Web.Admin.BookingsLive do
               <td class="text-sm">
                 <div>{booking.customer_name || "—"}</div>
                 <div class="text-xs text-base-content/50">{booking.customer_email}</div>
+                <div :if={booking.customer_phone} class="text-xs text-base-content/50">
+                  {booking.customer_phone}
+                </div>
+                <div
+                  :if={booking.notes}
+                  class="text-xs text-base-content/70 whitespace-pre-line max-w-xs mt-1"
+                >
+                  {booking.notes}
+                </div>
                 <div
                   :if={regular_slot_conflict?(booking)}
                   class="badge badge-warning badge-sm mt-1"
