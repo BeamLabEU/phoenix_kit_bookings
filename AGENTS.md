@@ -276,6 +276,11 @@ Repo-local aliases:
 
 ### Public flow
 
+- Provider-busy: a provider-attached minute service's picker and advisory
+  check read `Bookings.provider_blocking_events/2` (the provider's bookings
+  on its other services) like the locked create does, so a provider-busy
+  slot is drawn booked rather than refused at submit.
+
 - Embeddable LiveViews must not export `handle_params/3` (Phoenix refuses to
   mount one outside a router live route). Hence the `BookLive` /
   `BookingWidgetLive` split with all logic in `BookingFlow`: both delegate

@@ -297,6 +297,35 @@ defmodule PhoenixKitBookings.Web.PublicLiveTest do
       assert html =~ ~s{phx-value-start="11:00:00"}
     end
 
+    test "a slot the provider spends on another service is not offered", %{conn: conn} do
+      provider_uuid = Ecto.UUID.generate()
+      massage = slot_service_fixture(%{"provider_uuid" => provider_uuid})
+      consult = slot_service_fixture(%{"provider_uuid" => provider_uuid})
+      tomorrow = Date.add(Date.utc_today(), 1)
+      starts_at = DateTime.new!(tomorrow, ~T[10:00:00], "Etc/UTC")
+
+      {:ok, _} =
+        Bookings.create_booking(
+          consult,
+          {starts_at, DateTime.add(starts_at, 3600, :second)},
+          customer_attrs()
+        )
+
+      {:ok, view, _html} = live(conn, "/book/#{massage.slug}")
+
+      html =
+        view
+        |> form("form[phx-change=pick_date]")
+        |> render_change(%{"picker" => %{"date" => Date.to_iso8601(tomorrow)}})
+
+      refute html =~ ~s{phx-value-start="10:00:00"}
+      assert html =~ ~s{phx-value-start="11:00:00"}
+
+      # A hand-sent pick of the busy slot is refused before the details step.
+      html = render_click(view, "pick_slot", %{"start" => "10:00:00", "end" => "11:00:00"})
+      refute html =~ "Your name"
+    end
+
     test "login_required service blocks anonymous visitors at selection", %{conn: conn} do
       service = slot_service_fixture(%{"signup_policy" => "login_required"})
       tomorrow = Date.add(Date.utc_today(), 1)

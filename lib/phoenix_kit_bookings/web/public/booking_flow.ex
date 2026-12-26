@@ -183,7 +183,17 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
       if service.flexible_duration do
         []
       else
-        Engine.bookable_slots(service, socket.assigns.rules, date, active)
+        # The provider's bookings on its other services block too, as in
+        # the locked create. A slot may end on the next date.
+        busy =
+          Bookings.provider_blocking_events(
+            service,
+            {day_start, DateTime.add(day_end, service.duration * 60, :second)}
+          )
+
+        service
+        |> Engine.bookable_slots(socket.assigns.rules, date, active)
+        |> Engine.block_slots(service, date, busy)
       end
 
     assign(socket, slots: slots, day_capacity: %{})
@@ -406,7 +416,9 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
         exclude_hold: socket.assigns[:hold_uuid]
       )
 
-    case Engine.validate_request(service, rules, range, active) do
+    busy = Bookings.provider_blocking_events(service, range)
+
+    case Engine.validate_request(service, rules, range, active, extra_events: busy) do
       :ok ->
         if service.signup_policy == "login_required" and is_nil(socket.assigns.current_user) do
           {:noreply,

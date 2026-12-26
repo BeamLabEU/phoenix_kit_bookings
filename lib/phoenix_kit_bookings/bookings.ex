@@ -479,12 +479,18 @@ defmodule PhoenixKitBookings.Bookings do
 
   defp unit_window(_service, {:dates, _from, _until} = window), do: window
 
-  # Provider-attached minute services: the provider's OTHER bookings block
-  # this request absolutely (a person can't be in two places).
-  defp provider_blocking_events(%Service{provider_uuid: nil}, _range), do: []
-  defp provider_blocking_events(%Service{time_unit: unit}, _range) when unit != "minutes", do: []
+  @doc """
+  The provider's bookings on its OTHER services that overlap `range`
+  (UTC `{from, until}`, widened here by the service's buffers), as
+  absolutely blocking events (`Engine.blocking_events/2`): a person can't
+  be in two places. `[]` for a provider-less or dated service. The locked
+  create passes them to the validator; the public picker and its advisory
+  check read the same, so a provider-busy slot is never offered.
+  """
+  def provider_blocking_events(%Service{provider_uuid: nil}, _range), do: []
+  def provider_blocking_events(%Service{time_unit: unit}, _range) when unit != "minutes", do: []
 
-  defp provider_blocking_events(%Service{} = service, {%DateTime{} = from, %DateTime{} = until}) do
+  def provider_blocking_events(%Service{} = service, {%DateTime{} = from, %DateTime{} = until}) do
     # The lib widens the REQUEST by the buffers before it compares, so the read
     # has to reach as far, or a neighbour inside the buffer is never seen.
     from = DateTime.add(from, -service.buffer_before * 60, :second)
@@ -513,7 +519,7 @@ defmodule PhoenixKitBookings.Bookings do
     end
   end
 
-  defp provider_blocking_events(_service, _range), do: []
+  def provider_blocking_events(_service, _range), do: []
 
   # The window of existing occupancy the validator needs. Each side pads
   # by BOTH buffers: the request expands by its own buffer on that side
