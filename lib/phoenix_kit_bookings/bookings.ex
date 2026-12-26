@@ -847,7 +847,9 @@ defmodule PhoenixKitBookings.Bookings do
   @doc false
   # The after-commit half of a cancellation made by `cancel_event_bookings/2`:
   # activity, broadcast, the customer's mail (unless `notify: false`) and the
-  # waitlist — what `cancel_booking/2` does after its own UPDATE.
+  # waitlist — what `cancel_booking/2` does after its own UPDATE. With
+  # `broadcast: false` the caller broadcasts once for the whole batch
+  # (`Events` does, per service, after cancelling an event).
   def announce_cancelled(%Booking{} = booking, opts) do
     {:ok, booking}
     |> tap_lifecycle("bookings.booking_cancelled", opts, &Notifier.booking_cancelled/2)
@@ -1197,7 +1199,7 @@ defmodule PhoenixKitBookings.Bookings do
       metadata: %{"service_uuid" => booking.service_uuid, "status" => booking.status}
     )
 
-    broadcast_changed(booking.service_uuid)
+    if Keyword.get(opts, :broadcast, true), do: broadcast_changed(booking.service_uuid)
   end
 
   defp tap_broadcast_hold({:ok, _hold} = result, service_uuid) do

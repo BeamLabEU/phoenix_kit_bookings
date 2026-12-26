@@ -27,6 +27,7 @@ defmodule PhoenixKitBookings.Paths do
   """
   def login(return_to) when is_binary(return_to),
     do: Routes.path("/users/log-in") <> "?" <> URI.encode_query(%{"return_to" => return_to})
+
   def public_book(slug), do: Routes.path("/book/#{slug}")
   def public_book_url(slug), do: Routes.url("/book/#{slug}")
   def public_manage(token), do: Routes.path("/bookings/manage/#{token}")

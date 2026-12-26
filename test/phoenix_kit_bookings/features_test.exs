@@ -91,16 +91,28 @@ defmodule PhoenixKitBookings.FeaturesTest do
       # Night 2 in room A and room B, then room A's night 2 is cancelled and
       # room A takes night 1: each night has a free room, no room has both.
       {:ok, a2} =
-        Bookings.create_booking(service, {:dates, future_date(8), future_date(9)}, customer_attrs())
+        Bookings.create_booking(
+          service,
+          {:dates, future_date(8), future_date(9)},
+          customer_attrs()
+        )
 
       {:ok, b2} =
-        Bookings.create_booking(service, {:dates, future_date(8), future_date(9)}, customer_attrs())
+        Bookings.create_booking(
+          service,
+          {:dates, future_date(8), future_date(9)},
+          customer_attrs()
+        )
 
       assert {a2.unit_uuid, b2.unit_uuid} == {a.uuid, b.uuid}
       {:ok, _} = Bookings.cancel_booking(a2)
 
       {:ok, a1} =
-        Bookings.create_booking(service, {:dates, future_date(7), future_date(8)}, customer_attrs())
+        Bookings.create_booking(
+          service,
+          {:dates, future_date(7), future_date(8)},
+          customer_attrs()
+        )
 
       assert a1.unit_uuid == a.uuid
 
