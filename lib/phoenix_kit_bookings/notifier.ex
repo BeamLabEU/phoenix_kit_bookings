@@ -4,7 +4,8 @@ defmodule PhoenixKitBookings.Notifier do
   `PhoenixKit.Mailer` (routes through Integrations → parent mailer →
   built-in, honors the blocklist). Every send is best-effort — a mail
   failure must never fail the booking operation (the newsletters worker
-  convention). Confirmation emails attach an `.ics` calendar file.
+  convention). Confirmation, move and cancellation emails attach an `.ics`
+  calendar file (one UID per booking, so each revises the last).
   """
 
   use Gettext, backend: PhoenixKitBookings.Gettext
@@ -62,7 +63,9 @@ defmodule PhoenixKitBookings.Notifier do
         ) <>
         "\n\n" <>
         gettext("Book again: %{url}", url: Paths.public_book_url(service.slug)) <> "\n",
-      []
+      # Same UID, STATUS:CANCELLED and a higher SEQUENCE: a calendar that
+      # imported the confirmation drops or strikes the entry.
+      [ics_attachment(booking, service)]
     )
   end
 
@@ -82,18 +85,11 @@ defmodule PhoenixKitBookings.Notifier do
         ) <>
         "\n\n" <> manage_line(booking)
 
-    ics = ICS.booking_ics(booking, service, manage_url(booking))
-
     deliver(
       booking.customer_email,
       gettext("Booking moved — %{service}", service: service.name),
       body,
-      [
-        Swoosh.Attachment.new({:data, ics},
-          filename: "booking.ics",
-          content_type: "text/calendar"
-        )
-      ]
+      [ics_attachment(booking, service)]
     )
   end
 
@@ -164,6 +160,30 @@ defmodule PhoenixKitBookings.Notifier do
     )
   end
 
+  @doc """
+  Tells the service's owner that a booking request waits for approval. Same
+  recipient as `regular_slot_conflict/3`: the owning user's address, else the
+  `bookings_notify_email` setting, else nobody (the request is still listed
+  under Reservations). Confirmed bookings send nothing: nobody has to act.
+  """
+  def approval_requested(%Booking{} = booking, %Service{} = service) do
+    deliver(
+      owner_email(service),
+      gettext("Booking request waiting for approval — %{service}", service: service.name),
+      gettext("%{customer} (%{email}) asked to book %{service}, %{when}.",
+        customer: booking.customer_name || gettext("Someone"),
+        email: booking.customer_email || gettext("no email"),
+        service: service.name,
+        when: Format.format_range(booking)
+      ) <>
+        "\n\n" <>
+        gettext("Approve or decline it under Reservations: %{url}",
+          url: Paths.admin_reservations_url()
+        ) <> "\n",
+      []
+    )
+  end
+
   defp owner_email(%Service{owner_uuid: owner_uuid}) when is_binary(owner_uuid) do
     case Auth.get_user(owner_uuid) do
       %{email: email} when is_binary(email) -> email
@@ -199,14 +219,14 @@ defmodule PhoenixKitBookings.Notifier do
         ) <>
         "\n" <> price_line(booking) <> "\n" <> manage_line(booking)
 
-    ics = ICS.booking_ics(booking, service, manage_url(booking))
+    deliver(booking.customer_email, subject, body, [ics_attachment(booking, service)])
+  end
 
-    deliver(booking.customer_email, subject, body, [
-      Swoosh.Attachment.new({:data, ics},
-        filename: "booking.ics",
-        content_type: "text/calendar"
-      )
-    ])
+  defp ics_attachment(booking, service) do
+    booking
+    |> ICS.booking_ics(service, manage_url(booking))
+    |> then(&{:data, &1})
+    |> Swoosh.Attachment.new(filename: "booking.ics", content_type: "text/calendar")
   end
 
   defp price_line(%Booking{total_price: nil}), do: ""

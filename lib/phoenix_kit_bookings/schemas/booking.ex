@@ -85,9 +85,9 @@ defmodule PhoenixKitBookings.Schemas.Booking do
     booking
     |> cast(attrs, [:customer_name, :customer_email, :customer_phone, :notes])
     |> validate_required([:customer_name, :customer_email])
-    |> validate_length(:customer_name, max: 255)
-    |> validate_length(:customer_email, max: 255)
-    |> validate_length(:customer_phone, max: 50)
+    |> validate_length(:customer_name, max: 255, count: :codepoints)
+    |> validate_length(:customer_email, max: 255, count: :codepoints)
+    |> validate_length(:customer_phone, max: 50, count: :codepoints)
     |> validate_length(:notes, max: 2000)
     |> validate_format(:customer_email, ~r/\A[^\s@]+@[^\s@]+\.[^\s@]+\z/,
       message: "must be a valid email address"
@@ -158,12 +158,15 @@ defmodule PhoenixKitBookings.Schemas.Booking do
   def import_changeset(booking, service_uuid, range, external_source, external_id, attrs) do
     booking
     |> cast(attrs, [:customer_name, :customer_email, :notes, :metadata])
-    |> validate_length(:customer_name, max: 255)
-    |> validate_length(:customer_email, max: 255)
+    |> validate_length(:customer_name, max: 255, count: :codepoints)
+    |> validate_length(:customer_email, max: 255, count: :codepoints)
     |> put_change(:service_uuid, service_uuid)
     |> clear_range()
     |> put_range(range)
     |> put_change(:status, "confirmed")
+    # An entry back in its feed reactivates the row a sync cancelled.
+    |> put_change(:cancelled_at, nil)
+    |> put_change(:cancel_reason, nil)
     |> put_change(:source, "import")
     |> put_change(:external_source, external_source)
     |> put_change(:external_id, external_id)

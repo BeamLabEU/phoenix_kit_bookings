@@ -3,6 +3,7 @@ defmodule PhoenixKitBookings.ICalImport.SyncTest do
   use PhoenixKitBookings.DataCase, async: false
 
   alias PhoenixKitBookings.{ICalImport, Imports, Services}
+  alias PhoenixKitBookings.Schemas.Booking
   alias PhoenixKitBookings.Workers.ICalSyncWorker
 
   defmodule FakeFetcher do
@@ -50,7 +51,7 @@ defmodule PhoenixKitBookings.ICalImport.SyncTest do
     Date.utc_today() |> Date.add(days) |> DateTime.new!(Time.new!(hour, 0, 0), "Etc/UTC")
   end
 
-  test "imports the feed's busy times and removes the ones that disappeared" do
+  test "imports the feed's busy times and cancels the ones that disappeared" do
     service = slot_service_fixture(%{"ical_url" => "webcal://cal.example.com/feed.ics"})
 
     Process.put(:ical_response, feed([{"a", at(1, 10), at(1, 11)}, {"b", at(2, 10), at(2, 11)}]))
@@ -62,13 +63,84 @@ defmodule PhoenixKitBookings.ICalImport.SyncTest do
     assert a.customer_name == "Busy a"
     assert a.starts_at == at(1, 10)
 
+    # Gone from the feed inside the window it was read over: cancelled, so
+    # the seat is free, but the record stays.
     Process.put(:ical_response, feed([{"b", at(2, 10), at(2, 11)}]))
-    assert {:ok, %{deleted: 1, inserted: 0}} = ICalImport.sync_service(service)
-    assert [%{external_id: "b"}] = Imports.list_imported_bookings(service.uuid, "ical")
+
+    assert {:ok, %{deleted: 0, cancelled: 1, inserted: 0}} = ICalImport.sync_service(service)
+
+    rows = Map.new(Imports.list_imported_bookings(service.uuid, "ical"), &{&1.external_id, &1})
+    assert rows["a"].status == "cancelled"
+    assert rows["a"].cancelled_at
+    refute Booking.active?(rows["a"])
+    assert rows["b"].status == "confirmed"
+
+    # A second sync without it changes nothing more.
+    assert {:ok, %{cancelled: 0, updated: 0}} = ICalImport.sync_service(service)
 
     reloaded = Services.get_service(service.uuid)
     assert reloaded.ical_synced_at
     assert reloaded.ical_sync_error == nil
+
+    # Back in the feed: the same row is confirmed again.
+    Process.put(:ical_response, feed([{"a", at(1, 10), at(1, 11)}, {"b", at(2, 10), at(2, 11)}]))
+    assert {:ok, %{inserted: 0, updated: 1, cancelled: 0}} = ICalImport.sync_service(service)
+
+    back =
+      Enum.find(Imports.list_imported_bookings(service.uuid, "ical"), &(&1.external_id == "a"))
+
+    assert back.uuid == rows["a"].uuid
+    assert back.status == "confirmed"
+    assert back.cancelled_at == nil
+  end
+
+  # The parser reads from yesterday on: a booking that ended before that is
+  # not in what was read, which must not make it missing.
+  test "an imported booking from last week is kept when synced now" do
+    service = slot_service_fixture(%{"ical_url" => "https://cal.example.com/past.ics"})
+    hotel = hotel_service_fixture(%{"ical_url" => "https://cal.example.com/past-h.ics"})
+    week_ago = Date.add(Date.utc_today(), -7)
+
+    Process.put(:ical_response, feed([{"past", at(-7, 10), at(-7, 11)}]))
+    assert {:ok, %{inserted: 1}} = ICalImport.sync_service(service, now: at(-8, 9))
+
+    Process.put(:ical_response, feed([{"stay", week_ago, Date.add(week_ago, 2)}]))
+    assert {:ok, %{inserted: 1}} = ICalImport.sync_service(hotel, now: at(-8, 9))
+
+    empty = {:ok, "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n"}
+
+    # Synced now, with a feed that still lists them, then with one that no
+    # longer does: both are past the window, so neither is touched.
+    for {svc, id, still_listed} <- [
+          {service, "past", feed([{"past", at(-7, 10), at(-7, 11)}])},
+          {hotel, "stay", feed([{"stay", week_ago, Date.add(week_ago, 2)}])}
+        ],
+        response <- [still_listed, empty] do
+      Process.put(:ical_response, response)
+      assert {:ok, %{deleted: 0, cancelled: 0}} = ICalImport.sync_service(svc)
+
+      assert [%{external_id: ^id, status: "confirmed"}] =
+               Imports.list_imported_bookings(svc.uuid, "ical")
+    end
+  end
+
+  test "a summary of multi-codepoint graphemes is cut to fit the column" do
+    service = slot_service_fixture(%{"ical_url" => "https://cal.example.com/f.ics"})
+    # 200 flags = 200 graphemes but 400 code points; VARCHAR(255) counts the latter.
+    flags = String.duplicate("\u{1F1EA}\u{1F1EA}", 200)
+    start = at(1, 10)
+
+    body =
+      "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:flags\r\n" <>
+        "DTSTART:#{stamp(start)}\r\nDTEND:#{stamp(at(1, 11))}\r\nSUMMARY:#{flags}\r\n" <>
+        "END:VEVENT\r\nEND:VCALENDAR\r\n"
+
+    Process.put(:ical_response, {:ok, body})
+    assert {:ok, %{inserted: 1}} = ICalImport.sync_service(service)
+
+    [row] = Imports.list_imported_bookings(service.uuid, "ical")
+    assert length(String.codepoints(row.customer_name)) == 254
+    assert String.length(row.customer_name) == 127
   end
 
   test "on a night service an event covers the dates it touches" do
@@ -234,5 +306,15 @@ defmodule PhoenixKitBookings.ICalImport.SyncTest do
 
       assert ICalSyncWorker.__opts__()[:queue] == :bookings_sync
     end
+  end
+
+  test "clearing the feed URL removes the rows it imported" do
+    service = slot_service_fixture(%{"ical_url" => "https://cal.example.com/gone.ics"})
+    Process.put(:ical_response, feed([{"a", at(1, 10), at(1, 11)}]))
+    assert {:ok, %{inserted: 1}} = ICalImport.sync_service(service)
+
+    service = Services.get_service(service.uuid)
+    assert {:ok, %{ical_url: nil}} = Services.update_service(service, %{"ical_url" => ""})
+    assert Imports.list_imported_bookings(service.uuid, "ical") == []
   end
 end

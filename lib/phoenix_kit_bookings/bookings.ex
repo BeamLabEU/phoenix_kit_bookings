@@ -48,6 +48,7 @@ defmodule PhoenixKitBookings.Bookings do
   @hold_ttl_seconds 5 * 60
 
   @service_unavailable "This service is not currently bookable"
+  @no_unit_free "No single unit is free for the whole stay"
   @already_cancelled "This booking is already cancelled"
   @total_too_large "The total is larger than a booking can hold"
   # total_price is NUMERIC(12,2).
@@ -227,7 +228,17 @@ defmodule PhoenixKitBookings.Bookings do
     end
   end
 
-  defp policy_gate(service, user_uuid, source) do
+  # A disabled module takes no bookings from its public pages (the pages
+  # themselves 404 — `Web.PublicGate`); admins still can.
+  defp policy_gate(service, user_uuid, "public" = source) do
+    if PhoenixKitBookings.enabled?(),
+      do: service_gate(service, user_uuid, source),
+      else: {:error, :service_unavailable, @service_unavailable}
+  end
+
+  defp policy_gate(service, user_uuid, source), do: service_gate(service, user_uuid, source)
+
+  defp service_gate(service, user_uuid, source) do
     cond do
       service.status != "active" and source != "admin" ->
         {:error, :service_unavailable, @service_unavailable}
@@ -380,6 +391,7 @@ defmodule PhoenixKitBookings.Bookings do
   defp insert_validated(:ok, changeset, effective, units, range, opts) do
     option = opts[:price_option]
     priced = Pricing.apply_option(effective, option)
+    unit_uuid = pick_unit!(units, effective, range)
 
     total = Pricing.total(priced, range) |> check_total!()
 
@@ -387,7 +399,7 @@ defmodule PhoenixKitBookings.Bookings do
       changeset
       |> Ecto.Changeset.change(
         status: initial_status(effective, Ecto.Changeset.get_field(changeset, :source)),
-        unit_uuid: pick_unit(units, effective, range),
+        unit_uuid: unit_uuid,
         total_price: total,
         currency: if(priced.price, do: priced.currency),
         price_option_uuid: option && option.uuid
@@ -440,10 +452,33 @@ defmodule PhoenixKitBookings.Bookings do
     end
   end
 
+  # With active units every booking gets one: capacity is counted per date
+  # (or per moment), but a unit has to be free for the WHOLE range, so a stay
+  # can pass capacity (room A taken night 1, room B night 2) with no single
+  # room for both nights. That is a full service, not a unit-less booking.
+  defp pick_unit!([], _service, _range), do: nil
+
+  defp pick_unit!(units, service, range) do
+    pick_unit(units, service, range) ||
+      repo().rollback({:rejected, :at_capacity, @no_unit_free})
+  end
+
+  @doc """
+  Whether `range` can be given one unit for its whole length: true for a
+  service without active units (its capacity pools), else whether some active
+  unit is not taken by an active booking anywhere in the range. Advisory, like
+  the picker's other checks: `create_booking/4` decides under the lock.
+  """
+  def unit_available?(%Service{} = service, range) do
+    case Services.list_active_units(service.uuid) do
+      [] -> true
+      units -> pick_unit(units, service, range) != nil
+    end
+  end
+
   # The first (by name) active unit not taken by an active booking. Legacy
   # bookings without a unit consume capacity but no unit — the capacity check
   # has already guaranteed the count fits.
-  defp pick_unit([], _service, _range), do: nil
 
   defp pick_unit(units, service, range) do
     occupied =
@@ -469,12 +504,18 @@ defmodule PhoenixKitBookings.Bookings do
 
   defp unit_window(_service, {:dates, _from, _until} = window), do: window
 
-  # Provider-attached minute services: the provider's OTHER bookings block
-  # this request absolutely (a person can't be in two places).
-  defp provider_blocking_events(%Service{provider_uuid: nil}, _range), do: []
-  defp provider_blocking_events(%Service{time_unit: unit}, _range) when unit != "minutes", do: []
+  @doc """
+  The provider's bookings on its OTHER services that overlap `range`
+  (UTC `{from, until}`, widened here by the service's buffers), as
+  absolutely blocking events (`Engine.blocking_events/2`): a person can't
+  be in two places. `[]` for a provider-less or dated service. The locked
+  create passes them to the validator; the public picker and its advisory
+  check read the same, so a provider-busy slot is never offered.
+  """
+  def provider_blocking_events(%Service{provider_uuid: nil}, _range), do: []
+  def provider_blocking_events(%Service{time_unit: unit}, _range) when unit != "minutes", do: []
 
-  defp provider_blocking_events(%Service{} = service, {%DateTime{} = from, %DateTime{} = until}) do
+  def provider_blocking_events(%Service{} = service, {%DateTime{} = from, %DateTime{} = until}) do
     # The lib widens the REQUEST by the buffers before it compares, so the read
     # has to reach as far, or a neighbour inside the buffer is never seen.
     from = DateTime.add(from, -service.buffer_before * 60, :second)
@@ -503,7 +544,7 @@ defmodule PhoenixKitBookings.Bookings do
     end
   end
 
-  defp provider_blocking_events(_service, _range), do: []
+  def provider_blocking_events(_service, _range), do: []
 
   # The window of existing occupancy the validator needs. Each side pads
   # by BOTH buffers: the request expands by its own buffer on that side
@@ -520,6 +561,9 @@ defmodule PhoenixKitBookings.Bookings do
   defp after_create(booking, service, opts) do
     log_and_broadcast(booking, "bookings.booking_created", opts)
     warn_regular_slot_conflict(booking, service, opts)
+    # Like the conflict warning, this goes to the owner, so a quiet create
+    # (`notify: false`, the customer's mail) still sends it.
+    if booking.status == "pending", do: Notifier.approval_requested(booking, service)
 
     if notify?(opts) do
       Notifier.booking_created(booking, service)
@@ -803,7 +847,9 @@ defmodule PhoenixKitBookings.Bookings do
   @doc false
   # The after-commit half of a cancellation made by `cancel_event_bookings/2`:
   # activity, broadcast, the customer's mail (unless `notify: false`) and the
-  # waitlist — what `cancel_booking/2` does after its own UPDATE.
+  # waitlist — what `cancel_booking/2` does after its own UPDATE. With
+  # `broadcast: false` the caller broadcasts once for the whole batch
+  # (`Events` does, per service, after cancelling an event).
   def announce_cancelled(%Booking{} = booking, opts) do
     {:ok, booking}
     |> tap_lifecycle("bookings.booking_cancelled", opts, &Notifier.booking_cancelled/2)
@@ -1012,7 +1058,15 @@ defmodule PhoenixKitBookings.Bookings do
         result
 
       service ->
-        Enum.each(freed_dates(booking), &notify_waitlist_date(service, &1))
+        # A date already gone (a late cancel of a past booking) opens
+        # nothing anyone can still book.
+        today = Engine.today()
+
+        booking
+        |> freed_dates()
+        |> Enum.reject(&(Date.compare(&1, today) == :lt))
+        |> Enum.each(&notify_waitlist_date(service, &1))
+
         result
     end
   end
@@ -1026,10 +1080,26 @@ defmodule PhoenixKitBookings.Bookings do
       where: w.status == "open"
     )
     |> repo().all()
-    |> Enum.each(fn entry ->
-      Notifier.waitlist_opening(entry, service, date)
-      entry |> Ecto.Changeset.change(status: "notified") |> repo().update()
-    end)
+    |> Enum.each(&notify_waitlist_entry(&1, service, date))
+  end
+
+  # Claim the entry (open → notified) before mailing, so two cancellations
+  # at once mail it once; a failed mail hands it back to open, so a later
+  # cancellation still tells that person.
+  defp notify_waitlist_entry(entry, service, date) do
+    claim = from(w in WaitlistEntry, where: w.uuid == ^entry.uuid and w.status == "open")
+    now = DateTime.truncate(DateTime.utc_now(), :second)
+
+    case repo().update_all(claim, set: [status: "notified", updated_at: now]) do
+      {1, _} ->
+        if Notifier.waitlist_opening(entry, service, date) != :ok do
+          from(w in WaitlistEntry, where: w.uuid == ^entry.uuid and w.status == "notified")
+          |> repo().update_all(set: [status: "open"])
+        end
+
+      _ ->
+        :ok
+    end
   end
 
   # Every date the booking touched. The end is exclusive, so one ending at
@@ -1129,7 +1199,7 @@ defmodule PhoenixKitBookings.Bookings do
       metadata: %{"service_uuid" => booking.service_uuid, "status" => booking.status}
     )
 
-    broadcast_changed(booking.service_uuid)
+    if Keyword.get(opts, :broadcast, true), do: broadcast_changed(booking.service_uuid)
   end
 
   defp tap_broadcast_hold({:ok, _hold} = result, service_uuid) do

@@ -294,6 +294,23 @@ defmodule PhoenixKitBookings.BookingsTest do
     end
   end
 
+  describe "customer field lengths" do
+    test "a name too long in code points is a field error, not a database raise" do
+      service = slot_service_fixture()
+      # 200 graphemes, 400 code points — over VARCHAR(255).
+      flags = String.duplicate("\u{1F1EA}\u{1F1EA}", 200)
+
+      assert {:error, %Ecto.Changeset{} = changeset} =
+               Bookings.create_booking(
+                 service,
+                 {tomorrow_at(10), tomorrow_at(11)},
+                 customer_attrs(%{"customer_name" => flags})
+               )
+
+      assert changeset.errors[:customer_name]
+    end
+  end
+
   describe "manage tokens" do
     test "round-trips and rejects garbage" do
       service = slot_service_fixture()

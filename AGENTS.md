@@ -30,7 +30,11 @@ the admin manages reservations (approval queue, cancel), services
   `settings_tabs/0` registers `Bookings` under Admin → Settings
   (`/admin/settings/bookings`). Public routes from `route_module/0`:
   `/bookings`, `/book/:slug`, `/bookings/manage/:token`, `/bookings/schedule`,
-  `/bookings/hosts/:slug`, `/bookings/events/:uuid`.
+  `/bookings/hosts/:slug`, `/bookings/events/:uuid`. While the module is
+  disabled `Web.PublicGate` (an `on_mount` of that `live_session`) answers 404
+  on all of them except the manage page, `create_booking/4` and the event
+  sign-up refuse `source: "public"`, and the embeddable widget shows its
+  not-taking-bookings notice.
 - **Oban:** own queue `bookings_sync` (`oban_queues/0`, the iCal import) and
   an hourly cron of `Workers.ICalSyncWorker` (`oban_crons/0`); reminders stay
   on core's `default`.
@@ -272,6 +276,11 @@ Repo-local aliases:
 
 ### Public flow
 
+- Provider-busy: a provider-attached minute service's picker and advisory
+  check read `Bookings.provider_blocking_events/2` (the provider's bookings
+  on its other services) like the locked create does, so a provider-busy
+  slot is drawn booked rather than refused at submit.
+
 - Embeddable LiveViews must not export `handle_params/3` (Phoenix refuses to
   mount one outside a router live route). Hence the `BookLive` /
   `BookingWidgetLive` split with all logic in `BookingFlow`: both delegate
@@ -328,11 +337,13 @@ Repo-local aliases:
   flat price; unpriced services carry no total.
 - Email (`Notifier` + `ICS`): every send goes through `PhoenixKit.Mailer`
   and is best-effort (rescue + log; a mail failure never fails the
-  operation). Confirmations attach an `.ics` whose SEQUENCE is the seconds
-  from `inserted_at` to `updated_at`, so each revision (approval, move,
-  cancellation) outranks the file before it. `Workers.ReminderWorker`
+  operation). Confirmation, move and cancellation mails attach an `.ics`
+  (one UID per booking) whose SEQUENCE is the seconds from `inserted_at` to
+  `updated_at`, so each revision (approval, move, cancellation) outranks the
+  file before it; the cancellation's carries `STATUS:CANCELLED`. `Workers.ReminderWorker`
   (Oban, `:default` queue) is scheduled at creation for
-  `starts_at - reminder_minutes` and re-checks state at fire time, so
+  `starts_at - reminder_minutes` and re-checks state at fire time (only a
+  `confirmed` booking is reminded; one still pending approval is not), so
   cancellations need no job bookkeeping; day-mode bookings, past reminder
   moments and a missing Oban all no-op.
 - `notify: false` on `create_booking/4`, `confirm_booking/2` and
@@ -346,7 +357,14 @@ Repo-local aliases:
 - Waitlist (`Schemas.WaitlistEntry`): join is idempotent per
   service+email+date, the address compared without case, and a date already
   past is refused; a cancellation notifies every open entry for every date the
-  booking touched (notify-all, first-to-book) and flips them to `notified`.
+  booking touched and that is not yet past (notify-all, first-to-book). Each
+  entry is claimed `open` → `notified` before its mail goes out (two
+  cancellations mail it once) and handed back to `open` if the mail fails.
+- Service edits (`Services.update_service/3`): a `time_unit` switch between
+  timed and dated is refused on `:time_unit` while the service has upcoming
+  active bookings, unexpired holds or scheduled events (capacity is read per
+  shape; day ↔ night is free), checked under the service row lock. Clearing
+  `ical_url` removes the rows that feed imported.
 - Cancellation windows: `cancel_notice` minutes before start; day-mode
   rounds up to whole days.
 
@@ -445,9 +463,9 @@ missing server or a failed broadcast is a no-op.
 | Key | Type | Default | Meaning |
 |---|---|---|---|
 | `bookings_enabled` | boolean | `false` | module on/off |
-| `bookings_user_services_enabled` | boolean | `false` | base-permission holders may CREATE services (off: they still manage services assigned to them) |
+| `bookings_user_services_enabled` | boolean | `false` | base-permission holders may CREATE services (off: they still manage the services they already own) |
 | `bookings_max_services_per_user` | integer | `1` | per-user creation cap; `0` = unlimited |
-| `bookings_notify_email` | string | `""` | where a regular-slot warning goes for a service without an owner (blank = no mail) |
+| `bookings_notify_email` | string | `""` | where approval requests and regular-slot warnings go for a service without an owner (blank = no mail) |
 
 Core settings read: `"time_zone"` (the site frame), `"from_email"` /
 `"from_name"` (Notifier).
@@ -580,7 +598,12 @@ schema (the conformance test enforces it).
 - **Imported entries** (`Imports`): `sync_bookings/4` / `sync_rules/4` take an
   `external_source` and the full current list; rows of that source are
   upserted by `external_id` and the missing ones removed, nothing else is
-  touched. Imported bookings skip the engine (facts), need no customer, send
+  touched. With `window: {from, until}` (the iCal import passes the span it
+  parsed) only bookings inside the window less a margin (a day timed, two
+  dated) can be missing, and those are cancelled (seat freed, row kept,
+  reactivated if the entry returns); rows outside are never touched, so
+  past imports are kept. `sync_rules/4` has no windowed caller and mirrors
+  in full. Imported bookings skip the engine (facts), need no customer, send
   no mail and hold one seat each; `Policy.cancel_booking/3` refuses them
   (`:imported_booking`) and the admin list hides the button (the next sync
   would bring them back, on top of whatever was booked meanwhile).

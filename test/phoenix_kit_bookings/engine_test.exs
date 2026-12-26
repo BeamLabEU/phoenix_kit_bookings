@@ -166,6 +166,45 @@ defmodule PhoenixKitBookings.EngineTest do
              |> Enum.all?(fn {_s, _e, status} -> status == :available end)
     end
 
+    test "a slot whose end wraps past midnight follows the closing hour" do
+      service = minutes_service(duration: 60, slot_interval: 30)
+
+      late = [
+        rule(
+          days_of_week: [1, 2, 3, 4, 5, 6, 7],
+          start_time: ~T[10:00:00],
+          end_time: ~T[23:30:00]
+        )
+      ]
+
+      by_start =
+        service
+        |> Engine.bookable_slots(late, ~D[2026-07-15], [], "0", @year_start)
+        |> Map.new(fn {start_t, _end_t, status} -> {start_t, status} end)
+
+      assert by_start[~T[22:30:00]] == :available
+
+      # 23:00–00:00 ends after 23:30; the validator refuses it, so the grid must too.
+      assert by_start[~T[23:00:00]] == :unavailable
+
+      assert {:error, :outside_availability, _} =
+               Engine.validate_request(
+                 service,
+                 late,
+                 {~U[2026-07-15 23:00:00Z], ~U[2026-07-16 00:00:00Z]},
+                 [],
+                 now: @year_start
+               )
+
+      # Open all day, the same wrap is fine.
+      all_day =
+        service
+        |> Engine.bookable_slots([], ~D[2026-07-15], [], "0", @year_start)
+        |> Map.new(fn {start_t, _end_t, status} -> {start_t, status} end)
+
+      assert all_day[~T[23:00:00]] == :available
+    end
+
     test "frame_span_intact?/5 refuses a span the zone would not store as picked" do
       # The fixed-slot grid marks these unavailable, but a free-form service
       # has no grid and both pickers take their times from the client — so the

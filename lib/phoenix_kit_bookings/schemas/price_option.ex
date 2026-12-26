@@ -72,7 +72,7 @@ defmodule PhoenixKitBookings.Schemas.PriceOption do
     |> update_change(:role_name, &blank_to_nil/1)
     |> update_change(:flag_key, &blank_to_nil/1)
     |> validate_required([:name, :price, :entitlement])
-    |> validate_length(:name, max: 255)
+    |> validate_length(:name, max: 255, count: :codepoints)
     |> validate_number(:position,
       greater_than_or_equal_to: -@max_int - 1,
       less_than_or_equal_to: @max_int

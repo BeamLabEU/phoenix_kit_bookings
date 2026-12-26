@@ -33,6 +33,6 @@ defmodule PhoenixKitBookings.Schemas.Unit do
     unit
     |> cast(attrs, [:name, :active])
     |> validate_required([:name])
-    |> validate_length(:name, max: 120)
+    |> validate_length(:name, max: 120, count: :codepoints)
   end
 end

@@ -41,6 +41,7 @@ defmodule PhoenixKitBookings.Schemas.Service do
   # INTEGER columns: a larger value would raise in the database, not fail
   # validation.
   @max_int 2_147_483_647
+  @max_advance_days 3650
   @signup_policies ~w(anyone login_required)
   @price_pers ~w(booking hour day night)
 
@@ -169,7 +170,7 @@ defmodule PhoenixKitBookings.Schemas.Service do
     # the suffix respects it rather than overflowing.
     |> Slug.put_slug(:name, max_length: 160)
     |> validate_required([:name, :slug, :time_unit, :duration, :seats, :signup_policy])
-    |> validate_length(:name, max: 255)
+    |> validate_length(:name, max: 255, count: :codepoints)
     |> validate_length(:slug, max: 160)
     |> validate_format(:slug, ~r/\A[a-z0-9][a-z0-9-]*\z/,
       message: "must be lowercase letters, digits and hyphens"
@@ -189,7 +190,10 @@ defmodule PhoenixKitBookings.Schemas.Service do
       less_than_or_equal_to: @max_int
     )
     |> validate_number(:min_notice, greater_than_or_equal_to: 0, less_than_or_equal_to: @max_int)
-    |> validate_number(:max_advance, greater_than: 0, less_than_or_equal_to: @max_int)
+    # Days ahead, added to today on every picker render: past ~8000 years
+    # Date.add leaves the calendar and the public page raises, and the
+    # day/night picker builds one entry per day. Ten years is plenty.
+    |> validate_number(:max_advance, greater_than: 0, less_than_or_equal_to: @max_advance_days)
     |> validate_number(:seats, greater_than: 0, less_than_or_equal_to: @max_int)
     |> validate_number(:min_stay, greater_than: 0, less_than_or_equal_to: @max_int)
     |> validate_number(:max_stay, greater_than: 0, less_than_or_equal_to: @max_int)
@@ -205,7 +209,7 @@ defmodule PhoenixKitBookings.Schemas.Service do
     )
     |> validate_inclusion(:price_per, @price_pers)
     |> validate_length(:currency, max: 10)
-    |> validate_length(:host_ref, max: 255)
+    |> validate_length(:host_ref, max: 255, count: :codepoints)
     |> validate_ical_url()
     |> validate_duration_bounds()
     |> validate_stay_bounds()

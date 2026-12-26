@@ -30,11 +30,59 @@ defmodule PhoenixKitBookings.ServicesTest do
       assert %{max_duration: _} = errors_on(changeset)
     end
 
+    test "bounds max_advance so the picker's date math stays in the calendar" do
+      {:error, changeset} =
+        Services.create_service(%{"name" => "Far", "max_advance" => 9_999_999})
+
+      assert %{max_advance: _} = errors_on(changeset)
+      assert {:ok, _} = Services.create_service(%{"name" => "Ten years", "max_advance" => 3650})
+    end
+
     test "enforces slug uniqueness" do
       {:ok, _} = Services.create_service(%{"name" => "A", "slug" => "the-slug"})
       {:error, changeset} = Services.create_service(%{"name" => "B", "slug" => "the-slug"})
 
       assert %{slug: _} = errors_on(changeset)
+    end
+  end
+
+  describe "update_service/3 — time unit" do
+    test "refuses a timed <-> dated switch while bookings are upcoming" do
+      service = slot_service_fixture()
+      starts = DateTime.new!(Date.add(Date.utc_today(), 1), ~T[10:00:00], "Etc/UTC")
+
+      {:ok, _} =
+        PhoenixKitBookings.Bookings.create_booking(
+          service,
+          {starts, DateTime.add(starts, 3600, :second)},
+          customer_attrs()
+        )
+
+      assert {:error, changeset} = Services.update_service(service, %{"time_unit" => "night"})
+      assert %{time_unit: _} = errors_on(changeset)
+      assert Services.get_service(service.uuid).time_unit == "minutes"
+
+      # Other fields still save.
+      assert {:ok, _} = Services.update_service(service, %{"name" => "Renamed"})
+    end
+
+    test "allows day <-> night, and any switch on an empty service" do
+      hotel = hotel_service_fixture()
+      d = Date.add(Date.utc_today(), 2)
+
+      {:ok, _} =
+        PhoenixKitBookings.Bookings.create_booking(
+          hotel,
+          {:dates, d, Date.add(d, 1)},
+          customer_attrs()
+        )
+
+      assert {:ok, %{time_unit: "day"}} = Services.update_service(hotel, %{"time_unit" => "day"})
+
+      empty = slot_service_fixture()
+
+      assert {:ok, %{time_unit: "night"}} =
+               Services.update_service(empty, %{"time_unit" => "night"})
     end
   end
 
@@ -99,6 +147,34 @@ defmodule PhoenixKitBookings.ServicesTest do
       {:ok, _} = Services.trash_service(restored)
       {:ok, _} = Services.delete_service(restored)
       assert Services.get_service(service.uuid) == nil
+    end
+
+    test "restore brings back the status the service had before the trash" do
+      service = slot_service_fixture()
+      {:ok, hidden} = Services.set_status(service, "inactive")
+
+      {:ok, trashed} = Services.trash_service(hidden)
+      {:ok, restored} = Services.restore_service(trashed)
+      assert restored.status == "inactive"
+      refute Map.has_key?(restored.settings, "status_before_trash")
+
+      {:ok, active} = Services.set_status(restored, "active")
+      {:ok, trashed} = Services.trash_service(active)
+      # Trashing again from the trash keeps the status from before.
+      {:ok, trashed} = Services.trash_service(trashed)
+      assert {:ok, %{status: "active"}} = Services.restore_service(trashed)
+    end
+
+    test "a service trashed without a recorded status comes back inactive" do
+      service = slot_service_fixture()
+      {:ok, trashed} = Services.trash_service(service)
+
+      legacy =
+        trashed
+        |> Ecto.Changeset.change(settings: %{})
+        |> Repo.update!()
+
+      assert {:ok, %{status: "inactive"}} = Services.restore_service(legacy)
     end
 
     test "get_active_service_by_slug ignores inactive and trashed" do

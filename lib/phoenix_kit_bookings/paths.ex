@@ -20,6 +20,14 @@ defmodule PhoenixKitBookings.Paths do
   # ── Public ───────────────────────────────────────────────────────────
 
   def public_index, do: Routes.path("/bookings")
+
+  @doc """
+  Core's log-in page, sending the visitor back to `return_to` (a local path)
+  once signed in. Core drops a non-local `return_to`.
+  """
+  def login(return_to) when is_binary(return_to),
+    do: Routes.path("/users/log-in") <> "?" <> URI.encode_query(%{"return_to" => return_to})
+
   def public_book(slug), do: Routes.path("/book/#{slug}")
   def public_book_url(slug), do: Routes.url("/book/#{slug}")
   def public_manage(token), do: Routes.path("/bookings/manage/#{token}")

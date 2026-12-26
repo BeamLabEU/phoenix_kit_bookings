@@ -64,17 +64,28 @@ defmodule PhoenixKitBookings.Pricing do
   def format(nil, _currency), do: nil
   def format(%Decimal{} = total, currency), do: "#{Decimal.to_string(total)} #{currency}"
 
-  @doc "One-line price tag for a service (\"45.00 EUR / hour\"), nil when unpriced."
+  @doc """
+  One-line price tag for a service (\"45.00 EUR / hour\"), nil when unpriced.
+  A `price_per` that doesn't fit the service's shape shows the flat amount,
+  as `total/2` charges it.
+  """
   def tag(%Service{price: nil}), do: nil
 
   def tag(%Service{} = service) do
     amount = "#{Decimal.to_string(Decimal.round(service.price, 2))} #{service.currency}"
 
-    case service.price_per do
-      "hour" -> gettext("%{amount} / hour", amount: amount)
-      "day" -> gettext("%{amount} / day", amount: amount)
-      "night" -> gettext("%{amount} / night", amount: amount)
-      _ -> amount
+    case {service.price_per, service.time_unit} do
+      {"hour", "minutes"} ->
+        gettext("%{amount} / hour", amount: amount)
+
+      {"day", unit} when unit in ["day", "night"] ->
+        gettext("%{amount} / day", amount: amount)
+
+      {"night", unit} when unit in ["day", "night"] ->
+        gettext("%{amount} / night", amount: amount)
+
+      _ ->
+        amount
     end
   end
 end
