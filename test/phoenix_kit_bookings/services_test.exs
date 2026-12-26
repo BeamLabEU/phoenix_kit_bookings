@@ -149,6 +149,34 @@ defmodule PhoenixKitBookings.ServicesTest do
       assert Services.get_service(service.uuid) == nil
     end
 
+    test "restore brings back the status the service had before the trash" do
+      service = slot_service_fixture()
+      {:ok, hidden} = Services.set_status(service, "inactive")
+
+      {:ok, trashed} = Services.trash_service(hidden)
+      {:ok, restored} = Services.restore_service(trashed)
+      assert restored.status == "inactive"
+      refute Map.has_key?(restored.settings, "status_before_trash")
+
+      {:ok, active} = Services.set_status(restored, "active")
+      {:ok, trashed} = Services.trash_service(active)
+      # Trashing again from the trash keeps the status from before.
+      {:ok, trashed} = Services.trash_service(trashed)
+      assert {:ok, %{status: "active"}} = Services.restore_service(trashed)
+    end
+
+    test "a service trashed without a recorded status comes back inactive" do
+      service = slot_service_fixture()
+      {:ok, trashed} = Services.trash_service(service)
+
+      legacy =
+        trashed
+        |> Ecto.Changeset.change(settings: %{})
+        |> Repo.update!()
+
+      assert {:ok, %{status: "inactive"}} = Services.restore_service(legacy)
+    end
+
     test "get_active_service_by_slug ignores inactive and trashed" do
       service = slot_service_fixture()
       assert Services.get_active_service_by_slug(service.slug)

@@ -229,21 +229,50 @@ defmodule PhoenixKitBookings.Services do
     |> tap_broadcast()
   end
 
-  @doc "Soft-delete (workspace status-sentinel convention)."
+  @doc """
+  Soft-delete (workspace status-sentinel convention). The status it had is
+  kept in `settings["status_before_trash"]`, for `restore_service/2`.
+  """
   def trash_service(%Service{} = service, opts \\ []) do
     service
     |> Service.status_changeset("trashed")
+    |> remember_status_before_trash(service)
     |> repo().update(stale_error_field: :uuid)
     |> tap_log("bookings.service_trashed", opts)
     |> tap_broadcast()
   end
 
+  @doc """
+  Back from the trash with the status it had before (active or inactive), so
+  a hidden service never turns public and bookable on restore. A service
+  trashed before that status was kept comes back inactive.
+  """
   def restore_service(%Service{} = service, opts \\ []) do
+    settings = service.settings || %{}
+
+    status =
+      case settings["status_before_trash"] do
+        prior when prior in ["active", "inactive"] -> prior
+        _ -> "inactive"
+      end
+
     service
-    |> Service.status_changeset("active")
+    |> Service.status_changeset(status)
+    |> Ecto.Changeset.put_change(:settings, Map.delete(settings, "status_before_trash"))
     |> repo().update(stale_error_field: :uuid)
     |> tap_log("bookings.service_restored", opts)
     |> tap_broadcast()
+  end
+
+  # Trashing a row already in the trash keeps the status it had before.
+  defp remember_status_before_trash(changeset, %Service{status: "trashed"}), do: changeset
+
+  defp remember_status_before_trash(changeset, %Service{status: status, settings: settings}) do
+    Ecto.Changeset.put_change(
+      changeset,
+      :settings,
+      Map.put(settings || %{}, "status_before_trash", status)
+    )
   end
 
   @doc """
