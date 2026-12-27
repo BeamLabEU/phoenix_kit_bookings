@@ -95,6 +95,50 @@ defmodule PhoenixKitBookings.ImportsTest do
       assert Imports.list_imported_bookings(service.uuid) == []
     end
 
+    test "with a window, only rows well inside it can be missing, and those are cancelled" do
+      service = slot_service_fixture()
+      hotel = hotel_service_fixture()
+      d = Date.utc_today()
+
+      {:ok, _} =
+        Imports.sync_bookings(service, "ical", [
+          entry("past", -7, 10, 11),
+          entry("edge", -1, 10, 11),
+          entry("today", 0, 10, 11),
+          entry("inside", 5, 10, 11),
+          entry("beyond", 40, 10, 11)
+        ])
+
+      {:ok, _} =
+        Imports.sync_bookings(hotel, "ical", [
+          %{external_id: "old-stay", range: {:dates, Date.add(d, -9), Date.add(d, -7)}},
+          %{external_id: "stay", range: {:dates, Date.add(d, 5), Date.add(d, 7)}}
+        ])
+
+      # A list read over yesterday .. 30 days ahead that lists none of them.
+      window = {at(-1, 0), at(30, 0)}
+
+      assert {:ok, %{deleted: 0, cancelled: 2}} =
+               Imports.sync_bookings(service, "ical", [], window: window)
+
+      status = Map.new(Imports.list_imported_bookings(service.uuid), &{&1.external_id, &1.status})
+
+      # Before the window, inside its one-day margin (timed), past its end: untouched.
+      assert status == %{
+               "past" => "confirmed",
+               "edge" => "confirmed",
+               "today" => "cancelled",
+               "inside" => "cancelled",
+               "beyond" => "confirmed"
+             }
+
+      assert {:ok, %{deleted: 0, cancelled: 1}} =
+               Imports.sync_bookings(hotel, "ical", [], window: window)
+
+      assert Map.new(Imports.list_imported_bookings(hotel.uuid), &{&1.external_id, &1.status}) ==
+               %{"old-stay" => "confirmed", "stay" => "cancelled"}
+    end
+
     test "a struct whose unit changed since the entries were shaped writes nothing" do
       service = slot_service_fixture()
       {:ok, _} = Imports.sync_bookings(service, "ical", [entry("a", 1, 10, 11)])

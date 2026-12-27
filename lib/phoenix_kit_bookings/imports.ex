@@ -17,6 +17,17 @@ defmodule PhoenixKitBookings.Imports do
   source's rows. `(service_uuid, external_source, external_id)` is unique in
   both tables.
 
+  A source that reads only part of its calendar passes that part as
+  `:window` to `sync_bookings/4` (the iCal import reads from yesterday to a
+  year ahead): then only bookings inside the window can be missing, rows
+  outside it are never touched, so past imported bookings are kept. A
+  booking inside the window that left the list is **cancelled**, not
+  deleted: it stops holding its seat, the record stays, and the entry
+  coming back reactivates it by its `external_id`. Without `:window` the
+  list is the whole calendar and a missing row is removed (clearing a
+  service's feed URL removes what that feed imported). `sync_rules/4` has
+  no windowed caller and always mirrors in full.
+
   Imported bookings are facts, not requests: they skip the engine's
   validation (an outside calendar may hold what this site's rules would
   refuse), send no email, schedule no reminder and need no customer. They
@@ -42,7 +53,7 @@ defmodule PhoenixKitBookings.Imports do
   Replaces the imported bookings of `external_source` on `service` with
   `entries` (see `t:booking_entry/0`).
 
-  Returns `{:ok, %{inserted: n, updated: n, deleted: n}}`, or
+  Returns `{:ok, %{inserted: n, updated: n, deleted: n, cancelled: n}}`, or
   `{:error, {external_id, changeset}}` for the first entry that does not fit
   (nothing is written then). Options: `:actor_uuid`, and `:fetched_at` (a
   `DateTime`: when the caller read the list from its source). With
@@ -50,6 +61,15 @@ defmodule PhoenixKitBookings.Imports do
   refused as `{:error, :stale_result}` and changes nothing — two syncs that
   overlap (a cron run and "Sync now") cannot let the older snapshot
   overwrite the newer. Syncs of one service are serialised by its row lock.
+
+  `:window` (`{from, until}`, `DateTime`s): the span the list covers. A row
+  is considered missing only when its range overlaps the window less a
+  margin at each end: one day for a timed row (the site zone of an all-day
+  event), two for a dated one (the zone plus the whole day a short event's
+  date stands for). A row near an edge, whose event the source may not have
+  read, is left alone; a missing one is cancelled, and rows outside are not
+  touched. A cancelled row whose entry returns is
+  confirmed again.
   """
   def sync_bookings(%Service{} = service, external_source, entries, opts \\ [])
       when is_binary(external_source) and is_list(entries) do
@@ -67,7 +87,8 @@ defmodule PhoenixKitBookings.Imports do
           Map.take(entry, [:customer_name, :customer_email, :notes, :metadata])
         )
       end,
-      changed?: &booking_changed?/2
+      changed?: &booking_changed?/2,
+      missing: booking_missing(opts[:window])
     })
   end
 
@@ -93,7 +114,8 @@ defmodule PhoenixKitBookings.Imports do
           entry.external_id
         )
       end,
-      changed?: fn _existing, changeset -> changeset.changes != %{} end
+      changed?: fn _existing, changeset -> changeset.changes != %{} end,
+      missing: :delete
     })
   end
 
@@ -126,20 +148,14 @@ defmodule PhoenixKitBookings.Imports do
         stats =
           Enum.reduce(
             entries,
-            %{inserted: 0, updated: 0, deleted: 0},
+            %{inserted: 0, updated: 0, deleted: 0, cancelled: 0},
             &write_entry(&1, &2, existing, spec)
           )
 
         keep = MapSet.new(entries, & &1.external_id)
-        stale = for {id, row} <- existing, not MapSet.member?(keep, id), do: row.uuid
+        missing = for {id, row} <- existing, not MapSet.member?(keep, id), do: row
 
-        {deleted, _} =
-          case stale do
-            [] -> {0, nil}
-            uuids -> from(r in spec.schema, where: r.uuid in ^uuids) |> repo().delete_all()
-          end
-
-        %{stats | deleted: deleted}
+        remove_missing(spec.schema, missing, spec.missing, stats)
       end)
 
     with {:ok, stats} <- result do
@@ -151,7 +167,8 @@ defmodule PhoenixKitBookings.Imports do
           "external_source" => external_source,
           "inserted" => stats.inserted,
           "updated" => stats.updated,
-          "deleted" => stats.deleted
+          "deleted" => stats.deleted,
+          "cancelled" => stats.cancelled
         }
       )
 
@@ -159,6 +176,66 @@ defmodule PhoenixKitBookings.Imports do
       Services.broadcast_changed(service.uuid)
       {:ok, stats}
     end
+  end
+
+  # A full list: what is missing goes.
+  defp remove_missing(_schema, [], _how, stats), do: stats
+
+  defp remove_missing(schema, rows, :delete, stats) do
+    uuids = Enum.map(rows, & &1.uuid)
+    {deleted, _} = from(r in schema, where: r.uuid in ^uuids) |> repo().delete_all()
+    %{stats | deleted: deleted}
+  end
+
+  # A partial list: only rows inside the window it covers can be missing,
+  # and those are cancelled (a cancelled one stays cancelled, untouched).
+  defp remove_missing(schema, rows, {:cancel_within, in_window?}, stats) do
+    uuids = for row <- rows, row.status != "cancelled", in_window?.(row), do: row.uuid
+
+    if uuids == [] do
+      stats
+    else
+      {cancelled, _} =
+        from(r in schema, where: r.uuid in ^uuids)
+        |> repo().update_all(
+          set: [
+            status: "cancelled",
+            cancelled_at: DateTime.truncate(DateTime.utc_now(), :second),
+            updated_at: DateTime.truncate(DateTime.utc_now(), :second)
+          ]
+        )
+
+      %{stats | cancelled: cancelled}
+    end
+  end
+
+  @day 86_400
+
+  defp booking_missing(nil), do: :delete
+
+  defp booking_missing({%DateTime{} = from, %DateTime{} = until}),
+    do: {:cancel_within, &within?(&1, from, until)}
+
+  # Overlap with the window narrowed by the margin. A dated row is read as
+  # UTC midnights: the site zone is less than a day off.
+  defp within?(%Booking{starts_at: %DateTime{} = s, ends_at: %DateTime{} = e}, from, until),
+    do: overlaps?(s, e, from, until, @day)
+
+  defp within?(%Booking{starts_on: %Date{} = s, ends_on: %Date{} = e}, from, until) do
+    overlaps?(
+      DateTime.new!(s, ~T[00:00:00], "Etc/UTC"),
+      DateTime.new!(e, ~T[00:00:00], "Etc/UTC"),
+      from,
+      until,
+      2 * @day
+    )
+  end
+
+  defp within?(_row, _from, _until), do: false
+
+  defp overlaps?(starts, ends, from, until, margin) do
+    DateTime.compare(ends, DateTime.add(from, margin, :second)) == :gt and
+      DateTime.compare(starts, DateTime.add(until, -margin, :second)) == :lt
   end
 
   defp write_entry(entry, stats, existing, spec) do

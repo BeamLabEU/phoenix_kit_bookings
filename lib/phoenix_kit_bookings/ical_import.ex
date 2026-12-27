@@ -15,9 +15,12 @@ defmodule PhoenixKitBookings.ICalImport do
   3. maps each occurrence onto the service's shape — a timed event on a
      minute service stays timed; an all-day event there covers the site-frame
      day(s); on a day/night service every event covers the dates it touches,
-  4. hands the full list to `Imports.sync_bookings/4` under
-     `external_source: "ical"`, which inserts, updates and REMOVES only the
-     rows of that source, never the owner's own,
+  4. hands the list to `Imports.sync_bookings/4` under
+     `external_source: "ical"` with the window it was parsed over: rows of
+     that source are inserted and updated; one inside the window that left
+     the feed is cancelled (kept, seat freed, reactivated if it returns);
+     rows outside the window, past bookings included, are never touched,
+     nor are the owner's own,
   5. stamps `ical_synced_at` and `ical_sync_error` (nil on success) on the
      service.
 
@@ -43,7 +46,7 @@ defmodule PhoenixKitBookings.ICalImport do
 
   @doc """
   Fetches, parses and imports the service's feed. Returns
-  `{:ok, %{inserted, updated, deleted, events, unsupported}}` or
+  `{:ok, %{inserted, updated, deleted, cancelled, events, unsupported}}` or
   `{:error, reason}` (also stamped on the service as `ical_sync_error`).
   A service without a URL returns `{:error, :no_url}` and changes nothing.
 
@@ -77,13 +80,12 @@ defmodule PhoenixKitBookings.ICalImport do
     # replace a newer one applied meanwhile (Imports' `:fetched_at`).
     fetched_at = Keyword.get(opts, :fetched_at, DateTime.utc_now())
 
+    window_from = DateTime.add(now, -1, :day)
+    window_until = DateTime.add(now, @horizon_days, :day)
+
     with {:ok, body} <- fetch(url),
          {:ok, %{events: events, unsupported: unsupported}} <-
-           Parser.parse(body,
-             from: DateTime.add(now, -1, :day),
-             until: DateTime.add(now, @horizon_days, :day),
-             tz: floating_zone(tz)
-           ),
+           Parser.parse(body, from: window_from, until: window_until, tz: floating_zone(tz)),
          entries = Enum.flat_map(events, &to_entry(&1, service, tz)),
          {:ok, stats} <-
            Imports.sync_bookings(
@@ -92,13 +94,25 @@ defmodule PhoenixKitBookings.ICalImport do
              entries,
              actor_uuid: opts[:actor_uuid],
              fetched_at: fetched_at,
-             expected_ical_url: url
+             expected_ical_url: url,
+             # The parser saw only this span: a booking outside it is not
+             # missing from the feed, just unread.
+             window: {window_from, window_until}
            ) do
       {:ok, Map.merge(stats, %{events: length(entries), unsupported: unsupported})}
     else
       # A newer read was applied while this one was in flight: nothing to do.
       {:error, :stale_result} ->
-        {:ok, %{inserted: 0, updated: 0, deleted: 0, events: 0, unsupported: 0, stale: true}}
+        {:ok,
+         %{
+           inserted: 0,
+           updated: 0,
+           deleted: 0,
+           cancelled: 0,
+           events: 0,
+           unsupported: 0,
+           stale: true
+         }}
 
       {:error, {external_id, %Ecto.Changeset{}}} ->
         {:error, {:invalid_entry, external_id}}
@@ -193,8 +207,24 @@ defmodule PhoenixKitBookings.ICalImport do
   defp fit(id) when byte_size(id) <= 255, do: id
   defp fit(id), do: "sha256:" <> Base.encode16(:crypto.hash(:sha256, id), case: :lower)
 
+  # VARCHAR(n) counts code points, not graphemes (a flag emoji is two), so
+  # whole graphemes are kept while their code points still fit.
   defp truncate(nil, _), do: nil
-  defp truncate(text, max), do: String.slice(text, 0, max)
+
+  defp truncate(text, max) do
+    text
+    |> String.graphemes()
+    |> Enum.reduce_while({[], 0}, fn grapheme, {acc, count} ->
+      size = length(String.codepoints(grapheme))
+
+      if count + size <= max,
+        do: {:cont, {[grapheme | acc], count + size}},
+        else: {:halt, {acc, count}}
+    end)
+    |> elem(0)
+    |> Enum.reverse()
+    |> Enum.join()
+  end
 
   # ── Bookkeeping ──────────────────────────────────────────────────────
 
