@@ -127,6 +127,14 @@ defmodule PhoenixKitBookings.Web.NewAdminLiveTest do
 
       assert html =~ "Regular slot added."
       assert [%{day_of_week: 2, customer_name: "Mari"}] = RegularSlots.list_slots(service.uuid)
+
+      [slot] = RegularSlots.list_slots(service.uuid)
+
+      assert view
+             |> element(
+               ~s{button[phx-click="delete_regular_slot"][phx-value-uuid="#{slot.uuid}"]}
+             )
+             |> render() =~ ~s(data-confirm="Remove this regular slot?")
     end
 
     test "Sync now imports the feed", %{conn: conn} do
@@ -242,6 +250,39 @@ defmodule PhoenixKitBookings.Web.NewAdminLiveTest do
       assert Events.get_event(event.uuid).status == "cancelled"
     end
 
+    test "editing an event of a trashed service keeps it on that service", %{conn: conn} do
+      trashed = slot_service_fixture()
+      _other = slot_service_fixture()
+      starts = DateTime.utc_now() |> DateTime.add(3, :day) |> DateTime.truncate(:second)
+
+      {:ok, event} =
+        Events.create_event(%{
+          "service_uuid" => trashed.uuid,
+          "title" => "Stays put",
+          "starts_at" => starts,
+          "ends_at" => DateTime.add(starts, 3600)
+        })
+
+      {:ok, _} = Services.trash_service(trashed)
+      {:ok, view, _} = live(conn, "/en/admin/bookings/events")
+
+      view
+      |> element(~s{button[phx-click="edit"][phx-value-uuid="#{event.uuid}"]})
+      |> render_click()
+
+      assert view
+             |> element(~s{#bookings-event-form option[value="#{trashed.uuid}"][selected]})
+             |> has_element?()
+
+      view
+      |> form("#bookings-event-form", %{"event" => %{"title" => "Renamed"}})
+      |> render_submit()
+
+      reloaded = Events.get_event(event.uuid)
+      assert reloaded.title == "Renamed"
+      assert reloaded.service_uuid == trashed.uuid
+    end
+
     test "the form saves the ignore-the-service's-capacity switch", %{conn: conn} do
       service = slot_service_fixture()
       {:ok, view, _} = live(conn, "/en/admin/bookings/events")
@@ -261,6 +302,63 @@ defmodule PhoenixKitBookings.Web.NewAdminLiveTest do
 
       assert [event] = Events.list_events(service_uuids: [service.uuid])
       assert Event.ignore_service_capacity?(event)
+    end
+
+    test "an event without its own capacity shows its service's seats", %{conn: conn} do
+      service = freeform_service_fixture()
+      starts = DateTime.utc_now() |> DateTime.add(3, :day) |> DateTime.truncate(:second)
+
+      {:ok, _event} =
+        Events.create_event(%{
+          "service_uuid" => service.uuid,
+          "title" => "Inherited seats",
+          "starts_at" => starts,
+          "ends_at" => DateTime.add(starts, 3600)
+        })
+
+      {:ok, _view, html} = live(conn, "/en/admin/bookings/events")
+
+      assert html =~ ~r{(?<!\d)0\s*/\s*#{service.seats}\b}
+      refute html =~ "service capacity"
+    end
+
+    test "the inherited seats follow a change to the service made elsewhere", %{conn: conn} do
+      service = freeform_service_fixture()
+      starts = DateTime.utc_now() |> DateTime.add(3, :day) |> DateTime.truncate(:second)
+
+      {:ok, _event} =
+        Events.create_event(%{
+          "service_uuid" => service.uuid,
+          "title" => "Inherited seats",
+          "starts_at" => starts,
+          "ends_at" => DateTime.add(starts, 3600)
+        })
+
+      {:ok, view, _html} = live(conn, "/en/admin/bookings/events")
+
+      seats = service.seats + 6
+      {:ok, _} = Services.update_service(service, %{"seats" => seats})
+
+      assert render(view) =~ ~r{(?<!\d)0\s*/\s*#{seats}\b}
+    end
+
+    test "deleting a scheduled event warns that its bookings stay active", %{conn: conn} do
+      service = slot_service_fixture()
+      starts = DateTime.utc_now() |> DateTime.add(3, :day) |> DateTime.truncate(:second)
+
+      {:ok, event} =
+        Events.create_event(%{
+          "service_uuid" => service.uuid,
+          "title" => "Warned",
+          "starts_at" => starts,
+          "ends_at" => DateTime.add(starts, 3600)
+        })
+
+      {:ok, view, _} = live(conn, "/en/admin/bookings/events")
+
+      assert view
+             |> element(~s{button[phx-click="delete_event"][phx-value-uuid="#{event.uuid}"]})
+             |> render() =~ "Its bookings stay active and nobody is told"
     end
 
     test "an own-services user cannot add events to someone else's service", %{conn: conn} do

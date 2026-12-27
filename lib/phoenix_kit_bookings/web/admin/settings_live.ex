@@ -140,7 +140,7 @@ defmodule PhoenixKitBookings.Web.Admin.SettingsLive do
               placeholder={gettext("blank = no email")}
             />
             <span class="text-xs text-base-content/50">
-              {gettext("Where the warning goes when someone books another customer's regular slot on a service without an owner. A user-owned service warns its owner.")}
+              {gettext("Where booking requests waiting for approval, and warnings about someone booking another customer's regular slot, go for a service without an owner. A user-owned service tells its owner.")}
             </span>
           </label>
 
