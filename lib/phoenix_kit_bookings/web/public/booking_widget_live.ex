@@ -34,10 +34,12 @@ defmodule PhoenixKitBookings.Web.Public.BookingWidgetLive do
 
   @impl true
   def mount(_params, session, socket) do
+    # A disabled module takes no bookings: the widget shows its notice.
     service =
       case session["slug"] do
         slug when is_binary(slug) ->
-          PhoenixKitBookings.Services.get_active_service_by_slug(slug)
+          if PhoenixKitBookings.enabled?(),
+            do: PhoenixKitBookings.Services.get_active_service_by_slug(slug)
 
         _ ->
           nil

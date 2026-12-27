@@ -183,7 +183,17 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
       if service.flexible_duration do
         []
       else
-        Engine.bookable_slots(service, socket.assigns.rules, date, active)
+        # The provider's bookings on its other services block too, as in
+        # the locked create. A slot may end on the next date.
+        busy =
+          Bookings.provider_blocking_events(
+            service,
+            {day_start, DateTime.add(day_end, service.duration * 60, :second)}
+          )
+
+        service
+        |> Engine.bookable_slots(socket.assigns.rules, date, active)
+        |> Engine.block_slots(service, date, busy)
       end
 
     assign(socket, slots: slots, day_capacity: %{})
@@ -406,7 +416,9 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
         exclude_hold: socket.assigns[:hold_uuid]
       )
 
-    case Engine.validate_request(service, rules, range, active) do
+    busy = Bookings.provider_blocking_events(service, range)
+
+    case validate_pick(service, rules, range, active, busy) do
       :ok ->
         if service.signup_policy == "login_required" and is_nil(socket.assigns.current_user) do
           {:noreply,
@@ -434,13 +446,26 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
     end
   end
 
+  # The locked create also refuses a range no single unit is free for
+  # (`Bookings.unit_available?/2`); say so at the pick, not after the form.
+  defp validate_pick(service, rules, range, active, busy) do
+    with :ok <- Engine.validate_request(service, rules, range, active, extra_events: busy) do
+      if Bookings.unit_available?(service, range),
+        do: :ok,
+        else: {:error, :at_capacity, "No single unit is free for the whole stay"}
+    end
+  end
+
   # Reserve the picked range while the visitor types (best-effort — a
   # failed hold never blocks the flow; the locked create still decides).
+  # A peer past its hold budget (`RateLimit.check_hold/1`) simply gets none.
   defp take_hold(socket, range) do
     Bookings.release_hold(socket.assigns[:hold_uuid])
 
-    case Bookings.create_hold(socket.assigns.service, range) do
-      {:ok, hold} -> assign(socket, hold_uuid: hold.uuid)
+    with :ok <- RateLimit.check_hold(socket.assigns[:peer_ip]),
+         {:ok, hold} <- Bookings.create_hold(socket.assigns.service, range) do
+      assign(socket, hold_uuid: hold.uuid)
+    else
       _ -> assign(socket, hold_uuid: nil)
     end
   end
@@ -491,6 +516,11 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
   attr(:price_options, :list, default: [])
   attr(:price_option_uuid, :string, default: nil)
 
+  attr(:return_to, :string,
+    default: nil,
+    doc: "Where log-in sends the visitor back to; the service's book page when nil"
+  )
+
   def flow(%{view_mode: :availability} = assigns) do
     ~H"""
     <div class="flex flex-col gap-4" id={"booking-flow-#{@service.uuid}"}>
@@ -534,6 +564,11 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
         </p>
       </div>
 
+      <.login_notice
+        :if={@service.signup_policy == "login_required" and is_nil(@current_user)}
+        return_to={@return_to || Paths.public_book(@service.slug)}
+      />
+
       <div :if={@flow_error} class="alert alert-warning text-sm">{@flow_error}</div>
 
       <%= case @step do %>
@@ -564,6 +599,23 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
         <% :done -> %>
           <.done service={@service} booking={@booking} />
       <% end %>
+    </div>
+    """
+  end
+
+  attr(:return_to, :string, required: true)
+
+  @doc """
+  Says up front that a service takes bookings from signed-in visitors only,
+  with a log-in link that comes back to `return_to`.
+  """
+  def login_notice(assigns) do
+    ~H"""
+    <div class="alert alert-info text-sm" id="login-required-notice">
+      <span>
+        {gettext("Booking this service needs an account.")}
+        <a href={Paths.login(@return_to)} class="link font-medium">{gettext("Log in to book")}</a>
+      </span>
     </div>
     """
   end
