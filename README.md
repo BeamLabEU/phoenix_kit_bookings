@@ -46,6 +46,11 @@ one admin, one public surface, and one `bookings` table.
 - **Pricing** — per-service price per booking/hour/day/night; totals are
   computed and stored on each booking and shown everywhere. Payment
   collection (billing checkout) is deliberately not wired yet.
+- **iCal import** — a service's feed URL is synced hourly as busy time.
+  Past imported bookings are kept: only upcoming bookings, the span the
+  sync reads, can be found missing, and one that left the feed is
+  cancelled (its seat freed, the record kept), not deleted. Clearing the
+  feed URL removes what it imported.
 - **Emails** — confirmation (with `.ics` calendar attachment + manage
   link), approval, cancellation, and Oban-scheduled reminder emails, all
   best-effort via core's mailer.
