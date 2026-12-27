@@ -203,19 +203,72 @@ defmodule PhoenixKitBookings.Engine do
         %DateTime{} = now
       ) do
     frame_now = to_frame(now, tz)
+    config = %{booking_config(service) | availability: nil, min_notice: 0, max_advance: nil}
+    availability = lib_availability(rules)
 
     date
-    |> TimeSlots.bookable_slots(
-      %{booking_config(service) | availability: nil, min_notice: 0, max_advance: nil},
-      lib_availability(rules),
-      bookings_to_events(bookings, service, tz)
-    )
+    |> TimeSlots.bookable_slots(config, availability, bookings_to_events(bookings, service, tz))
     |> Enum.map(fn {start_time, end_time, status} ->
       if slot_intact?(date, start_time, end_time, tz) and
-           in_booking_window?(service, date, start_time, frame_now),
+           in_booking_window?(service, date, start_time, frame_now) and
+           wrap_within_hours?(date, start_time, end_time, config, availability),
          do: {start_time, end_time, status},
          else: {start_time, end_time, :unavailable}
     end)
+  end
+
+  @doc """
+  Marks `:booked` every `:available` slot (of `bookable_slots/6` on the
+  frame-local `date`) that one of `events` overlaps once the slot is
+  widened by the service's buffers — the same test the validator applies to
+  `blocking_events/2` (a provider busy on another service).
+  """
+  def block_slots(slots, _service, _date, []), do: slots
+
+  def block_slots(slots, %Service{} = service, %Date{} = date, events) do
+    Enum.map(slots, fn
+      {start_time, end_time, :available} = slot ->
+        end_date = if Time.compare(end_time, start_time) == :gt, do: date, else: Date.add(date, 1)
+
+        from =
+          date
+          |> DateTime.new!(start_time, "Etc/UTC")
+          |> DateTime.add(-service.buffer_before * 60)
+
+        until =
+          end_date
+          |> DateTime.new!(end_time, "Etc/UTC")
+          |> DateTime.add(service.buffer_after * 60)
+
+        busy? =
+          Enum.any?(events, fn event ->
+            DateTime.compare(event.start, until) == :lt and
+              DateTime.compare(event.end, from) == :gt
+          end)
+
+        if busy?, do: {start_time, end_time, :booked}, else: slot
+
+      slot ->
+        slot
+    end)
+  end
+
+  # The lib compares a slot's end as a time of day, so one whose end wraps
+  # past midnight (23:00–00:00 in a window closing at 23:30) is drawn free
+  # though the validator, which splits it at midnight, refuses it. Ask the
+  # validator's availability check for exactly those slots.
+  defp wrap_within_hours?(date, start_time, end_time, config, availability) do
+    if Time.compare(end_time, start_time) == :gt do
+      true
+    else
+      starts = DateTime.new!(date, start_time, "Etc/UTC")
+      ends = DateTime.new!(Date.add(date, 1), end_time, "Etc/UTC")
+
+      Constraints.validate_booking(starts, ends, config, [],
+        now: DateTime.new!(date, ~T[00:00:00], "Etc/UTC"),
+        availabilities: availability
+      ) == :ok
+    end
   end
 
   defp in_booking_window?(%Service{} = service, date, start_time, frame_now) do

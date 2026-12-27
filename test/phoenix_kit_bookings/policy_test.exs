@@ -280,4 +280,11 @@ defmodule PhoenixKitBookings.PolicyTest do
     assert Tab.visible?(hosts, admin_scope())
     refute Tab.visible?(hosts, user_scope())
   end
+
+  test "the Bookings settings tab is offered to site-wide managers only" do
+    [settings] = PhoenixKitBookings.settings_tabs()
+
+    assert Tab.visible?(settings, admin_scope())
+    refute Tab.visible?(settings, user_scope())
+  end
 end

@@ -50,8 +50,8 @@ defmodule PhoenixKitBookings.Schemas.RegularSlot do
     |> update_change(:customer_email, &normalize_email/1)
     |> validate_required([:day_of_week])
     |> validate_number(:day_of_week, greater_than_or_equal_to: 1, less_than_or_equal_to: 7)
-    |> validate_length(:customer_name, max: 255)
-    |> validate_length(:customer_email, max: 255)
+    |> validate_length(:customer_name, max: 255, count: :codepoints)
+    |> validate_length(:customer_email, max: 255, count: :codepoints)
     |> validate_format(:customer_email, ~r/\A[^\s@]+@[^\s@]+\.[^\s@]+\z/,
       message: "must be a valid email address"
     )

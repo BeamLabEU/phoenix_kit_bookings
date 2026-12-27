@@ -160,4 +160,49 @@ defmodule PhoenixKitBookings.RegularSlotsTest do
 
     assert Enum.any?(conflicts, &(&1.uuid == sunday.uuid))
   end
+
+  describe "approval requests" do
+    test "the owner is told a request waits for approval, even on a quiet create",
+         %{owner: owner} do
+      {:ok, service} =
+        PhoenixKitBookings.Services.create_service(
+          %{
+            "name" => unique_name("Studio"),
+            "duration" => 60,
+            "slot_interval" => 60,
+            "require_approval" => true
+          },
+          owner_uuid: owner.uuid
+        )
+
+      {:ok, booking} =
+        Bookings.create_booking(service, {at(tuesday(), 10), at(tuesday(), 11)}, customer_attrs(),
+          notify: false
+        )
+
+      assert booking.status == "pending"
+
+      assert_email_sent(fn email ->
+        assert [{_, to}] = email.to
+        assert to == owner.email
+        assert email.subject =~ "waiting for approval"
+        assert email.text_body =~ "/admin/"
+      end)
+    end
+
+    test "a confirmed booking does not mail the owner", %{owner: owner} do
+      {:ok, service} =
+        PhoenixKitBookings.Services.create_service(
+          %{"name" => unique_name("Studio"), "duration" => 60, "slot_interval" => 60},
+          owner_uuid: owner.uuid
+        )
+
+      {:ok, %{status: "confirmed"}} =
+        Bookings.create_booking(service, {at(tuesday(), 10), at(tuesday(), 11)}, customer_attrs(),
+          notify: false
+        )
+
+      refute_email_sent()
+    end
+  end
 end
