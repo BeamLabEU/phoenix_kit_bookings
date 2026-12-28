@@ -38,7 +38,7 @@ defmodule PhoenixKitBookings.Imports do
 
   import Ecto.Query
 
-  alias PhoenixKitBookings.{Activity, Bookings, Services}
+  alias PhoenixKitBookings.{Activity, Bookings, Engine, Services}
   alias PhoenixKitBookings.Schemas.{AvailabilityRule, Booking, Service}
 
   @type booking_entry :: %{
@@ -63,13 +63,15 @@ defmodule PhoenixKitBookings.Imports do
   overwrite the newer. Syncs of one service are serialised by its row lock.
 
   `:window` (`{from, until}`, `DateTime`s): the span the list covers. A row
-  is considered missing only when its range overlaps the window less a
-  margin at each end: one day for a timed row (the site zone of an all-day
-  event), two for a dated one (the zone plus the whole day a short event's
-  date stands for). A row near an edge, whose event the source may not have
-  read, is left alone; a missing one is cancelled, and rows outside are not
-  touched. A cancelled row whose entry returns is
-  confirmed again.
+  is considered missing only when the source must have read its event. A
+  timed row has to overlap the window less one day at each end (the site
+  zone of an all-day event). A dated row has to end after the day following
+  the window's first date and start before its last date, both on the site's
+  calendar: a short event stands for its whole day, so a row ending earlier
+  may belong to an event that was over before the window began. With a
+  window from yesterday on, that frees a stay for tonight. Any other row is
+  left alone; a missing one is cancelled. A cancelled row whose entry
+  returns is confirmed again.
   """
   def sync_bookings(%Service{} = service, external_source, entries, opts \\ [])
       when is_binary(external_source) and is_list(entries) do
@@ -216,27 +218,26 @@ defmodule PhoenixKitBookings.Imports do
   defp booking_missing({%DateTime{} = from, %DateTime{} = until}),
     do: {:cancel_within, &within?(&1, from, until)}
 
-  # Overlap with the window narrowed by the margin. A dated row is read as
-  # UTC midnights: the site zone is less than a day off.
-  defp within?(%Booking{starts_at: %DateTime{} = s, ends_at: %DateTime{} = e}, from, until),
-    do: overlaps?(s, e, from, until, @day)
+  # A timed row: overlap with the window narrowed by a day at each end.
+  defp within?(%Booking{starts_at: %DateTime{} = s, ends_at: %DateTime{} = e}, from, until) do
+    DateTime.compare(e, DateTime.add(from, @day, :second)) == :gt and
+      DateTime.compare(s, DateTime.add(until, -@day, :second)) == :lt
+  end
 
+  # A dated row, by site dates. An event over by `from` ended on `from`'s site
+  # date at the latest, so its row (exclusive end) ends by the date after that;
+  # one ending later was read. Counting in hours instead would leave a stay
+  # for tonight held after the guest cancelled.
   defp within?(%Booking{starts_on: %Date{} = s, ends_on: %Date{} = e}, from, until) do
-    overlaps?(
-      DateTime.new!(s, ~T[00:00:00], "Etc/UTC"),
-      DateTime.new!(e, ~T[00:00:00], "Etc/UTC"),
-      from,
-      until,
-      2 * @day
-    )
+    tz = Engine.site_tz()
+
+    Date.compare(e, from |> site_date(tz) |> Date.add(1)) == :gt and
+      Date.compare(s, site_date(until, tz)) == :lt
   end
 
   defp within?(_row, _from, _until), do: false
 
-  defp overlaps?(starts, ends, from, until, margin) do
-    DateTime.compare(ends, DateTime.add(from, margin, :second)) == :gt and
-      DateTime.compare(starts, DateTime.add(until, -margin, :second)) == :lt
-  end
+  defp site_date(at, tz), do: at |> Engine.to_frame(tz) |> DateTime.to_date()
 
   defp write_entry(entry, stats, existing, spec) do
     current = Map.get(existing, entry.external_id)

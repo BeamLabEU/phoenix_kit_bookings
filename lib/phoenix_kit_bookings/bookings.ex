@@ -476,10 +476,9 @@ defmodule PhoenixKitBookings.Bookings do
     end
   end
 
-  # The first (by name) active unit not taken by an active booking. Legacy
-  # bookings without a unit consume capacity but no unit — the capacity check
-  # has already guaranteed the count fits.
-
+  # The first (by name) active unit not taken by an active booking, nil when
+  # each is taken somewhere in the range. Legacy bookings without a unit
+  # consume capacity but no unit.
   defp pick_unit(units, service, range) do
     occupied =
       service.uuid

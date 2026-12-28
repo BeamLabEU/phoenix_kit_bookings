@@ -2,7 +2,7 @@ defmodule PhoenixKitBookings.ICalImport.SyncTest do
   # Not async: the fetcher is swapped through the application env.
   use PhoenixKitBookings.DataCase, async: false
 
-  alias PhoenixKitBookings.{ICalImport, Imports, Services}
+  alias PhoenixKitBookings.{Engine, ICalImport, Imports, Services}
   alias PhoenixKitBookings.Schemas.Booking
   alias PhoenixKitBookings.Workers.ICalSyncWorker
 
@@ -141,6 +141,45 @@ defmodule PhoenixKitBookings.ICalImport.SyncTest do
     [row] = Imports.list_imported_bookings(service.uuid, "ical")
     assert length(String.codepoints(row.customer_name)) == 254
     assert String.length(row.customer_name) == 127
+  end
+
+  test "a huge summary on a recurring event costs the sync next to nothing" do
+    service = slot_service_fixture(%{"ical_url" => "https://cal.example.com/f.ics"})
+
+    body =
+      "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:big\r\n" <>
+        "DTSTART:#{stamp(at(1, 10))}\r\nDTEND:#{stamp(at(1, 11))}\r\n" <>
+        "RRULE:FREQ=DAILY;COUNT=200\r\nSUMMARY:#{String.duplicate("a", 2_000_000)}\r\n" <>
+        "END:VEVENT\r\nEND:VCALENDAR\r\n"
+
+    Process.put(:ical_response, {:ok, body})
+    {micros, result} = :timer.tc(fn -> ICalImport.sync_service(service) end)
+
+    assert {:ok, %{inserted: 200}} = result
+    # Reading the whole text per occurrence takes over a minute.
+    assert micros < 15_000_000
+    [row | _] = Imports.list_imported_bookings(service.uuid, "ical")
+    assert row.customer_name == String.duplicate("a", 255)
+  end
+
+  test "a stay for tonight that left the feed is cancelled, a finished one is kept" do
+    hotel = hotel_service_fixture(%{"ical_url" => "https://cal.example.com/h.ics"})
+    today = Engine.today()
+
+    Process.put(
+      :ical_response,
+      feed([{"tonight", today, Date.add(today, 1)}, {"last-night", Date.add(today, -1), today}])
+    )
+
+    assert {:ok, %{inserted: 2}} = ICalImport.sync_service(hotel)
+
+    Process.put(:ical_response, feed([]))
+    assert {:ok, %{cancelled: 1, deleted: 0}} = ICalImport.sync_service(hotel)
+
+    assert Map.new(
+             Imports.list_imported_bookings(hotel.uuid, "ical"),
+             &{&1.external_id, &1.status}
+           ) == %{"tonight" => "cancelled", "last-night" => "confirmed"}
   end
 
   test "on a night service an event covers the dates it touches" do

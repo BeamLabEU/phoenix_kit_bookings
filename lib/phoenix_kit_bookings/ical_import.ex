@@ -208,11 +208,17 @@ defmodule PhoenixKitBookings.ICalImport do
   defp fit(id), do: "sha256:" <> Base.encode16(:crypto.hash(:sha256, id), case: :lower)
 
   # VARCHAR(n) counts code points, not graphemes (a flag emoji is two), so
-  # whole graphemes are kept while their code points still fit.
+  # whole graphemes are kept while their code points still fit. Only the first
+  # `max + 1` code points are read: a feed may put megabytes in a SUMMARY, and
+  # this runs once per occurrence. A grapheme cut off there is over the limit
+  # anyway.
   defp truncate(nil, _), do: nil
 
   defp truncate(text, max) do
     text
+    |> Stream.unfold(&String.next_codepoint/1)
+    |> Enum.take(max + 1)
+    |> Enum.join()
     |> String.graphemes()
     |> Enum.reduce_while({[], 0}, fn grapheme, {acc, count} ->
       size = length(String.codepoints(grapheme))
