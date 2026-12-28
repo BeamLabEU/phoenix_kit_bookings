@@ -49,3 +49,40 @@ first `max + 1` code points; the cut still falls on a whole grapheme.
 
 Two added in `ical_import/sync_test.exs`. The one for tonight's stay was run against the unfixed code and fails there. The
 large-summary one was not; its evidence is the measurement above.
+
+# Second pass (2026-12-28)
+
+Read again from scratch after `main` moved to `fd162e2` (0.3.1). That merge conflicted in the three gettext catalogues
+only; they were regenerated (438 messages kept, the two `main` had dropped removed). 438 tests were green before the fixes
+below.
+
+## BUG - MEDIUM
+
+**A guest's cancel while the module is off spent the waitlist.** Fixed in `Bookings.tap_waitlist/1`. This PR closes the
+public pages of a disabled module but keeps the manage page open for cancelling. Such a cancel mailed every waiting
+person "a spot opened up" with a link that now answers 404, and marked their entries `notified`, so they would hear
+nothing once the module was back on. The same happened, before this PR too, for a service that is inactive, trashed or
+`bookable_online: false`. Entries now stay `open`, unmailed, while the service takes no public bookings.
+
+## IMPROVEMENT - MEDIUM
+
+**Trash and restore wrote the caller's copy of `settings`.** Fixed in `Services.update_stored/2`. The new
+`status_before_trash` key shares the JSONB map with the import marks (`import_fetched_at`), which a sync writes under the
+service row lock. Both functions put the whole map back from the struct they were given, so a sync finishing in between
+lost its mark and an older read could then replace a newer one. A stale struct also recorded the wrong earlier status,
+which could bring a hidden service back active. Both now read the row under its lock. Restoring a service that is no
+longer in the trash changes nothing. The admin page re-reads the service just before, so the window there was small.
+
+## Not fixed
+
+- **Hold limit behind a proxy (NITPICK):** `peer_ip` is the socket's peer, so behind a reverse proxy all visitors can
+  share one address and the 20 holds an hour. Past that, picks go on without a hold; the locked create still decides. The
+  existing `per_peer` limit of 30 has the same property. A host behind a proxy should raise both.
+- **Provider-busy slots do not refresh live (NITPICK):** a picker listens to its own service only, so a booking of the
+  provider on another service shows at the next refresh or is refused at the pick.
+- **Holds and new events do not take the row lock the time-unit guard takes (NITPICK):** one created in the instant of a
+  timed/dated switch is not seen by it.
+
+## Tests
+
+Three added (`disabled_module_test.exs`, `services_test.exs`). Each was run against the unfixed code and fails there.

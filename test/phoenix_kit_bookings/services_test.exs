@@ -165,6 +165,27 @@ defmodule PhoenixKitBookings.ServicesTest do
       assert {:ok, %{status: "active"}} = Services.restore_service(trashed)
     end
 
+    test "trash and restore answer for the stored row, not a stale struct" do
+      stale = slot_service_fixture()
+      {:ok, hidden} = Services.set_status(stale, "inactive")
+
+      # A sync records its read in `settings` after the caller loaded the row.
+      hidden
+      |> Ecto.Changeset.change(settings: %{"import_fetched_at" => %{"ical/bookings" => "x"}})
+      |> Repo.update!()
+
+      {:ok, trashed} = Services.trash_service(stale)
+      assert trashed.settings["import_fetched_at"] == %{"ical/bookings" => "x"}
+
+      {:ok, restored} = Services.restore_service(stale)
+      assert restored.status == "inactive"
+      assert restored.settings == %{"import_fetched_at" => %{"ical/bookings" => "x"}}
+
+      # Restored and activated meanwhile: a second restore changes nothing.
+      {:ok, _} = Services.set_status(restored, "active")
+      assert {:ok, %{status: "active"}} = Services.restore_service(trashed)
+    end
+
     test "a service trashed without a recorded status comes back inactive" do
       service = slot_service_fixture()
       {:ok, trashed} = Services.trash_service(service)

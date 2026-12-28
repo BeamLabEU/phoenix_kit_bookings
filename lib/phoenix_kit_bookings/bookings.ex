@@ -1057,20 +1057,30 @@ defmodule PhoenixKitBookings.Bookings do
         result
 
       service ->
-        # A date already gone (a late cancel of a past booking) opens
-        # nothing anyone can still book.
-        today = Engine.today()
-
-        booking
-        |> freed_dates()
-        |> Enum.reject(&(Date.compare(&1, today) == :lt))
-        |> Enum.each(&notify_waitlist_date(service, &1))
-
+        # Nobody can book what the public pages don't sell (a guest may still
+        # cancel while the module is off): the entries wait, unspent.
+        if takes_public_bookings?(service), do: notify_waitlist(booking, service)
         result
     end
   end
 
   defp tap_waitlist(result), do: result
+
+  defp takes_public_bookings?(%Service{} = service) do
+    service.status == "active" and service.bookable_online != false and
+      PhoenixKitBookings.enabled?()
+  end
+
+  defp notify_waitlist(booking, service) do
+    # A date already gone (a late cancel of a past booking) opens
+    # nothing anyone can still book.
+    today = Engine.today()
+
+    booking
+    |> freed_dates()
+    |> Enum.reject(&(Date.compare(&1, today) == :lt))
+    |> Enum.each(&notify_waitlist_date(service, &1))
+  end
 
   defp notify_waitlist_date(service, date) do
     from(w in WaitlistEntry,

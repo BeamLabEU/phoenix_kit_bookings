@@ -235,9 +235,9 @@ defmodule PhoenixKitBookings.Services do
   """
   def trash_service(%Service{} = service, opts \\ []) do
     service
-    |> Service.status_changeset("trashed")
-    |> remember_status_before_trash(service)
-    |> repo().update(stale_error_field: :uuid)
+    |> update_stored(fn stored ->
+      stored |> Service.status_changeset("trashed") |> remember_status_before_trash(stored)
+    end)
     |> tap_log("bookings.service_trashed", opts)
     |> tap_broadcast()
   end
@@ -245,10 +245,36 @@ defmodule PhoenixKitBookings.Services do
   @doc """
   Back from the trash with the status it had before (active or inactive), so
   a hidden service never turns public and bookable on restore. A service
-  trashed before that status was kept comes back inactive.
+  trashed before that status was kept comes back inactive; one no longer in
+  the trash keeps the status it has.
   """
   def restore_service(%Service{} = service, opts \\ []) do
-    settings = service.settings || %{}
+    service
+    |> update_stored(&restore_changeset/1)
+    |> tap_log("bookings.service_restored", opts)
+    |> tap_broadcast()
+  end
+
+  # `settings` also holds the import marks, which a sync writes under the
+  # service row lock, so both the status and the map come from the locked row:
+  # a caller's older struct would put its own copy back.
+  defp update_stored(%Service{uuid: uuid} = service, build) do
+    repo().transaction(fn ->
+      case repo().one(from(s in Service, where: s.uuid == ^uuid, lock: "FOR UPDATE")) do
+        nil ->
+          service
+          |> Ecto.Changeset.change()
+          |> Ecto.Changeset.add_error(:uuid, "is stale", stale: true)
+          |> repo().rollback()
+
+        stored ->
+          stored |> build.() |> repo().update() |> unwrap_or_rollback()
+      end
+    end)
+  end
+
+  defp restore_changeset(%Service{status: "trashed"} = stored) do
+    settings = stored.settings || %{}
 
     status =
       case settings["status_before_trash"] do
@@ -256,13 +282,12 @@ defmodule PhoenixKitBookings.Services do
         _ -> "inactive"
       end
 
-    service
+    stored
     |> Service.status_changeset(status)
     |> Ecto.Changeset.put_change(:settings, Map.delete(settings, "status_before_trash"))
-    |> repo().update(stale_error_field: :uuid)
-    |> tap_log("bookings.service_restored", opts)
-    |> tap_broadcast()
   end
+
+  defp restore_changeset(%Service{} = stored), do: Ecto.Changeset.change(stored)
 
   # Trashing a row already in the trash keeps the status it had before.
   defp remember_status_before_trash(changeset, %Service{status: "trashed"}), do: changeset
