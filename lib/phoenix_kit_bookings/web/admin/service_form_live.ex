@@ -17,6 +17,7 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
   alias PhoenixKitBookings.{RegularSlots, Services}
   alias PhoenixKitBookings.Schemas.{PriceOption, Service}
   alias PhoenixKitBookings.Web.Format
+  alias PhoenixKitWeb.PageHeading
 
   @impl true
   def mount(params, _session, socket) do
@@ -42,10 +43,9 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
     else
       {:ok,
        socket
-       |> assign(header_assigns(action, service))
+       |> assign(action: action)
+       |> assign_service(service)
        |> assign(
-         action: action,
-         service: service,
          providers: provider_options(),
          host_profiles: host_profile_options(),
          syncing: false,
@@ -55,50 +55,29 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
     end
   end
 
-  # Header trail: Bookings / Services / New service, and
-  # Bookings / Services / <service> on an edit page, whose tab reads
-  # "Edit <service>" (core's edit-page rule: `page_title` is the tab,
-  # `page_heading` the bar). A core that predates `page_heading`, which is
-  # every release up to 3.11.0, shows `page_title` in the bar instead:
-  # Bookings / Services / Edit <service>. The service has no page of its own
-  # (the list is it), so the header name is not a link. `heading` is the
-  # in-page title. Whatever replaces `@service` goes through
-  # `assign_service/2`, so a rename reaches all three.
-  defp header_assigns(:new, _service) do
-    [
-      page_section: gettext("Bookings"),
-      page_section_path: Paths.admin_reservations(),
-      page_crumbs: [%{label: gettext("Services"), path: Paths.admin_services()}],
-      page_title: gettext("New service"),
-      heading: gettext("New service")
-    ]
-  end
-
-  defp header_assigns(:edit, service) do
-    [
-      page_section: gettext("Bookings"),
-      page_section_path: Paths.admin_reservations(),
-      page_crumbs: [%{label: gettext("Services"), path: Paths.admin_services()}],
-      page_title: gettext("Edit %{name}", name: display_name(service)),
-      page_heading: display_name(service),
-      heading: display_name(service)
-    ]
-  end
-
-  # Trimmed, as core's `PageHeading.display_name/1` does it.
-  defp display_name(%Service{name: name}) when is_binary(name) do
-    case String.trim(name) do
-      "" -> gettext("Untitled")
-      trimmed -> trimmed
-    end
-  end
-
-  defp display_name(_service), do: gettext("Untitled")
-
+  # Whatever replaces `@service` goes through here, so a rename reaches the
+  # tab, the admin bar and the in-page title (`heading`) together.
   defp assign_service(socket, %Service{} = service) do
     socket
-    |> assign(service: service)
-    |> assign(header_assigns(socket.assigns.action, service))
+    |> assign(
+      service: service,
+      page_section: gettext("Bookings"),
+      page_section_path: Paths.admin_reservations(),
+      page_crumbs: [%{label: gettext("Services"), path: Paths.admin_services()}]
+    )
+    |> assign_titles(socket.assigns.action, service)
+  end
+
+  defp assign_titles(socket, :new, _service),
+    do: assign(socket, page_title: gettext("New service"), heading: gettext("New service"))
+
+  # Core's edit-page rule: the tab reads "Edit <service>", the bar
+  # Bookings / Services / <service>. No `path:`, since a service has no page
+  # of its own (the list is it).
+  defp assign_titles(socket, :edit, service) do
+    socket
+    |> PageHeading.assign_edit(service.name)
+    |> assign(heading: PageHeading.display_name(service.name))
   end
 
   defp load_rules(%{assigns: %{service: %Service{uuid: nil}}} = socket),
