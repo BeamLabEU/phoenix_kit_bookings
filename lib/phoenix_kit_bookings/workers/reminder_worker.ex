@@ -3,7 +3,7 @@ defmodule PhoenixKitBookings.Workers.ReminderWorker do
   Sends the reminder email at `starts_at - reminder_minutes` (scheduled at
   booking creation via `scheduled_at:` — the `:default` queue, which every
   Oban install runs). The job re-checks state at fire time: a cancelled
-  booking or a service whose reminder was turned off sends nothing, so
+  or still-pending booking or a service whose reminder was turned off sends nothing, so
   stale jobs are harmless and no cancellation bookkeeping is needed. A job
   carries the start it was scheduled for (`"starts_at"`); a booking moved
   since then (an event rescheduled) has a new job, and the old one sends
@@ -17,8 +17,10 @@ defmodule PhoenixKitBookings.Workers.ReminderWorker do
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"booking_uuid" => booking_uuid} = args}) do
-    with %Booking{status: status} = booking when status in ["pending", "confirmed"] <-
-           Bookings.get_booking(booking_uuid),
+    # Only a confirmed booking is "upcoming": a request still awaiting
+    # approval gets no reminder (the job stays harmless and sends if the
+    # booking is approved before it fires).
+    with %Booking{status: "confirmed"} = booking <- Bookings.get_booking(booking_uuid),
          true <- same_start?(args["starts_at"], booking.starts_at),
          %{reminder_minutes: minutes} = service when is_integer(minutes) <-
            Services.get_service(booking.service_uuid) do

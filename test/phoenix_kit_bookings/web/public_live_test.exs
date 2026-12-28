@@ -297,6 +297,35 @@ defmodule PhoenixKitBookings.Web.PublicLiveTest do
       assert html =~ ~s{phx-value-start="11:00:00"}
     end
 
+    test "a slot the provider spends on another service is not offered", %{conn: conn} do
+      provider_uuid = Ecto.UUID.generate()
+      massage = slot_service_fixture(%{"provider_uuid" => provider_uuid})
+      consult = slot_service_fixture(%{"provider_uuid" => provider_uuid})
+      tomorrow = Date.add(Date.utc_today(), 1)
+      starts_at = DateTime.new!(tomorrow, ~T[10:00:00], "Etc/UTC")
+
+      {:ok, _} =
+        Bookings.create_booking(
+          consult,
+          {starts_at, DateTime.add(starts_at, 3600, :second)},
+          customer_attrs()
+        )
+
+      {:ok, view, _html} = live(conn, "/book/#{massage.slug}")
+
+      html =
+        view
+        |> form("form[phx-change=pick_date]")
+        |> render_change(%{"picker" => %{"date" => Date.to_iso8601(tomorrow)}})
+
+      refute html =~ ~s{phx-value-start="10:00:00"}
+      assert html =~ ~s{phx-value-start="11:00:00"}
+
+      # A hand-sent pick of the busy slot is refused before the details step.
+      html = render_click(view, "pick_slot", %{"start" => "10:00:00", "end" => "11:00:00"})
+      refute html =~ "Your name"
+    end
+
     test "login_required service blocks anonymous visitors at selection", %{conn: conn} do
       service = slot_service_fixture(%{"signup_policy" => "login_required"})
       tomorrow = Date.add(Date.utc_today(), 1)
@@ -313,6 +342,33 @@ defmodule PhoenixKitBookings.Web.PublicLiveTest do
         |> render_click()
 
       assert html =~ "Please log in"
+    end
+
+    test "login_required service says so up front, with a log-in link back to the page",
+         %{conn: conn} do
+      service = slot_service_fixture(%{"signup_policy" => "login_required"})
+
+      {:ok, view, _html} = live(conn, "/book/#{service.slug}")
+
+      assert has_element?(view, "#login-required-notice")
+
+      href =
+        view
+        |> element("#login-required-notice a")
+        |> render()
+        |> then(&Regex.run(~r/href="([^"]+)"/, &1, capture: :all_but_first))
+        |> hd()
+        |> String.replace("&amp;", "&")
+
+      uri = URI.parse(href)
+      assert uri.path =~ "/users/log-in"
+      assert URI.decode_query(uri.query)["return_to"] =~ "/book/#{service.slug}"
+    end
+
+    test "an open service shows no log-in notice", %{conn: conn} do
+      service = slot_service_fixture()
+      {:ok, view, _html} = live(conn, "/book/#{service.slug}")
+      refute has_element?(view, "#login-required-notice")
     end
 
     test "unknown slug renders the not-found panel", %{conn: conn} do

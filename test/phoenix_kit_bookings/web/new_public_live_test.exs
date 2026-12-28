@@ -176,6 +176,15 @@ defmodule PhoenixKitBookings.Web.NewPublicLiveTest do
       assert html =~ "/bookings/hosts/#{ctx.host.slug}"
     end
 
+    test "a login-required event offers a log-in link back to itself", %{conn: conn} = ctx do
+      {:ok, _} = Services.update_service(ctx.service, %{"signup_policy" => "login_required"})
+      {:ok, view, _html} = live(conn, "/bookings/events/#{ctx.event.uuid}")
+
+      assert has_element?(view, "#login-required-notice a[href*='/users/log-in']")
+      assert render(view) =~ URI.encode_www_form("/bookings/events/#{ctx.event.uuid}")
+      refute has_element?(view, "#event-signup")
+    end
+
     test "inactive hosts disappear from public cards and the open event", %{conn: conn} = ctx do
       {:ok, view, html} = live(conn, "/bookings/events/#{ctx.event.uuid}")
       assert html =~ ctx.host.name

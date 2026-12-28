@@ -348,10 +348,11 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
          put_flash(
            socket,
            :info,
-           gettext("Calendar synced: %{inserted} added, %{updated} updated, %{deleted} removed.",
+           gettext(
+             "Calendar synced: %{inserted} added, %{updated} updated, %{cancelled} cancelled.",
              inserted: stats.inserted,
              updated: stats.updated,
-             deleted: stats.deleted
+             cancelled: stats.cancelled
            )
          )}
 
@@ -830,6 +831,7 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
                     class="btn btn-xs btn-ghost"
                     phx-click="delete_rule"
                     phx-value-uuid={rule.uuid}
+                    data-confirm={gettext("Remove this availability rule?")}
                   >
                     {gettext("Remove")}
                   </button>
@@ -1065,6 +1067,7 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
                     class="btn btn-xs btn-ghost"
                     phx-click="delete_regular_slot"
                     phx-value-uuid={slot.uuid}
+                    data-confirm={gettext("Remove this regular slot?")}
                   >
                     {gettext("Remove")}
                   </button>

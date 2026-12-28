@@ -40,8 +40,8 @@ defmodule PhoenixKitBookings.Schemas.WaitlistEntry do
     entry
     |> cast(attrs, [:date, :customer_name, :customer_email])
     |> validate_required([:date, :customer_name, :customer_email])
-    |> validate_length(:customer_name, max: 255)
-    |> validate_length(:customer_email, max: 255)
+    |> validate_length(:customer_name, max: 255, count: :codepoints)
+    |> validate_length(:customer_email, max: 255, count: :codepoints)
     |> validate_format(:customer_email, ~r/\A[^\s@]+@[^\s@]+\.[^\s@]+\z/,
       message: "must be a valid email address"
     )

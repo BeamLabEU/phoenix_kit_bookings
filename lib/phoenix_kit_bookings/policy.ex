@@ -20,7 +20,8 @@ defmodule PhoenixKitBookings.Policy do
 
   - `bookings_user_services_enabled` (boolean, default `false`) — whether
     base-permission holders may CREATE services at all. Off = they can
-    still manage services an admin assigned to them.
+    still manage the services they already own (created while it was on;
+    nothing assigns an owner to an existing service).
   - `bookings_max_services_per_user` (integer, default `1`; `0` =
     unlimited) — per-user creation cap.
   """

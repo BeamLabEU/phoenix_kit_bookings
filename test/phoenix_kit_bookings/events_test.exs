@@ -240,6 +240,25 @@ defmodule PhoenixKitBookings.EventsTest do
     assert Bookings.get_booking(booking.uuid).status == "cancelled"
   end
 
+  test "cancelling an event broadcasts once for the service, not once per booking" do
+    service = slot_service_fixture()
+    event = event_fixture(service, %{"capacity" => 3, "ignore_service_capacity" => "true"})
+
+    for _ <- 1..3,
+        do: {:ok, _} = Bookings.create_event_booking(event, customer_attrs(), notify: false)
+
+    :ok =
+      Phoenix.PubSub.subscribe(
+        PhoenixKit.Config.pubsub_server(),
+        Bookings.service_topic(service.uuid)
+      )
+
+    {:ok, _} = Events.cancel_event(event, notify: false)
+
+    assert_received {:bookings_changed, uuid} when uuid == service.uuid
+    refute_received {:bookings_changed, _}
+  end
+
   describe "update_event/3 with bookings" do
     test "a status change to cancelled cancels the bookings too" do
       event = event_fixture(slot_service_fixture())

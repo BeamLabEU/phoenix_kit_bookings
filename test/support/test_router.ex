@@ -51,7 +51,10 @@ defmodule PhoenixKitBookings.Test.Router do
 
     live_session :bookings_public_test,
       layout: {PhoenixKitBookings.Test.Layouts, :app},
-      on_mount: {PhoenixKitBookings.Test.Hooks, :assign_scope} do
+      on_mount: [
+        {PhoenixKitBookings.Test.Hooks, :assign_scope},
+        {PhoenixKitBookings.Web.PublicGate, :enabled}
+      ] do
       live("/bookings", ServicesLive, :index)
       live("/book/:slug", BookLive, :book)
       live("/bookings/manage/:token", ManageLive, :manage)

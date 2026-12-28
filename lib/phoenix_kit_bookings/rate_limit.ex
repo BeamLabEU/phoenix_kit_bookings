@@ -16,8 +16,14 @@ defmodule PhoenixKitBookings.RateLimit do
   A limiter that is not running allows the attempt. Capacity is decided by the
   locked create either way, and taking bookings is what this module is for.
 
+  `check_hold/1` is a separate per-peer bucket on the holds a picker creates: a
+  hold counts as occupancy for everyone for five minutes, so a script re-picking
+  from many sockets could otherwise keep every slot held. Past the limit the
+  hold is skipped and the visitor's flow goes on (a hold is best-effort; the
+  locked create decides).
+
   Limits: `config :phoenix_kit_bookings, :public_rate_limit, per_address: 10,
-  per_peer: 30`.
+  per_peer: 30, per_hold_peer: 20`.
   """
 
   require Logger
@@ -25,14 +31,30 @@ defmodule PhoenixKitBookings.RateLimit do
   alias PhoenixKit.Users.RateLimiter
 
   @hour_ms 60 * 60 * 1000
-  @defaults [per_address: 10, per_peer: 30]
+  @defaults [per_address: 10, per_peer: 30, per_hold_peer: 20]
 
   @doc "Counts one attempt. `:ok`, or `{:error, :rate_limited}` past a limit."
   @spec check(term(), :inet.ip_address() | nil) :: :ok | {:error, :rate_limited}
   def check(email, peer_ip) do
     limits = Keyword.merge(@defaults, configured_limits())
 
-    [address_bucket(email, limits), peer_bucket(peer_ip, limits)]
+    hit_all([address_bucket(email, limits), peer_bucket(peer_ip, limits)])
+  end
+
+  @doc """
+  Counts one hold for the peer. `:ok`, or `{:error, :rate_limited}` past
+  `per_hold_peer` an hour. A visitor with no known peer is not counted.
+  """
+  @spec check_hold(:inet.ip_address() | nil) :: :ok | {:error, :rate_limited}
+  def check_hold(nil), do: :ok
+
+  def check_hold(peer_ip) do
+    limits = Keyword.merge(@defaults, configured_limits())
+    hit_all([{"bookings:hold:#{ip_bucket(peer_ip)}", limits[:per_hold_peer]}])
+  end
+
+  defp hit_all(buckets) do
+    buckets
     |> Enum.reject(&is_nil/1)
     |> Enum.reduce_while(:ok, fn {key, limit}, :ok ->
       case RateLimiter.Backend.hit(key, @hour_ms, limit) do

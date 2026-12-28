@@ -83,6 +83,52 @@ defmodule PhoenixKitBookings.FeaturesTest do
       assert Services.effective_seats(service) == 1
     end
 
+    test "a stay no single unit is free for is refused, not booked without a unit" do
+      service = hotel_service_fixture()
+      {:ok, a} = Services.add_unit(service, %{"name" => "Room A"})
+      {:ok, b} = Services.add_unit(service, %{"name" => "Room B"})
+
+      # Night 2 in room A and room B, then room A's night 2 is cancelled and
+      # room A takes night 1: each night has a free room, no room has both.
+      {:ok, a2} =
+        Bookings.create_booking(
+          service,
+          {:dates, future_date(8), future_date(9)},
+          customer_attrs()
+        )
+
+      {:ok, b2} =
+        Bookings.create_booking(
+          service,
+          {:dates, future_date(8), future_date(9)},
+          customer_attrs()
+        )
+
+      assert {a2.unit_uuid, b2.unit_uuid} == {a.uuid, b.uuid}
+      {:ok, _} = Bookings.cancel_booking(a2)
+
+      {:ok, a1} =
+        Bookings.create_booking(
+          service,
+          {:dates, future_date(7), future_date(8)},
+          customer_attrs()
+        )
+
+      assert a1.unit_uuid == a.uuid
+
+      stay = {:dates, future_date(7), future_date(9)}
+      refute Bookings.unit_available?(service, stay)
+
+      assert {:error, :at_capacity, _} = Bookings.create_booking(service, stay, customer_attrs())
+
+      refute Repo.exists?(
+               from(x in Booking, where: x.service_uuid == ^service.uuid and is_nil(x.unit_uuid))
+             )
+
+      # A service without units keeps pooled capacity.
+      assert Bookings.unit_available?(hotel_service_fixture(), stay)
+    end
+
     test "unit frees up when its booking is cancelled" do
       service = slot_service_fixture()
       {:ok, unit} = Services.add_unit(service, %{"name" => "Chair 1"})
@@ -162,6 +208,21 @@ defmodule PhoenixKitBookings.FeaturesTest do
       assert booking.total_price == nil
       assert booking.currency == nil
       assert Pricing.tag(service) == nil
+    end
+
+    test "the price tag drops a per-unit suffix that doesn't fit the shape" do
+      room = hotel_service_fixture(%{"price" => "80", "currency" => "EUR", "price_per" => "hour"})
+      assert Pricing.tag(room) == "80.00 EUR"
+
+      massage =
+        slot_service_fixture(%{"price" => "50", "currency" => "EUR", "price_per" => "night"})
+
+      assert Pricing.tag(massage) == "50.00 EUR"
+
+      nightly =
+        hotel_service_fixture(%{"price" => "80", "currency" => "EUR", "price_per" => "night"})
+
+      assert Pricing.tag(nightly) == "80.00 EUR / night"
     end
 
     test "fractional hours price proportionally" do
@@ -369,6 +430,21 @@ defmodule PhoenixKitBookings.FeaturesTest do
     end
   end
 
+  describe "reminder worker and approval" do
+    test "a booking still pending approval gets no reminder" do
+      service = slot_service_fixture(%{"reminder_minutes" => 60, "require_approval" => true})
+
+      {:ok, booking} =
+        Bookings.create_booking(service, {tomorrow_at(10), tomorrow_at(11)}, customer_attrs())
+
+      assert booking.status == "pending"
+      # Drain the request-received mail.
+      assert_email_sent()
+      assert :ok = ReminderWorker.perform(%Oban.Job{args: %{"booking_uuid" => booking.uuid}})
+      refute_email_sent()
+    end
+  end
+
   describe "unit and provider buffers" do
     test "a unit keeps the service's buffer free after a booking" do
       service = slot_service_fixture(%{"buffer_after" => 30})
@@ -428,6 +504,34 @@ defmodule PhoenixKitBookings.FeaturesTest do
 
       assert %{status: "notified"} =
                Repo.get(PhoenixKitBookings.Schemas.WaitlistEntry, entry.uuid)
+    end
+
+    test "cancelling a past booking tells nobody about a date already gone" do
+      service = hotel_service_fixture(%{"seats" => 1})
+      past = future_date(-3)
+
+      booking =
+        Repo.insert!(%Booking{
+          service_uuid: service.uuid,
+          starts_on: past,
+          ends_on: Date.add(past, 1),
+          status: "confirmed",
+          customer_name: "No-show",
+          customer_email: "noshow@example.com"
+        })
+
+      entry =
+        Repo.insert!(%PhoenixKitBookings.Schemas.WaitlistEntry{
+          service_uuid: service.uuid,
+          date: past,
+          customer_name: "Late",
+          customer_email: "late@example.com"
+        })
+
+      {:ok, _} = Bookings.cancel_booking(booking, notify: false)
+
+      assert %{status: "open"} = Repo.get(PhoenixKitBookings.Schemas.WaitlistEntry, entry.uuid)
+      refute_email_sent()
     end
 
     test "a date already past is refused" do

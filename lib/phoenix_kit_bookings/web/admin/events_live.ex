@@ -12,7 +12,7 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
 
   require Logger
 
-  alias PhoenixKitBookings.{Bookings, Engine, Events, HostProfiles, Paths, Policy}
+  alias PhoenixKitBookings.{Bookings, Engine, Events, HostProfiles, Paths, Policy, Services}
   alias PhoenixKitBookings.Schemas.Event
   alias PhoenixKitBookings.Web.Format
   alias PhoenixKitBookings.Web.Public.EventCard
@@ -21,8 +21,14 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
   def mount(_params, _session, socket) do
     if connected?(socket) do
       case PhoenixKit.Config.pubsub_server() do
-        nil -> :ok
-        pubsub -> Phoenix.PubSub.subscribe(pubsub, Bookings.admin_topic())
+        nil ->
+          :ok
+
+        pubsub ->
+          Phoenix.PubSub.subscribe(pubsub, Bookings.admin_topic())
+          # The Places column shows a service's seats, which change with the
+          # service and its units, not with a booking.
+          Phoenix.PubSub.subscribe(pubsub, Services.services_topic())
       end
     end
 
@@ -50,7 +56,11 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
 
     assign(socket,
       events: events,
-      services: Map.new(Policy.visible_services(scope, include_trashed: true), &{&1.uuid, &1}),
+      services:
+        scope
+        |> Policy.visible_services(include_trashed: true)
+        |> Services.with_effective_seats()
+        |> Map.new(&{&1.uuid, &1}),
       service_options: Enum.map(services, &{&1.name, &1.uuid}),
       host_options: Enum.map(HostProfiles.list_profiles(), &{&1.name, &1.uuid}),
       taken: Bookings.event_seats_taken_map(Enum.map(events, & &1.uuid))
@@ -78,6 +88,22 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
 
     assign(socket, editing: event, form: to_form(params, as: :event), form_errors: [])
   end
+
+  # The pickable services, plus — when editing an event whose service is
+  # trashed — that service, so the select keeps it instead of falling to the
+  # first option and moving the event (and its sign-ups) on save.
+  defp form_service_options(options, %Event{service_uuid: uuid}, services) do
+    if Enum.any?(options, fn {_name, option_uuid} -> option_uuid == uuid end) do
+      options
+    else
+      case Map.get(services, uuid) do
+        nil -> options
+        service -> [{gettext("%{name} (trashed)", name: service.name), uuid} | options]
+      end
+    end
+  end
+
+  defp form_service_options(options, _editing, _services), do: options
 
   defp to_local_input(%DateTime{} = dt),
     do: dt |> Engine.utc_to_frame() |> Calendar.strftime("%Y-%m-%dT%H:%M")
@@ -190,6 +216,7 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
 
   @impl true
   def handle_info({:bookings_changed, _uuid}, socket), do: {:noreply, load(socket)}
+  def handle_info({:bookings_service_changed, _uuid}, socket), do: {:noreply, load(socket)}
 
   def handle_info(message, socket) do
     Logger.debug("EventsLive ignored unhandled message: #{inspect(message)}")
@@ -248,7 +275,7 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
                 </div>
               </td>
               <td class="text-sm">
-                {Map.get(@taken, event.uuid, 0)} / {event.capacity || gettext("service capacity")}
+                {Map.get(@taken, event.uuid, 0)} / {event.capacity || service_seats(@services, event) || gettext("service capacity")}
               </td>
               <td>
                 <span class={if event.status == "scheduled", do: "badge badge-success", else: "badge badge-ghost"}>
@@ -273,7 +300,14 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
                     class="btn btn-xs btn-ghost join-item"
                     phx-click="delete_event"
                     phx-value-uuid={event.uuid}
-                    data-confirm={gettext("Delete this event? Its bookings stay in the reservations list.")}
+                    data-confirm={
+                      if event.status == "scheduled",
+                        do:
+                          gettext(
+                            "Delete this event? Its bookings stay active and nobody is told. To cancel them and notify everyone, use Cancel instead."
+                          ),
+                        else: gettext("Delete this event? Its bookings stay in the reservations list.")
+                    }
                   >
                     {gettext("Delete")}
                   </button>
@@ -321,7 +355,7 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
               <.select
                 field={@form[:service_uuid]}
                 label={gettext("Service")}
-                options={@service_options}
+                options={form_service_options(@service_options, @editing, @services)}
               />
               <.select
                 field={@form[:host_profile_uuid]}
@@ -378,6 +412,14 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
       </div>
     </div>
     """
+  end
+
+  # An event with no capacity of its own takes its service's (units or seats).
+  defp service_seats(services, event) do
+    case services[event.service_uuid] do
+      %{seats: seats} -> seats
+      nil -> nil
+    end
   end
 
   defp interpolate(msg, opts) do

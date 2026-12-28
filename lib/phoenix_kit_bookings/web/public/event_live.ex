@@ -198,7 +198,7 @@ defmodule PhoenixKitBookings.Web.Public.EventLive do
             <% @seats_left == 0 -> %>
               <div class="alert" id="event-full">{gettext("This event is fully booked.")}</div>
             <% @service && @service.signup_policy == "login_required" && is_nil(@current_user) -> %>
-              <div class="alert">{Errors.message(:login_required)}</div>
+              <BookingFlow.login_notice return_to={@url_path || Paths.public_event(@event.uuid)} />
             <% true -> %>
               <p class="text-sm text-base-content/70">
                 {ngettext("%{count} place left", "%{count} places left", @seats_left)}

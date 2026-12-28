@@ -115,7 +115,7 @@ defmodule PhoenixKitBookings.Web.Admin.ServicesLive do
          {:ok, updated} <- Policy.restore_service(scope(socket), service) do
       {:noreply,
        socket
-       |> put_flash(:info, gettext("%{name} restored.", name: updated.name))
+       |> put_flash(:info, restored_message(updated))
        |> load_services()}
     else
       _ -> {:noreply, put_flash(socket, :error, Errors.message(:unknown))}
@@ -284,4 +284,13 @@ defmodule PhoenixKitBookings.Web.Admin.ServicesLive do
     do: gettext("Anyone · needs approval")
 
   defp signup_label(_), do: gettext("Anyone")
+
+  defp restored_message(%Service{status: "active"} = service),
+    do: gettext("%{name} restored as active.", name: service.name)
+
+  defp restored_message(%Service{} = service),
+    do:
+      gettext("%{name} restored as inactive: activate it when it is ready to take bookings.",
+        name: service.name
+      )
 end

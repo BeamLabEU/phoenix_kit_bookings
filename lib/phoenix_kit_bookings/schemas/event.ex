@@ -77,8 +77,8 @@ defmodule PhoenixKitBookings.Schemas.Event do
     ])
     |> put_ignore_service_capacity()
     |> validate_required([:service_uuid, :title, :starts_at, :ends_at, :status])
-    |> validate_length(:title, max: 255)
-    |> validate_length(:location, max: 255)
+    |> validate_length(:title, max: 255, count: :codepoints)
+    |> validate_length(:location, max: 255, count: :codepoints)
     |> validate_number(:capacity, greater_than: 0, less_than_or_equal_to: @max_int)
     # NUMERIC(12,2): ten integer digits, after rounding to cents.
     |> validate_number(:price,

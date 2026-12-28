@@ -249,6 +249,9 @@ defmodule PhoenixKitBookings do
         gettext_backend: PhoenixKitBookings.Gettext,
         permission: module_key(),
         parent: :admin_settings,
+        # The page is for site-wide managers only (SettingsLive redirects
+        # everyone else), so own-services holders aren't offered the entry.
+        visible: &PhoenixKitBookings.Policy.manage_all?/1,
         live_view: {PhoenixKitBookings.Web.Admin.SettingsLive, :index}
       }
     ]

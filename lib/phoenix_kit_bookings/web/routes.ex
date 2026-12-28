@@ -10,7 +10,8 @@ defmodule PhoenixKitBookings.Web.Routes do
   The public LiveViews run in their own `live_session` with core's
   permissive `:phoenix_kit_mount_current_scope` hook — a logged-in
   visitor's scope is available (prefill, `login_required` services), an
-  anonymous visitor gets a guest scope.
+  anonymous visitor gets a guest scope. `Web.PublicGate` then answers 404
+  on every page but the guest manage page while the module is disabled.
 
   ## Both URL shapes are emitted, and that is load-bearing
 
@@ -56,7 +57,10 @@ defmodule PhoenixKitBookings.Web.Routes do
         on_mount:
           unquote(
             extra_on_mount ++
-              [{PhoenixKitWeb.Users.Auth, :phoenix_kit_mount_current_scope}]
+              [
+                {PhoenixKitWeb.Users.Auth, :phoenix_kit_mount_current_scope},
+                {PhoenixKitBookings.Web.PublicGate, :enabled}
+              ]
           ) do
         # Localized first, so `/<prefix>/et/bookings` is matched as a
         # locale rather than falling through to the bare scope.
