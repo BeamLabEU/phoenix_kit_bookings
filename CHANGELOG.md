@@ -4,6 +4,25 @@ All notable changes to **PhoenixKitBookings** are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.3.1 - 2026-12-28
+
+A maintenance release for core 3.14. There is no new migration here (the chain
+stays at V3), but the core upgrade brings its own: run `mix phoenix_kit.update`
+and read core's 3.14.0 notes first.
+
+### Changed
+
+- **Core floor raised to `phoenix_kit >= 3.14.1 and < 4.0.0`.** The ceiling
+  stays open across core 3.x.
+- **The service edit page follows core's edit-page rule.** The admin bar reads
+  "Bookings / Services / <service>" and the browser tab "Edit <service>", where
+  the bar used to end in "<service> / Edit" and the tab said only "Edit".
+
+### Fixed
+
+- **A renamed service kept its old name in the header** of its edit page, after
+  a save and after "Sync now" picked up a rename made elsewhere.
+
 ## 0.3.0 - 2026-11-29
 
 Imported busy time, scheduled events and the public schedule, with price
