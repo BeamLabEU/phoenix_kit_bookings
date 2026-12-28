@@ -66,6 +66,34 @@ defmodule PhoenixKitBookings.ServicesTest do
       assert {:ok, _} = Services.update_service(service, %{"name" => "Renamed"})
     end
 
+    test "judges the switch on the stored unit, not a stale page's" do
+      stale = hotel_service_fixture()
+      {:ok, timed} = Services.update_service(stale, %{"time_unit" => "minutes"})
+      starts = DateTime.new!(Date.add(Date.utc_today(), 1), ~T[10:00:00], "Etc/UTC")
+
+      {:ok, _} =
+        PhoenixKitBookings.Bookings.create_booking(
+          timed,
+          {starts, DateTime.add(starts, timed.duration * 60, :second)},
+          customer_attrs()
+        )
+
+      # night -> day by the page's struct, minutes -> day in the table.
+      assert {:error, changeset} = Services.update_service(stale, %{"time_unit" => "day"})
+      assert %{time_unit: _} = errors_on(changeset)
+      assert Services.get_service(stale.uuid).time_unit == "minutes"
+    end
+
+    test "a currency too long in code points is a field error" do
+      # 6 graphemes, 12 code points: over VARCHAR(10).
+      flags = String.duplicate("\u{1F1EA}\u{1F1EA}", 6)
+
+      assert {:error, changeset} =
+               Services.update_service(slot_service_fixture(), %{"currency" => flags})
+
+      assert %{currency: _} = errors_on(changeset)
+    end
+
     test "allows day <-> night, and any switch on an empty service" do
       hotel = hotel_service_fixture()
       d = Date.add(Date.utc_today(), 2)

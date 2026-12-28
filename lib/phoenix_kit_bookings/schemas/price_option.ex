@@ -84,8 +84,8 @@ defmodule PhoenixKitBookings.Schemas.PriceOption do
     )
     |> validate_inclusion(:entitlement, @entitlements)
     |> validate_inclusion(:price_per, @price_pers)
-    |> validate_length(:role_name, max: 100)
-    |> validate_length(:flag_key, max: 100)
+    |> validate_length(:role_name, max: 100, count: :codepoints)
+    |> validate_length(:flag_key, max: 100, count: :codepoints)
     |> validate_entitlement_target()
     |> check_constraint(:entitlement, name: :bookings_price_option_entitlement)
   end

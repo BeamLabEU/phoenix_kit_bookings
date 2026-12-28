@@ -547,4 +547,27 @@ defmodule PhoenixKitBookings.EventsTest do
     assert HostProfiles.get_public_profile_by_slug(a.slug).uuid == a.uuid
     assert HostProfiles.get_public_profile_by_slug(b.slug) == nil
   end
+
+  test "a cancelled or past event cannot come back on a service that became day/night" do
+    service = slot_service_fixture()
+    attrs = %{"service_uuid" => service.uuid, "title" => "Class"}
+
+    {:ok, event} =
+      Events.create_event(Map.merge(attrs, %{"starts_at" => at(2, 10), "ends_at" => at(2, 11)}))
+
+    {:ok, past} =
+      Events.create_event(Map.merge(attrs, %{"starts_at" => at(-2, 10), "ends_at" => at(-2, 11)}))
+
+    {:ok, event} = Events.cancel_event(event)
+    {:ok, _} = Services.update_service(service, %{"time_unit" => "night"})
+
+    assert {:error, changeset} = Events.update_event(event, %{"status" => "scheduled"})
+    assert %{service_uuid: _} = errors_on(changeset)
+
+    assert {:error, changeset} =
+             Events.update_event(past, %{"starts_at" => at(3, 10), "ends_at" => at(3, 11)})
+
+    assert %{service_uuid: _} = errors_on(changeset)
+    assert {:ok, _} = Events.update_event(past, %{"title" => "Old class"})
+  end
 end

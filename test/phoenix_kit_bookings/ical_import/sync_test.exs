@@ -356,4 +356,19 @@ defmodule PhoenixKitBookings.ICalImport.SyncTest do
     assert {:ok, %{ical_url: nil}} = Services.update_service(service, %{"ical_url" => ""})
     assert Imports.list_imported_bookings(service.uuid, "ical") == []
   end
+
+  test "the feed's own rows do not block a timed/dated switch saved with its removal" do
+    service = slot_service_fixture(%{"ical_url" => "https://cal.example.com/switch.ics"})
+    Process.put(:ical_response, feed([{"a", at(1, 10), at(1, 11)}]))
+    assert {:ok, %{inserted: 1}} = ICalImport.sync_service(service)
+    service = Services.get_service(service.uuid)
+
+    # With the feed kept, its rows would stop counting until the next sync.
+    assert {:error, _} = Services.update_service(service, %{"time_unit" => "night"})
+
+    assert {:ok, %{ical_url: nil, time_unit: "night"}} =
+             Services.update_service(service, %{"time_unit" => "night", "ical_url" => ""})
+
+    assert Imports.list_imported_bookings(service.uuid, "ical") == []
+  end
 end

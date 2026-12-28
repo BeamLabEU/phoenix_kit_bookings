@@ -363,8 +363,10 @@ Repo-local aliases:
 - Service edits (`Services.update_service/3`): a `time_unit` switch between
   timed and dated is refused on `:time_unit` while the service has upcoming
   active bookings, unexpired holds or scheduled events (capacity is read per
-  shape; day ↔ night is free), checked under the service row lock. Clearing
-  `ical_url` removes the rows that feed imported.
+  shape; day ↔ night is free), judged from the stored row under the service
+  lock; `Events` refuses to create, move or reopen an event on a day/night
+  service under the same lock. Clearing `ical_url` removes the rows that feed
+  imported, in the same transaction, and they don't block a switch saved with it.
 - Cancellation windows: `cancel_notice` minutes before start; day-mode
   rounds up to whole days.
 

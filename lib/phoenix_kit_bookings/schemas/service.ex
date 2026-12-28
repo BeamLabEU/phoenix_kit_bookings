@@ -208,7 +208,7 @@ defmodule PhoenixKitBookings.Schemas.Service do
       less_than: Decimal.new("9999999999.995")
     )
     |> validate_inclusion(:price_per, @price_pers)
-    |> validate_length(:currency, max: 10)
+    |> validate_length(:currency, max: 10, count: :codepoints)
     |> validate_length(:host_ref, max: 255, count: :codepoints)
     |> validate_ical_url()
     |> validate_duration_bounds()

@@ -88,7 +88,7 @@ msgid_plural "%{count} units"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:146
+#: lib/phoenix_kit_bookings/notifier.ex:144
 #, elixir-autogen, elixir-format
 msgid "%{customer} (%{email}) booked %{service}, %{when}."
 msgstr ""
@@ -123,7 +123,7 @@ msgstr ""
 msgid "%{name} saved."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:105
+#: lib/phoenix_kit_bookings/notifier.ex:103
 #, elixir-autogen, elixir-format
 msgid "A reminder about your upcoming booking: %{service}, %{when}."
 msgstr ""
@@ -133,7 +133,7 @@ msgstr ""
 msgid "A role"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:118
+#: lib/phoenix_kit_bookings/notifier.ex:116
 #, elixir-autogen, elixir-format
 msgid "A spot opened up — %{service}"
 msgstr ""
@@ -270,7 +270,7 @@ msgstr ""
 msgid "Availability"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:121
+#: lib/phoenix_kit_bookings/notifier.ex:119
 #, elixir-autogen, elixir-format
 msgid "Availability just opened up for %{service} on %{date}. First come, first served:"
 msgstr ""
@@ -311,7 +311,7 @@ msgstr ""
 msgid "Book"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:65
+#: lib/phoenix_kit_bookings/notifier.ex:210
 #, elixir-autogen, elixir-format
 msgid "Book again: %{url}"
 msgstr ""
@@ -848,8 +848,8 @@ msgstr ""
 msgid "Headline"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:119
-#: lib/phoenix_kit_bookings/notifier.ex:207
+#: lib/phoenix_kit_bookings/notifier.ex:117
+#: lib/phoenix_kit_bookings/notifier.ex:205
 #, elixir-autogen, elixir-format
 msgid "Hi %{name},"
 msgstr ""
@@ -968,7 +968,7 @@ msgid "Manage or cancel this booking any time (a confirmation email with a calen
 msgstr ""
 
 #: lib/phoenix_kit_bookings/ics.ex:41
-#: lib/phoenix_kit_bookings/notifier.ex:210
+#: lib/phoenix_kit_bookings/notifier.ex:215
 #, elixir-autogen, elixir-format
 msgid "Manage or cancel: %{url}"
 msgstr ""
@@ -1376,7 +1376,7 @@ msgstr ""
 msgid "Regular slot added."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:145
+#: lib/phoenix_kit_bookings/notifier.ex:143
 #, elixir-autogen, elixir-format
 msgid "Regular slot booked by someone else — %{service}"
 msgstr ""
@@ -1396,7 +1396,7 @@ msgstr ""
 msgid "Reminder email (minutes before start, blank = none)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:99
+#: lib/phoenix_kit_bookings/notifier.ex:97
 #, elixir-autogen, elixir-format
 msgid "Reminder — %{service} %{when}"
 msgstr ""
@@ -1433,7 +1433,7 @@ msgstr ""
 msgid "Reservations"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:158
+#: lib/phoenix_kit_bookings/notifier.ex:156
 #, elixir-autogen, elixir-format
 msgid "Reservations: %{url}"
 msgstr ""
@@ -1586,8 +1586,8 @@ msgstr ""
 msgid "Slug (public URL: /book/<slug>)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:147
-#: lib/phoenix_kit_bookings/notifier.ex:174
+#: lib/phoenix_kit_bookings/notifier.ex:145
+#: lib/phoenix_kit_bookings/notifier.ex:172
 #, elixir-autogen, elixir-format
 msgid "Someone"
 msgstr ""
@@ -1666,7 +1666,7 @@ msgstr ""
 msgid "That time is too soon — more advance notice is required."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:153
+#: lib/phoenix_kit_bookings/notifier.ex:151
 #, elixir-autogen, elixir-format
 msgid "That time usually belongs to %{holders}. The booking was accepted; check whether the regular customer needs to hear about it."
 msgstr ""
@@ -1823,7 +1823,7 @@ msgstr ""
 msgid "Total:"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:236
+#: lib/phoenix_kit_bookings/notifier.ex:241
 #, elixir-autogen, elixir-format
 msgid "Total: %{total}"
 msgstr ""
@@ -2008,7 +2008,7 @@ msgstr ""
 msgid "Your booking is cancelled."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:216
+#: lib/phoenix_kit_bookings/notifier.ex:221
 #, elixir-autogen, elixir-format
 msgid "Your booking is confirmed: %{service}, %{when}."
 msgstr ""
@@ -2024,7 +2024,7 @@ msgstr ""
 msgid "Your request for %{service} (%{when}) has been received and is waiting for approval. You'll get another email once it's decided."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:140
+#: lib/phoenix_kit_bookings/notifier.ex:138
 #, elixir-autogen, elixir-format
 msgid "a regular customer"
 msgstr ""
@@ -2106,8 +2106,8 @@ msgstr ""
 msgid "needs approval"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:148
-#: lib/phoenix_kit_bookings/notifier.ex:175
+#: lib/phoenix_kit_bookings/notifier.ex:146
+#: lib/phoenix_kit_bookings/notifier.ex:173
 #, elixir-autogen, elixir-format
 msgid "no email"
 msgstr ""
@@ -2209,7 +2209,7 @@ msgstr ""
 msgid "The service changed during the sync; the next sync will import the feed."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:90
+#: lib/phoenix_kit_bookings/notifier.ex:88
 #, elixir-autogen, elixir-format
 msgid "Booking moved — %{service}"
 msgstr ""
@@ -2229,7 +2229,7 @@ msgstr ""
 msgid "The total for this booking is too large. Please pick a shorter time."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:81
+#: lib/phoenix_kit_bookings/notifier.ex:79
 #, elixir-autogen, elixir-format
 msgid "Your booking for %{service} has moved: it was %{before}, it is now %{when}."
 msgstr ""
@@ -2284,7 +2284,7 @@ msgstr ""
 msgid "%{name} (trashed)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:173
+#: lib/phoenix_kit_bookings/notifier.ex:171
 #, elixir-autogen, elixir-format
 msgid "%{customer} (%{email}) asked to book %{service}, %{when}."
 msgstr ""
@@ -2299,12 +2299,12 @@ msgstr ""
 msgid "%{name} restored as inactive: activate it when it is ready to take bookings."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:180
+#: lib/phoenix_kit_bookings/notifier.ex:178
 #, elixir-autogen, elixir-format
 msgid "Approve or decline it under Reservations: %{url}"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/notifier.ex:172
+#: lib/phoenix_kit_bookings/notifier.ex:170
 #, elixir-autogen, elixir-format
 msgid "Booking request waiting for approval — %{service}"
 msgstr ""

@@ -1059,17 +1059,12 @@ defmodule PhoenixKitBookings.Bookings do
       service ->
         # Nobody can book what the public pages don't sell (a guest may still
         # cancel while the module is off): the entries wait, unspent.
-        if takes_public_bookings?(service), do: notify_waitlist(booking, service)
+        if Services.takes_public_bookings?(service), do: notify_waitlist(booking, service)
         result
     end
   end
 
   defp tap_waitlist(result), do: result
-
-  defp takes_public_bookings?(%Service{} = service) do
-    service.status == "active" and service.bookable_online != false and
-      PhoenixKitBookings.enabled?()
-  end
 
   defp notify_waitlist(booking, service) do
     # A date already gone (a late cancel of a past booking) opens

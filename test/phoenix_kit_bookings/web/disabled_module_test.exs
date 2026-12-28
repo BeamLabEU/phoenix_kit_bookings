@@ -5,6 +5,8 @@ defmodule PhoenixKitBookings.Web.DisabledModuleTest do
   """
   use PhoenixKitBookings.LiveCase, async: false
 
+  import Swoosh.TestAssertions
+
   alias PhoenixKitBookings.{Bookings, Services}
   alias PhoenixKitBookings.Schemas.WaitlistEntry
   alias PhoenixKitBookings.Test.Repo
@@ -48,9 +50,18 @@ defmodule PhoenixKitBookings.Web.DisabledModuleTest do
     service = slot_service_fixture()
     {booking, entry} = booked_with_waiter(service)
 
+    assert_email_sent(fn email -> assert email.subject =~ "Booking confirmed" end)
+
     with_module_disabled(fn -> {:ok, _} = Bookings.cancel_booking(booking) end)
 
     assert %{status: "open"} = Repo.get(WaitlistEntry, entry.uuid)
+
+    # Nor is the guest sent to a page that answers 404.
+    assert_email_sent(fn email ->
+      assert email.subject =~ "Booking cancelled"
+      refute email.text_body =~ "Book again"
+      true
+    end)
   end
 
   test "so does a cancel on a service that takes no public bookings" do

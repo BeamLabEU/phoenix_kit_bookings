@@ -69,8 +69,8 @@ defmodule PhoenixKitBookings.Schemas.AvailabilityRule do
     |> put_change(:external_source, external_source)
     |> put_change(:external_id, external_id)
     |> validate_required([:external_source, :external_id])
-    |> validate_length(:external_source, max: 64)
-    |> validate_length(:external_id, max: 255)
+    |> validate_length(:external_source, max: 64, count: :codepoints)
+    |> validate_length(:external_id, max: 255, count: :codepoints)
     |> unique_constraint(:external_id,
       name: :phoenix_kit_bookings_availability_rules_external_index
     )

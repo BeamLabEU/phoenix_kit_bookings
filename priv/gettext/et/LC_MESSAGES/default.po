@@ -88,7 +88,7 @@ msgid_plural "%{count} units"
 msgstr[0] "%{count} üksus"
 msgstr[1] "%{count} üksust"
 
-#: lib/phoenix_kit_bookings/notifier.ex:146
+#: lib/phoenix_kit_bookings/notifier.ex:144
 #, elixir-autogen, elixir-format
 msgid "%{customer} (%{email}) booked %{service}, %{when}."
 msgstr "%{customer} (%{email}) broneeris teenuse %{service}, %{when}."
@@ -123,7 +123,7 @@ msgstr "%{name} kustutati jäädavalt."
 msgid "%{name} saved."
 msgstr "%{name} salvestati."
 
-#: lib/phoenix_kit_bookings/notifier.ex:105
+#: lib/phoenix_kit_bookings/notifier.ex:103
 #, elixir-autogen, elixir-format
 msgid "A reminder about your upcoming booking: %{service}, %{when}."
 msgstr "Meeldetuletus eelseisva broneeringu kohta: %{service}, %{when}."
@@ -133,7 +133,7 @@ msgstr "Meeldetuletus eelseisva broneeringu kohta: %{service}, %{when}."
 msgid "A role"
 msgstr "Roll"
 
-#: lib/phoenix_kit_bookings/notifier.ex:118
+#: lib/phoenix_kit_bookings/notifier.ex:116
 #, elixir-autogen, elixir-format
 msgid "A spot opened up — %{service}"
 msgstr "Koht vabanes — %{service}"
@@ -270,7 +270,7 @@ msgstr "august"
 msgid "Availability"
 msgstr "Saadavus"
 
-#: lib/phoenix_kit_bookings/notifier.ex:121
+#: lib/phoenix_kit_bookings/notifier.ex:119
 #, elixir-autogen, elixir-format
 msgid "Availability just opened up for %{service} on %{date}. First come, first served:"
 msgstr "Teenusel %{service} vabanes %{date} aeg. Kes ees, see mees:"
@@ -311,7 +311,7 @@ msgstr "Põhiandmed"
 msgid "Book"
 msgstr "Broneeri"
 
-#: lib/phoenix_kit_bookings/notifier.ex:65
+#: lib/phoenix_kit_bookings/notifier.ex:210
 #, elixir-autogen, elixir-format
 msgid "Book again: %{url}"
 msgstr "Broneeri uuesti: %{url}"
@@ -848,8 +848,8 @@ msgstr "Kõik on broneeritud? Liitu ootejärjekorraga ja saad e-kirja, kui koht 
 msgid "Headline"
 msgstr "Lühitutvustus"
 
-#: lib/phoenix_kit_bookings/notifier.ex:119
-#: lib/phoenix_kit_bookings/notifier.ex:207
+#: lib/phoenix_kit_bookings/notifier.ex:117
+#: lib/phoenix_kit_bookings/notifier.ex:205
 #, elixir-autogen, elixir-format
 msgid "Hi %{name},"
 msgstr "Tere, %{name}!"
@@ -968,7 +968,7 @@ msgid "Manage or cancel this booking any time (a confirmation email with a calen
 msgstr "Saad seda broneeringut igal ajal hallata või tühistada (kinnituskiri koos kalendrikutsega on teel):"
 
 #: lib/phoenix_kit_bookings/ics.ex:41
-#: lib/phoenix_kit_bookings/notifier.ex:210
+#: lib/phoenix_kit_bookings/notifier.ex:215
 #, elixir-autogen, elixir-format
 msgid "Manage or cancel: %{url}"
 msgstr "Halda või tühista: %{url}"
@@ -1376,7 +1376,7 @@ msgstr "Püsikliendi nimi"
 msgid "Regular slot added."
 msgstr "Püsiaeg lisati."
 
-#: lib/phoenix_kit_bookings/notifier.ex:145
+#: lib/phoenix_kit_bookings/notifier.ex:143
 #, elixir-autogen, elixir-format
 msgid "Regular slot booked by someone else — %{service}"
 msgstr "Püsiaja broneeris keegi teine — %{service}"
@@ -1396,7 +1396,7 @@ msgstr "Püsiajad"
 msgid "Reminder email (minutes before start, blank = none)"
 msgstr "Meeldetuletuskiri (minutit enne algust, tühi = puudub)"
 
-#: lib/phoenix_kit_bookings/notifier.ex:99
+#: lib/phoenix_kit_bookings/notifier.ex:97
 #, elixir-autogen, elixir-format
 msgid "Reminder — %{service} %{when}"
 msgstr "Meeldetuletus — %{service} %{when}"
@@ -1433,7 +1433,7 @@ msgstr "Nõua kinnitust — uued broneeringud ootavad kinnitust (RSVP)"
 msgid "Reservations"
 msgstr "Broneeringud"
 
-#: lib/phoenix_kit_bookings/notifier.ex:158
+#: lib/phoenix_kit_bookings/notifier.ex:156
 #, elixir-autogen, elixir-format
 msgid "Reservations: %{url}"
 msgstr "Broneeringud: %{url}"
@@ -1586,8 +1586,8 @@ msgstr "Lühinimi (avalik URL)"
 msgid "Slug (public URL: /book/<slug>)"
 msgstr "Lühinimi (avalik URL: /book/<slug>)"
 
-#: lib/phoenix_kit_bookings/notifier.ex:147
-#: lib/phoenix_kit_bookings/notifier.ex:174
+#: lib/phoenix_kit_bookings/notifier.ex:145
+#: lib/phoenix_kit_bookings/notifier.ex:172
 #, elixir-autogen, elixir-format
 msgid "Someone"
 msgstr "Keegi"
@@ -1666,7 +1666,7 @@ msgstr "See aeg on möödas."
 msgid "That time is too soon — more advance notice is required."
 msgstr "See aeg on liiga varsti — vaja on pikemat etteteatamist."
 
-#: lib/phoenix_kit_bookings/notifier.ex:153
+#: lib/phoenix_kit_bookings/notifier.ex:151
 #, elixir-autogen, elixir-format
 msgid "That time usually belongs to %{holders}. The booking was accepted; check whether the regular customer needs to hear about it."
 msgstr "See aeg kuulub tavaliselt kliendile %{holders}. Broneering võeti vastu; vaata, kas püsikliendile on vaja sellest teada anda."
@@ -1823,7 +1823,7 @@ msgstr "Sellelt aadressilt on liiga palju katseid. Proovi hiljem uuesti."
 msgid "Total:"
 msgstr "Kokku:"
 
-#: lib/phoenix_kit_bookings/notifier.ex:236
+#: lib/phoenix_kit_bookings/notifier.ex:241
 #, elixir-autogen, elixir-format
 msgid "Total: %{total}"
 msgstr "Kokku: %{total}"
@@ -2008,7 +2008,7 @@ msgstr "Sinu broneering %{service} (%{when}) on tühistatud."
 msgid "Your booking is cancelled."
 msgstr "Sinu broneering on tühistatud."
 
-#: lib/phoenix_kit_bookings/notifier.ex:216
+#: lib/phoenix_kit_bookings/notifier.ex:221
 #, elixir-autogen, elixir-format
 msgid "Your booking is confirmed: %{service}, %{when}."
 msgstr "Sinu broneering on kinnitatud: %{service}, %{when}."
@@ -2024,7 +2024,7 @@ msgstr "Sinu nimi"
 msgid "Your request for %{service} (%{when}) has been received and is waiting for approval. You'll get another email once it's decided."
 msgstr "Sinu soov %{service} (%{when}) on vastu võetud ja ootab kinnitust. Saad uue e-kirja, kui otsus on tehtud."
 
-#: lib/phoenix_kit_bookings/notifier.ex:140
+#: lib/phoenix_kit_bookings/notifier.ex:138
 #, elixir-autogen, elixir-format
 msgid "a regular customer"
 msgstr "püsiklient"
@@ -2106,8 +2106,8 @@ msgstr "mitteaktiivne"
 msgid "needs approval"
 msgstr "vajab kinnitust"
 
-#: lib/phoenix_kit_bookings/notifier.ex:148
-#: lib/phoenix_kit_bookings/notifier.ex:175
+#: lib/phoenix_kit_bookings/notifier.ex:146
+#: lib/phoenix_kit_bookings/notifier.ex:173
 #, elixir-autogen, elixir-format
 msgid "no email"
 msgstr "e-post puudub"
@@ -2209,7 +2209,7 @@ msgstr "Voo serveriga ei saanud ühendust."
 msgid "The service changed during the sync; the next sync will import the feed."
 msgstr "Teenus muutus sünkroonimise ajal; järgmine sünkroonimine impordib voo."
 
-#: lib/phoenix_kit_bookings/notifier.ex:90
+#: lib/phoenix_kit_bookings/notifier.ex:88
 #, elixir-autogen, elixir-format
 msgid "Booking moved — %{service}"
 msgstr "Broneering on muudetud — %{service}"
@@ -2229,7 +2229,7 @@ msgstr "Müü kohti ka siis, kui teenuse enda broneeringud on sel ajal kõik koh
 msgid "The total for this booking is too large. Please pick a shorter time."
 msgstr "Selle broneeringu kogusumma on liiga suur. Vali lühem aeg."
 
-#: lib/phoenix_kit_bookings/notifier.ex:81
+#: lib/phoenix_kit_bookings/notifier.ex:79
 #, elixir-autogen, elixir-format
 msgid "Your booking for %{service} has moved: it was %{before}, it is now %{when}."
 msgstr "Sinu broneering teenusele %{service} on muudetud: varem %{before}, nüüd %{when}."
@@ -2284,7 +2284,7 @@ msgstr "Kas eemaldada see püsiaeg?"
 msgid "%{name} (trashed)"
 msgstr "%{name} (prügikastis)"
 
-#: lib/phoenix_kit_bookings/notifier.ex:173
+#: lib/phoenix_kit_bookings/notifier.ex:171
 #, elixir-autogen, elixir-format
 msgid "%{customer} (%{email}) asked to book %{service}, %{when}."
 msgstr "%{customer} (%{email}) soovib broneerida: %{service}, %{when}."
@@ -2299,12 +2299,12 @@ msgstr "%{name} on taastatud aktiivsena."
 msgid "%{name} restored as inactive: activate it when it is ready to take bookings."
 msgstr "%{name} on taastatud mitteaktiivsena: aktiveeri see, kui see on broneeringuteks valmis."
 
-#: lib/phoenix_kit_bookings/notifier.ex:180
+#: lib/phoenix_kit_bookings/notifier.ex:178
 #, elixir-autogen, elixir-format
 msgid "Approve or decline it under Reservations: %{url}"
 msgstr "Kinnita või lükka see tagasi broneeringute all: %{url}"
 
-#: lib/phoenix_kit_bookings/notifier.ex:172
+#: lib/phoenix_kit_bookings/notifier.ex:170
 #, elixir-autogen, elixir-format
 msgid "Booking request waiting for approval — %{service}"
 msgstr "Broneeringusoov ootab kinnitamist — %{service}"

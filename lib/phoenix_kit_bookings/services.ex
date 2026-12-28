@@ -135,57 +135,78 @@ defmodule PhoenixKitBookings.Services do
     `"night"`) is refused with an error on `:time_unit` while the service
     has upcoming active bookings, unexpired holds or scheduled events:
     capacity is read per shape, so rows of the old shape would stop
-    counting and the same time would sell again. The check runs under the
-    service row lock, which every booking create takes too.
-  - Clearing `ical_url` removes the rows that feed imported: without a feed
-    nothing would ever replace them, and imports can't be cancelled by hand.
+    counting and the same time would sell again. The switch is judged from
+    the row stored now, under the lock every booking create takes too.
+  - Clearing `ical_url` removes the rows that feed imported, in the same
+    transaction: without a feed nothing would ever replace them, and imports
+    can't be cancelled by hand. They don't count against a switch saved
+    together with it.
   """
   def update_service(%Service{} = service, attrs, opts \\ []) do
     changeset = Service.changeset(service, attrs)
+    clears_feed? = clears_feed?(changeset)
 
-    changeset
-    |> update_guarding_shape(service)
-    |> tap(&drop_feed_imports(service, &1, opts))
+    result =
+      if clears_feed? or Ecto.Changeset.changed?(changeset, :time_unit),
+        do: locked_update(changeset, clears_feed?, opts),
+        else: repo().update(changeset, stale_error_field: :uuid)
+
+    # The removal broadcast from inside the transaction; open pages that
+    # reloaded before the commit still showed the old rows.
+    with true <- clears_feed?, {:ok, updated} <- result do
+      PhoenixKitBookings.Bookings.broadcast_changed(updated.uuid)
+    end
+
+    result
     |> tap_log("bookings.service_updated", opts)
     |> tap_broadcast()
   end
 
-  defp update_guarding_shape(changeset, service) do
-    if shape_changed?(service, Ecto.Changeset.get_change(changeset, :time_unit)) do
-      repo().transaction(fn ->
-        from(s in Service, where: s.uuid == ^service.uuid, lock: "FOR UPDATE") |> repo().one()
-        changeset |> shape_update(service) |> unwrap_or_rollback()
-      end)
-    else
-      repo().update(changeset, stale_error_field: :uuid)
-    end
+  defp locked_update(changeset, clears_feed?, opts) do
+    uuid = changeset.data.uuid
+
+    repo().transaction(fn ->
+      stored = repo().one(from(s in Service, where: s.uuid == ^uuid, lock: "FOR UPDATE"))
+
+      updated =
+        changeset
+        |> refuse_shape_switch(stored, clears_feed?)
+        |> repo().update(stale_error_field: :uuid)
+        |> unwrap_or_rollback()
+
+      if clears_feed?, do: drop_feed_imports(updated, changeset, opts)
+      updated
+    end)
   end
 
   defp unwrap_or_rollback({:ok, updated}), do: updated
   defp unwrap_or_rollback({:error, changeset}), do: repo().rollback(changeset)
 
-  defp shape_update(changeset, service) do
-    if upcoming_occupancy?(service.uuid) do
-      changeset
-      |> Ecto.Changeset.add_error(
+  defp clears_feed?(%Ecto.Changeset{data: %Service{ical_url: old}} = changeset) do
+    old not in [nil, ""] and Ecto.Changeset.get_field(changeset, :ical_url) in [nil, ""]
+  end
+
+  # A row gone meanwhile is the update's own stale error to report.
+  defp refuse_shape_switch(changeset, nil, _clears_feed?), do: changeset
+
+  defp refuse_shape_switch(changeset, %Service{} = stored, clears_feed?) do
+    new_unit = Ecto.Changeset.get_change(changeset, :time_unit)
+
+    if new_unit && timed?(new_unit) != timed?(stored.time_unit) &&
+         upcoming_occupancy?(stored.uuid, clears_feed?) do
+      Ecto.Changeset.add_error(
+        changeset,
         :time_unit,
         "can't switch between timed and date bookings while the service has upcoming bookings, holds or events"
       )
-      |> Ecto.Changeset.apply_action(:update)
     else
-      repo().update(changeset, stale_error_field: :uuid)
+      changeset
     end
   end
 
-  defp shape_changed?(_service, nil), do: false
+  defp timed?(time_unit), do: time_unit == "minutes"
 
-  defp shape_changed?(%Service{time_unit: from}, to) do
-    was_timed = from == "minutes"
-    is_timed = to == "minutes"
-    was_timed != is_timed
-  end
-
-  defp upcoming_occupancy?(service_uuid) do
+  defp upcoming_occupancy?(service_uuid, ignore_feed?) do
     now = DateTime.utc_now()
     today = PhoenixKitBookings.Engine.today()
 
@@ -194,6 +215,13 @@ defmodule PhoenixKitBookings.Services do
         where: b.service_uuid == ^service_uuid and b.status in ["pending", "confirmed"],
         where: b.ends_at > ^now or b.ends_on > ^today
       )
+
+    feed = PhoenixKitBookings.ICalImport.external_source()
+
+    bookings =
+      if ignore_feed?,
+        do: from(b in bookings, where: b.source != "import" or b.external_source != ^feed),
+        else: bookings
 
     holds = from(h in Hold, where: h.service_uuid == ^service_uuid and h.expires_at > ^now)
 
@@ -206,18 +234,34 @@ defmodule PhoenixKitBookings.Services do
     repo().exists?(bookings) or repo().exists?(holds) or repo().exists?(events)
   end
 
-  defp drop_feed_imports(%Service{ical_url: old}, {:ok, %Service{ical_url: nil} = updated}, opts)
-       when is_binary(old) and old != "" do
-    PhoenixKitBookings.Imports.sync_bookings(
-      updated,
-      PhoenixKitBookings.ICalImport.external_source(),
-      [],
-      expected_ical_url: nil,
-      actor_uuid: opts[:actor_uuid]
-    )
+  defp drop_feed_imports(updated, changeset, opts) do
+    case PhoenixKitBookings.Imports.sync_bookings(
+           updated,
+           PhoenixKitBookings.ICalImport.external_source(),
+           [],
+           expected_ical_url: updated.ical_url,
+           actor_uuid: opts[:actor_uuid]
+         ) do
+      {:ok, _stats} ->
+        :ok
+
+      {:error, _reason} ->
+        changeset
+        |> Ecto.Changeset.add_error(:ical_url, "the imported bookings could not be removed")
+        |> Map.put(:action, :update)
+        |> repo().rollback()
+    end
   end
 
-  defp drop_feed_imports(_service, _result, _opts), do: :ok
+  @doc """
+  Whether the public pages sell this service now: the module is on, the
+  service is active and it is booked online. Mail that asks someone to book
+  checks it first.
+  """
+  def takes_public_bookings?(%Service{} = service) do
+    service.status == "active" and service.bookable_online != false and
+      PhoenixKitBookings.enabled?()
+  end
 
   @doc "Controlled status flip (active / inactive)."
   def set_status(%Service{} = service, status, opts \\ [])

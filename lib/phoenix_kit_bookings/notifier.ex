@@ -13,7 +13,7 @@ defmodule PhoenixKitBookings.Notifier do
   require Logger
 
   alias PhoenixKit.Users.Auth
-  alias PhoenixKitBookings.{Bookings, ICS, Paths}
+  alias PhoenixKitBookings.{Bookings, ICS, Paths, Services}
   alias PhoenixKitBookings.Schemas.{Booking, Service, WaitlistEntry}
   alias PhoenixKitBookings.Web.Format
 
@@ -60,9 +60,7 @@ defmodule PhoenixKitBookings.Notifier do
         gettext("Your booking for %{service} (%{when}) has been cancelled.",
           service: service.name,
           when: Format.format_range(booking)
-        ) <>
-        "\n\n" <>
-        gettext("Book again: %{url}", url: Paths.public_book_url(service.slug)) <> "\n",
+        ) <> "\n" <> book_again_line(service),
       # Same UID, STATUS:CANCELLED and a higher SEQUENCE: a calendar that
       # imported the confirmation drops or strikes the entry.
       [ics_attachment(booking, service)]
@@ -205,6 +203,13 @@ defmodule PhoenixKitBookings.Notifier do
   end
 
   defp greeting(booking), do: gettext("Hi %{name},", name: booking.customer_name)
+
+  # No link to a page that would answer 404 or take no booking.
+  defp book_again_line(service) do
+    if Services.takes_public_bookings?(service),
+      do: "\n" <> gettext("Book again: %{url}", url: Paths.public_book_url(service.slug)) <> "\n",
+      else: ""
+  end
 
   defp manage_line(booking),
     do: gettext("Manage or cancel: %{url}", url: manage_url(booking)) <> "\n"

@@ -143,10 +143,16 @@ defmodule PhoenixKitBookings.Events do
   # ── Mutations ────────────────────────────────────────────────────────
 
   def create_event(attrs, opts \\ []) do
-    %Event{}
-    |> Event.changeset(attrs)
-    |> refuse_day_service()
-    |> repo().insert()
+    # Under the service lock, so a timed/dated switch committed meanwhile
+    # (`Services.update_service/3`) either sees the event or is seen here.
+    repo().transaction(fn ->
+      lock_services([attrs["service_uuid"] || attrs[:service_uuid]])
+
+      case %Event{} |> Event.changeset(attrs) |> refuse_day_service() |> repo().insert() do
+        {:ok, event} -> event
+        {:error, changeset} -> repo().rollback(changeset)
+      end
+    end)
     |> tap_log("bookings.event_created", opts)
   end
 
@@ -340,13 +346,22 @@ defmodule PhoenixKitBookings.Events do
   defp refuse_day_service(%Ecto.Changeset{valid?: false} = changeset), do: changeset
 
   defp refuse_day_service(changeset) do
-    with true <- changeset.data.uuid == nil or Ecto.Changeset.changed?(changeset, :service_uuid),
+    with true <- opens?(changeset),
          %Service{time_unit: unit} when unit != "minutes" <-
            Services.get_service(Ecto.Changeset.get_field(changeset, :service_uuid)) do
       Ecto.Changeset.add_error(changeset, :service_uuid, "must be a minute-based service")
     else
       _ -> changeset
     end
+  end
+
+  # A new event, one moved, or a cancelled one put back: a cancelled or past
+  # event does not stop its service from becoming a day/night one, so it can
+  # come back to a service that no longer takes it.
+  defp opens?(changeset) do
+    is_nil(changeset.data.uuid) or moves?(changeset) or
+      (Ecto.Changeset.changed?(changeset, :status) and
+         Ecto.Changeset.get_field(changeset, :status) == "scheduled")
   end
 
   defp moves?(changeset),

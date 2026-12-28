@@ -95,7 +95,7 @@ msgstr[0] "%{count} единица"
 msgstr[1] "%{count} единицы"
 msgstr[2] "%{count} единиц"
 
-#: lib/phoenix_kit_bookings/notifier.ex:146
+#: lib/phoenix_kit_bookings/notifier.ex:144
 #, elixir-autogen, elixir-format
 msgid "%{customer} (%{email}) booked %{service}, %{when}."
 msgstr "%{customer} (%{email}) забронировал(а) %{service}, %{when}."
@@ -130,7 +130,7 @@ msgstr "%{name} удалён навсегда."
 msgid "%{name} saved."
 msgstr "%{name} сохранён."
 
-#: lib/phoenix_kit_bookings/notifier.ex:105
+#: lib/phoenix_kit_bookings/notifier.ex:103
 #, elixir-autogen, elixir-format
 msgid "A reminder about your upcoming booking: %{service}, %{when}."
 msgstr "Напоминание о предстоящем бронировании: %{service}, %{when}."
@@ -140,7 +140,7 @@ msgstr "Напоминание о предстоящем бронировани�
 msgid "A role"
 msgstr "Роль"
 
-#: lib/phoenix_kit_bookings/notifier.ex:118
+#: lib/phoenix_kit_bookings/notifier.ex:116
 #, elixir-autogen, elixir-format
 msgid "A spot opened up — %{service}"
 msgstr "Освободилось место — %{service}"
@@ -277,7 +277,7 @@ msgstr "август"
 msgid "Availability"
 msgstr "Доступность"
 
-#: lib/phoenix_kit_bookings/notifier.ex:121
+#: lib/phoenix_kit_bookings/notifier.ex:119
 #, elixir-autogen, elixir-format
 msgid "Availability just opened up for %{service} on %{date}. First come, first served:"
 msgstr "Для %{service} освободилось время %{date}. Кто первый, тот и получит:"
@@ -318,7 +318,7 @@ msgstr "Основное"
 msgid "Book"
 msgstr "Забронировать"
 
-#: lib/phoenix_kit_bookings/notifier.ex:65
+#: lib/phoenix_kit_bookings/notifier.ex:210
 #, elixir-autogen, elixir-format
 msgid "Book again: %{url}"
 msgstr "Забронировать снова: %{url}"
@@ -855,8 +855,8 @@ msgstr "Всё занято? Встаньте в лист ожидания и п
 msgid "Headline"
 msgstr "Подзаголовок"
 
-#: lib/phoenix_kit_bookings/notifier.ex:119
-#: lib/phoenix_kit_bookings/notifier.ex:207
+#: lib/phoenix_kit_bookings/notifier.ex:117
+#: lib/phoenix_kit_bookings/notifier.ex:205
 #, elixir-autogen, elixir-format
 msgid "Hi %{name},"
 msgstr "Здравствуйте, %{name}!"
@@ -975,7 +975,7 @@ msgid "Manage or cancel this booking any time (a confirmation email with a calen
 msgstr "Вы можете в любой момент изменить или отменить бронирование (письмо-подтверждение с приглашением в календарь уже в пути):"
 
 #: lib/phoenix_kit_bookings/ics.ex:41
-#: lib/phoenix_kit_bookings/notifier.ex:210
+#: lib/phoenix_kit_bookings/notifier.ex:215
 #, elixir-autogen, elixir-format
 msgid "Manage or cancel: %{url}"
 msgstr "Изменить или отменить: %{url}"
@@ -1383,7 +1383,7 @@ msgstr "Имя постоянного клиента"
 msgid "Regular slot added."
 msgstr "Постоянное время добавлено."
 
-#: lib/phoenix_kit_bookings/notifier.ex:145
+#: lib/phoenix_kit_bookings/notifier.ex:143
 #, elixir-autogen, elixir-format
 msgid "Regular slot booked by someone else — %{service}"
 msgstr "Постоянное время забронировал кто-то другой — %{service}"
@@ -1403,7 +1403,7 @@ msgstr "Постоянное время"
 msgid "Reminder email (minutes before start, blank = none)"
 msgstr "Письмо-напоминание (минут до начала, пусто = нет)"
 
-#: lib/phoenix_kit_bookings/notifier.ex:99
+#: lib/phoenix_kit_bookings/notifier.ex:97
 #, elixir-autogen, elixir-format
 msgid "Reminder — %{service} %{when}"
 msgstr "Напоминание — %{service} %{when}"
@@ -1440,7 +1440,7 @@ msgstr "Требовать одобрения — новые бронирова�
 msgid "Reservations"
 msgstr "Бронирования"
 
-#: lib/phoenix_kit_bookings/notifier.ex:158
+#: lib/phoenix_kit_bookings/notifier.ex:156
 #, elixir-autogen, elixir-format
 msgid "Reservations: %{url}"
 msgstr "Бронирования: %{url}"
@@ -1593,8 +1593,8 @@ msgstr "Слаг (публичный URL)"
 msgid "Slug (public URL: /book/<slug>)"
 msgstr "Слаг (публичный URL: /book/<slug>)"
 
-#: lib/phoenix_kit_bookings/notifier.ex:147
-#: lib/phoenix_kit_bookings/notifier.ex:174
+#: lib/phoenix_kit_bookings/notifier.ex:145
+#: lib/phoenix_kit_bookings/notifier.ex:172
 #, elixir-autogen, elixir-format
 msgid "Someone"
 msgstr "Кто-то"
@@ -1673,7 +1673,7 @@ msgstr "Это время уже прошло."
 msgid "That time is too soon — more advance notice is required."
 msgstr "Это время слишком скоро — требуется более раннее бронирование."
 
-#: lib/phoenix_kit_bookings/notifier.ex:153
+#: lib/phoenix_kit_bookings/notifier.ex:151
 #, elixir-autogen, elixir-format
 msgid "That time usually belongs to %{holders}. The booking was accepted; check whether the regular customer needs to hear about it."
 msgstr "Это время обычно принадлежит: %{holders}. Бронирование принято; проверьте, нужно ли сообщить об этом постоянному клиенту."
@@ -1830,7 +1830,7 @@ msgstr "Слишком много попыток с этого адреса. П�
 msgid "Total:"
 msgstr "Итого:"
 
-#: lib/phoenix_kit_bookings/notifier.ex:236
+#: lib/phoenix_kit_bookings/notifier.ex:241
 #, elixir-autogen, elixir-format
 msgid "Total: %{total}"
 msgstr "Итого: %{total}"
@@ -2015,7 +2015,7 @@ msgstr "Ваше бронирование %{service} (%{when}) отменено.
 msgid "Your booking is cancelled."
 msgstr "Ваше бронирование отменено."
 
-#: lib/phoenix_kit_bookings/notifier.ex:216
+#: lib/phoenix_kit_bookings/notifier.ex:221
 #, elixir-autogen, elixir-format
 msgid "Your booking is confirmed: %{service}, %{when}."
 msgstr "Ваше бронирование подтверждено: %{service}, %{when}."
@@ -2031,7 +2031,7 @@ msgstr "Ваше имя"
 msgid "Your request for %{service} (%{when}) has been received and is waiting for approval. You'll get another email once it's decided."
 msgstr "Ваша заявка на %{service} (%{when}) получена и ожидает одобрения. Вы получите ещё одно письмо, когда решение будет принято."
 
-#: lib/phoenix_kit_bookings/notifier.ex:140
+#: lib/phoenix_kit_bookings/notifier.ex:138
 #, elixir-autogen, elixir-format
 msgid "a regular customer"
 msgstr "постоянный клиент"
@@ -2113,8 +2113,8 @@ msgstr "неактивна"
 msgid "needs approval"
 msgstr "требует одобрения"
 
-#: lib/phoenix_kit_bookings/notifier.ex:148
-#: lib/phoenix_kit_bookings/notifier.ex:175
+#: lib/phoenix_kit_bookings/notifier.ex:146
+#: lib/phoenix_kit_bookings/notifier.ex:173
 #, elixir-autogen, elixir-format
 msgid "no email"
 msgstr "без email"
@@ -2216,7 +2216,7 @@ msgstr "Не удалось связаться с сервером ленты."
 msgid "The service changed during the sync; the next sync will import the feed."
 msgstr "Услуга изменилась во время синхронизации; следующая синхронизация импортирует ленту."
 
-#: lib/phoenix_kit_bookings/notifier.ex:90
+#: lib/phoenix_kit_bookings/notifier.ex:88
 #, elixir-autogen, elixir-format
 msgid "Booking moved — %{service}"
 msgstr "Бронирование перенесено — %{service}"
@@ -2236,7 +2236,7 @@ msgstr "Продавать места, даже если собственные 
 msgid "The total for this booking is too large. Please pick a shorter time."
 msgstr "Итоговая сумма этого бронирования слишком велика. Выберите более короткое время."
 
-#: lib/phoenix_kit_bookings/notifier.ex:81
+#: lib/phoenix_kit_bookings/notifier.ex:79
 #, elixir-autogen, elixir-format
 msgid "Your booking for %{service} has moved: it was %{before}, it is now %{when}."
 msgstr "Ваше бронирование «%{service}» перенесено: было %{before}, теперь %{when}."
@@ -2291,7 +2291,7 @@ msgstr "Удалить это постоянное время?"
 msgid "%{name} (trashed)"
 msgstr "%{name} (в корзине)"
 
-#: lib/phoenix_kit_bookings/notifier.ex:173
+#: lib/phoenix_kit_bookings/notifier.ex:171
 #, elixir-autogen, elixir-format
 msgid "%{customer} (%{email}) asked to book %{service}, %{when}."
 msgstr "%{customer} (%{email}) хочет забронировать: %{service}, %{when}."
@@ -2306,12 +2306,12 @@ msgstr "%{name}: восстановлено как активное."
 msgid "%{name} restored as inactive: activate it when it is ready to take bookings."
 msgstr "%{name}: восстановлено как неактивное. Активируйте, когда будете готовы принимать бронирования."
 
-#: lib/phoenix_kit_bookings/notifier.ex:180
+#: lib/phoenix_kit_bookings/notifier.ex:178
 #, elixir-autogen, elixir-format
 msgid "Approve or decline it under Reservations: %{url}"
 msgstr "Подтвердите или отклоните его в разделе бронирований: %{url}"
 
-#: lib/phoenix_kit_bookings/notifier.ex:172
+#: lib/phoenix_kit_bookings/notifier.ex:170
 #, elixir-autogen, elixir-format
 msgid "Booking request waiting for approval — %{service}"
 msgstr "Запрос на бронирование ждёт подтверждения — %{service}"
