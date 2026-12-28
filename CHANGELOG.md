@@ -4,6 +4,71 @@ All notable changes to **PhoenixKitBookings** are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.4.0 - 2026-12-28
+
+A correctness release: bookings, the waitlist, the iCal sync, and what a site
+shows while the module is off. There is no new migration (the chain stays at
+V3) and the core floor is still 3.14.1. Read "Changed" before upgrading: sites
+will notice some of it.
+
+### Changed
+
+- **A disabled module closes its public pages.** They answer 404, public
+  bookings and event sign-ups are refused, and the embedded widget shows its
+  "not taking bookings" notice. The guest manage page stays open, so a booking
+  made earlier can still be viewed or cancelled.
+- **The iCal sync no longer deletes bookings.** It used to remove every import
+  that ended more than a day ago. Past imports are now kept, and an upcoming one
+  that left the feed is cancelled: its seat is freed, the record stays, and it
+  is confirmed again if the event returns. Clearing the feed URL still removes
+  what the feed imported. `Imports.sync_bookings/4` takes a `:window` for this,
+  and its result has a `cancelled` count.
+- **Restoring a service brings back the status it had.** It used to come back
+  active always. A service trashed before this release comes back inactive.
+- **The owner is mailed when a booking waits for approval.** Without an owner
+  the mail goes to `bookings_notify_email`; with neither, nobody is mailed.
+- **Switching a service between timed and day/night is refused** while it has
+  upcoming bookings, holds or events. Switching between day and night is free.
+- **`max_advance` is capped at 3650 days.** A huge value crashed the booking
+  page.
+- **The Bookings settings tab** is shown to site-wide managers only.
+
+### Added
+
+- **A log-in link up front** on services and events that need an account. It
+  brings the visitor back to the same page.
+- **A limit on slot holds**, 20 an hour per visitor address by default
+  (`per_hold_peer` under `:public_rate_limit`). Past it the visitor can still
+  book, but the slot is not held meanwhile. Behind a reverse proxy visitors may
+  share one address; raise it there.
+- **The cancellation mail carries an `.ics`** that cancels the entry in the
+  customer's calendar.
+- **Reservations show the guest's phone and notes**, and the events list shows
+  the service's seats for an event with no capacity of its own.
+- **Confirmations** before removing an availability rule or a regular slot, and
+  a warning that deleting a scheduled event leaves its bookings active.
+
+### Fixed
+
+- **A stay was confirmed without a room** when no single unit was free for all
+  of its nights. It is refused as fully booked, already at the pick.
+- **The picker offered slots the booking then refused:** a time the provider
+  spends on another service, and a slot running past midnight after closing.
+- **Waitlist.** Nobody is told about a date already past, or about a service
+  that takes no public bookings; those entries stay open. Two cancellations at
+  once mail a person once, and a failed mail leaves the entry open.
+- **No reminder for a request still waiting for approval.**
+- **The price tag** showed "/ hour" or "/ night" where the total is a flat
+  price.
+- **Editing an event of a trashed service** moved it to another service.
+- **An event could be reopened, or moved to a new time, on a service that had
+  become day/night.**
+- **Cancelling an event** reloaded every open page once per booking; now once.
+- **The cancellation mail** no longer says "Book again" when the service takes
+  no public bookings.
+- **Text limits** count code points, as the database does, on every Ecto
+  version.
+
 ## 0.3.1 - 2026-12-28
 
 A maintenance release for core 3.14. There is no new migration here (the chain
