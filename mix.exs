@@ -83,14 +83,14 @@ defmodule PhoenixKitBookings.MixProject do
       # PhoenixKit provides the Module behaviour, Settings, Scope, Activity and the
       # slug changeset glue.
       #
-      # 3.14.0 is the floor (the ecosystem-wide minimum core), the ceiling is open
+      # 3.14.1 is the floor (the ecosystem-wide minimum core), the ceiling is open
       # through core 3.x.
       # The compound form is on purpose. Core MINORS must stay admitted: a
       # requirement that excludes one, as a three-segment `~>` does, breaks
       # `mix deps.get` for every host running this module beside that core, and
       # the breakage lands only on consumers. Core majors are not assumed
       # compatible. `core_pin_conformance_test.exs` guards this.
-      pk_dep(:phoenix_kit, ">= 3.14.0 and < 4.0.0"),
+      pk_dep(:phoenix_kit, ">= 3.14.1 and < 4.0.0"),
 
       # The booking rules engine (BookingConfig / Availability / Constraints /
       # TimeSlots) and calendar UI components.
@@ -107,9 +107,6 @@ defmodule PhoenixKitBookings.MixProject do
       # every `use Gettext` compile against it; core's requirement is the same.
       {:gettext, "~> 1.0"},
 
-      # Core's `jason` is optional since 3.14, so without a line here it comes only
-      # through deeper deps and clashes with credo's dev/test-only one in `mix deps.get`.
-      {:jason, "~> 1.4", optional: true},
       # Docs
       {:ex_doc, "~> 0.34", only: :dev, runtime: false},
 
