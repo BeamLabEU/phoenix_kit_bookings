@@ -175,7 +175,7 @@ defmodule PhoenixKitBookings.Notifier do
         when: Format.format_range(booking)
       ) <>
         "\n\n" <>
-        gettext("Approve or decline it under Reservations: %{url}",
+        gettext("Approve or cancel it under Reservations: %{url}",
           url: Paths.admin_reservations_url()
         ) <> "\n",
       []

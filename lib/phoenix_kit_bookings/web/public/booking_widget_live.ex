@@ -108,6 +108,7 @@ defmodule PhoenixKitBookings.Web.Public.BookingWidgetLive do
         avail_statuses={@avail_statuses}
         price_options={@price_options}
         price_option_uuid={@price_option_uuid}
+        hold_refused={@hold_refused}
       />
     </div>
     """

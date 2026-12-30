@@ -182,6 +182,9 @@ defmodule PhoenixKitBookings.Web.NewPublicLiveTest do
 
       assert has_element?(view, "#login-required-notice a[href*='/users/log-in']")
       assert render(view) =~ URI.encode_www_form("/bookings/events/#{ctx.event.uuid}")
+      # Signing up for an event, not booking a service.
+      assert has_element?(view, "#login-required-notice", "Log in to sign up")
+      refute has_element?(view, "#login-required-notice", "Log in to book")
       refute has_element?(view, "#event-signup")
     end
 
