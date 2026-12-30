@@ -465,20 +465,16 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
 
   # Reserve the picked range while the visitor types (best-effort — a
   # failed hold never blocks the flow; the locked create still decides).
-  # A peer past its hold budget (`RateLimit.check_hold/1`) gets none, and the
-  # details step tells it that the time is not reserved while it types.
+  # A peer past its hold budget (`RateLimit.check_hold/1`) gets none. Whatever
+  # the reason, the details step says that the time is not reserved.
   defp take_hold(socket, range) do
     Bookings.release_hold(socket.assigns[:hold_uuid])
 
-    case RateLimit.check_hold(socket.assigns[:peer_ip]) do
-      :ok ->
-        case Bookings.create_hold(socket.assigns.service, range) do
-          {:ok, hold} -> assign(socket, hold_uuid: hold.uuid, hold_refused: false)
-          _ -> assign(socket, hold_uuid: nil, hold_refused: false)
-        end
-
-      {:error, :rate_limited} ->
-        assign(socket, hold_uuid: nil, hold_refused: true)
+    with :ok <- RateLimit.check_hold(socket.assigns[:peer_ip]),
+         {:ok, hold} <- Bookings.create_hold(socket.assigns.service, range) do
+      assign(socket, hold_uuid: hold.uuid, hold_refused: false)
+    else
+      _ -> assign(socket, hold_uuid: nil, hold_refused: true)
     end
   end
 
@@ -530,7 +526,7 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
 
   attr(:hold_refused, :boolean,
     default: false,
-    doc: "The visitor is past its hold limit: the picked time is not reserved for it"
+    doc: "No hold was taken (the visitor is past its hold limit): the picked time is not reserved"
   )
 
   attr(:return_to, :string,

@@ -195,11 +195,11 @@ defmodule PhoenixKitBookings.Services do
     new_unit = Ecto.Changeset.get_change(changeset, :time_unit)
 
     with true <- new_unit != nil and timed?(new_unit) != timed?(stored.time_unit),
-         {bookings, holds, events} when bookings + holds + events > 0 <-
-           upcoming_occupancy(stored.uuid, clears_feed?) do
+         occupancy = upcoming_occupancy(stored.uuid, clears_feed?),
+         true <- Enum.any?(Map.values(occupancy), &(&1 > 0)) do
       # Already translated: the form's error helper passes a message it has no
       # catalogue entry for through unchanged.
-      Ecto.Changeset.add_error(changeset, :time_unit, shape_switch_error(bookings, holds, events))
+      Ecto.Changeset.add_error(changeset, :time_unit, shape_switch_error(occupancy))
     else
       _ -> changeset
     end
@@ -208,11 +208,13 @@ defmodule PhoenixKitBookings.Services do
   defp timed?(time_unit), do: time_unit == "minutes"
 
   # Says what blocks the switch, in the form's own words (Minutes, Nights, Days).
-  defp shape_switch_error(bookings, holds, events) do
+  defp shape_switch_error(%{bookings: bookings, imported: imported, holds: holds, events: events}) do
     what =
       [
         bookings > 0 &&
           ngettext("%{count} upcoming booking", "%{count} upcoming bookings", bookings),
+        imported > 0 &&
+          ngettext("%{count} imported booking", "%{count} imported bookings", imported),
         holds > 0 &&
           ngettext(
             "%{count} hold on a slot someone is booking",
@@ -224,13 +226,24 @@ defmodule PhoenixKitBookings.Services do
       |> Enum.filter(& &1)
       |> Enum.join(", ")
 
+    message =
+      gettext(
+        "Can't switch between Minutes and Nights or Days while this service has %{what}. Wait until they have passed, or cancel them under Reservations and Events first.",
+        what: what
+      )
+
+    if imported > 0, do: message <> " " <> imported_hint(), else: message
+  end
+
+  # `Policy.cancel_booking/3` refuses an imported booking, so "cancel them"
+  # alone would send the admin to a button that is not there.
+  defp imported_hint do
     gettext(
-      "Can't switch between Minutes and Nights or Days while this service has %{what}. Wait until they have passed, or cancel them under Reservations and Events first.",
-      what: what
+      "Imported bookings can't be cancelled here: remove them in the calendar they come from, or clear the Calendar feed URL."
     )
   end
 
-  # Upcoming {bookings, holds, events} of the service.
+  # How many upcoming rows of each kind the service has.
   defp upcoming_occupancy(service_uuid, ignore_feed?) do
     now = DateTime.utc_now()
     today = PhoenixKitBookings.Engine.today()
@@ -256,8 +269,12 @@ defmodule PhoenixKitBookings.Services do
         where: e.ends_at > ^now
       )
 
-    {repo().aggregate(bookings, :count), repo().aggregate(holds, :count),
-     repo().aggregate(events, :count)}
+    %{
+      bookings: repo().aggregate(from(b in bookings, where: b.source != "import"), :count),
+      imported: repo().aggregate(from(b in bookings, where: b.source == "import"), :count),
+      holds: repo().aggregate(holds, :count),
+      events: repo().aggregate(events, :count)
+    }
   end
 
   defp drop_feed_imports(updated, changeset, opts) do

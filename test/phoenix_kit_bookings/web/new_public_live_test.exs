@@ -245,6 +245,28 @@ defmodule PhoenixKitBookings.Web.NewPublicLiveTest do
       refute html =~ "event-signup"
     end
 
+    test "a refused sign-up speaks of the event, not of picking a time", %{conn: conn} = ctx do
+      # The event has a place left, but the service's only seat is taken then.
+      {:ok, _} =
+        Bookings.create_booking(
+          ctx.service,
+          {ctx.event.starts_at, ctx.event.ends_at},
+          customer_attrs()
+        )
+
+      {:ok, view, _html} = live(conn, "/bookings/events/#{ctx.event.uuid}")
+
+      html =
+        view
+        |> form("#event-signup", %{
+          "booking" => %{"customer_name" => "Kai", "customer_email" => "kai@example.com"}
+        })
+        |> render_submit()
+
+      assert html =~ "This event is fully booked."
+      refute html =~ "Please pick another"
+    end
+
     test "an availability-only service's event offers no sign-up form", %{conn: conn} = ctx do
       {:ok, _} = Services.update_service(ctx.service, %{"bookable_online" => false})
       {:ok, _view, html} = live(conn, "/bookings/events/#{ctx.event.uuid}")
