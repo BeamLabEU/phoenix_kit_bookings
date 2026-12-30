@@ -59,7 +59,11 @@ defmodule PhoenixKitBookings.ServicesTest do
         )
 
       assert {:error, changeset} = Services.update_service(service, %{"time_unit" => "night"})
-      assert %{time_unit: _} = errors_on(changeset)
+      assert %{time_unit: [message]} = errors_on(changeset)
+      # In the form's words, and saying what blocks the switch.
+      assert message =~ "Minutes and Nights or Days"
+      assert message =~ "1 upcoming booking"
+      refute message =~ "date bookings"
       assert Services.get_service(service.uuid).time_unit == "minutes"
 
       # Other fields still save.

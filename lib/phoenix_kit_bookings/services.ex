@@ -9,6 +9,8 @@ defmodule PhoenixKitBookings.Services do
   with: the locked create reads them fresh, so what it shows is advice.
   """
 
+  use Gettext, backend: PhoenixKitBookings.Gettext
+
   import Ecto.Query
 
   alias PhoenixKitBookings.Activity
@@ -192,21 +194,44 @@ defmodule PhoenixKitBookings.Services do
   defp refuse_shape_switch(changeset, %Service{} = stored, clears_feed?) do
     new_unit = Ecto.Changeset.get_change(changeset, :time_unit)
 
-    if new_unit && timed?(new_unit) != timed?(stored.time_unit) &&
-         upcoming_occupancy?(stored.uuid, clears_feed?) do
-      Ecto.Changeset.add_error(
-        changeset,
-        :time_unit,
-        "can't switch between timed and date bookings while the service has upcoming bookings, holds or events"
-      )
+    with true <- new_unit != nil and timed?(new_unit) != timed?(stored.time_unit),
+         {bookings, holds, events} when bookings + holds + events > 0 <-
+           upcoming_occupancy(stored.uuid, clears_feed?) do
+      # Already translated: the form's error helper passes a message it has no
+      # catalogue entry for through unchanged.
+      Ecto.Changeset.add_error(changeset, :time_unit, shape_switch_error(bookings, holds, events))
     else
-      changeset
+      _ -> changeset
     end
   end
 
   defp timed?(time_unit), do: time_unit == "minutes"
 
-  defp upcoming_occupancy?(service_uuid, ignore_feed?) do
+  # Says what blocks the switch, in the form's own words (Minutes, Nights, Days).
+  defp shape_switch_error(bookings, holds, events) do
+    what =
+      [
+        bookings > 0 &&
+          ngettext("%{count} upcoming booking", "%{count} upcoming bookings", bookings),
+        holds > 0 &&
+          ngettext(
+            "%{count} hold on a slot someone is booking",
+            "%{count} holds on slots people are booking",
+            holds
+          ),
+        events > 0 && ngettext("%{count} scheduled event", "%{count} scheduled events", events)
+      ]
+      |> Enum.filter(& &1)
+      |> Enum.join(", ")
+
+    gettext(
+      "Can't switch between Minutes and Nights or Days while this service has %{what}. Wait until they have passed, or cancel them under Reservations and Events first.",
+      what: what
+    )
+  end
+
+  # Upcoming {bookings, holds, events} of the service.
+  defp upcoming_occupancy(service_uuid, ignore_feed?) do
     now = DateTime.utc_now()
     today = PhoenixKitBookings.Engine.today()
 
@@ -231,7 +256,8 @@ defmodule PhoenixKitBookings.Services do
         where: e.ends_at > ^now
       )
 
-    repo().exists?(bookings) or repo().exists?(holds) or repo().exists?(events)
+    {repo().aggregate(bookings, :count), repo().aggregate(holds, :count),
+     repo().aggregate(events, :count)}
   end
 
   defp drop_feed_imports(updated, changeset, opts) do
