@@ -182,6 +182,9 @@ defmodule PhoenixKitBookings.Web.NewPublicLiveTest do
 
       assert has_element?(view, "#login-required-notice a[href*='/users/log-in']")
       assert render(view) =~ URI.encode_www_form("/bookings/events/#{ctx.event.uuid}")
+      # Signing up for an event, not booking a service.
+      assert has_element?(view, "#login-required-notice", "Log in to sign up")
+      refute has_element?(view, "#login-required-notice", "Log in to book")
       refute has_element?(view, "#event-signup")
     end
 
@@ -240,6 +243,28 @@ defmodule PhoenixKitBookings.Web.NewPublicLiveTest do
       {:ok, _view, html} = live(conn, "/bookings/events/#{ctx.event.uuid}")
       assert html =~ "This event is fully booked."
       refute html =~ "event-signup"
+    end
+
+    test "a refused sign-up speaks of the event, not of picking a time", %{conn: conn} = ctx do
+      # The event has a place left, but the service's only seat is taken then.
+      {:ok, _} =
+        Bookings.create_booking(
+          ctx.service,
+          {ctx.event.starts_at, ctx.event.ends_at},
+          customer_attrs()
+        )
+
+      {:ok, view, _html} = live(conn, "/bookings/events/#{ctx.event.uuid}")
+
+      html =
+        view
+        |> form("#event-signup", %{
+          "booking" => %{"customer_name" => "Kai", "customer_email" => "kai@example.com"}
+        })
+        |> render_submit()
+
+      assert html =~ "This event is fully booked."
+      refute html =~ "Please pick another"
     end
 
     test "an availability-only service's event offers no sign-up form", %{conn: conn} = ctx do

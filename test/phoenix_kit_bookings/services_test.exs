@@ -59,11 +59,32 @@ defmodule PhoenixKitBookings.ServicesTest do
         )
 
       assert {:error, changeset} = Services.update_service(service, %{"time_unit" => "night"})
-      assert %{time_unit: _} = errors_on(changeset)
+      assert %{time_unit: [message]} = errors_on(changeset)
+      # In the form's words, and saying what blocks the switch.
+      assert message =~ "Minutes and Nights or Days"
+      assert message =~ "1 upcoming booking"
+      refute message =~ "date bookings"
+      refute message =~ "mported"
       assert Services.get_service(service.uuid).time_unit == "minutes"
 
       # Other fields still save.
       assert {:ok, _} = Services.update_service(service, %{"name" => "Renamed"})
+    end
+
+    test "says that imported bookings can't be cancelled here" do
+      service = slot_service_fixture()
+      starts = DateTime.new!(Date.add(Date.utc_today(), 1), ~T[10:00:00], "Etc/UTC")
+
+      {:ok, _} =
+        PhoenixKitBookings.Imports.sync_bookings(service, "crm", [
+          %{external_id: "a", range: {starts, DateTime.add(starts, 3600, :second)}}
+        ])
+
+      assert {:error, changeset} = Services.update_service(service, %{"time_unit" => "night"})
+      assert %{time_unit: [message]} = errors_on(changeset)
+      assert message =~ "1 imported booking"
+      refute message =~ "upcoming booking"
+      assert message =~ "Imported bookings can't be cancelled here"
     end
 
     test "judges the switch on the stored unit, not a stale page's" do

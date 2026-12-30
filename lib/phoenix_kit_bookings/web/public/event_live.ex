@@ -124,9 +124,21 @@ defmodule PhoenixKitBookings.Web.Public.EventLive do
         {:noreply, assign(socket, form: to_form(changeset))}
 
       {:error, reason, _message} ->
-        {:noreply, socket |> assign(error: Errors.message(reason)) |> load()}
+        socket = load(socket)
+        {:noreply, assign(socket, error: refusal(reason, socket.assigns))}
     end
   end
+
+  # `Errors` words these for the booking page, where another time can be
+  # picked. A full event or one that needs an account already says so below.
+  defp refusal(:at_capacity, %{seats_left: 0}), do: nil
+  defp refusal(:at_capacity, _assigns), do: gettext("This event is fully booked.")
+
+  defp refusal(:login_required, _assigns),
+    do: gettext("Signing up for this event needs an account.")
+
+  defp refusal(:service_unavailable, _assigns), do: Errors.message(:event_unavailable)
+  defp refusal(reason, _assigns), do: Errors.message(reason)
 
   @impl true
   def handle_info({:bookings_changed, uuid}, %{assigns: %{subscribed: uuid}} = socket),
@@ -198,7 +210,10 @@ defmodule PhoenixKitBookings.Web.Public.EventLive do
             <% @seats_left == 0 -> %>
               <div class="alert" id="event-full">{gettext("This event is fully booked.")}</div>
             <% @service && @service.signup_policy == "login_required" && is_nil(@current_user) -> %>
-              <BookingFlow.login_notice return_to={@url_path || Paths.public_event(@event.uuid)} />
+              <BookingFlow.login_notice
+                kind={:event}
+                return_to={@url_path || Paths.public_event(@event.uuid)}
+              />
             <% true -> %>
               <p class="text-sm text-base-content/70">
                 {ngettext("%{count} place left", "%{count} places left", @seats_left)}

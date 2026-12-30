@@ -19,8 +19,8 @@ defmodule PhoenixKitBookings.RateLimit do
   `check_hold/1` is a separate per-peer bucket on the holds a picker creates: a
   hold counts as occupancy for everyone for five minutes, so a script re-picking
   from many sockets could otherwise keep every slot held. Past the limit the
-  hold is skipped and the visitor's flow goes on (a hold is best-effort; the
-  locked create decides).
+  hold is skipped, the details step says so, and the visitor's flow goes on (a
+  hold is best-effort; the locked create decides).
 
   Limits: `config :phoenix_kit_bookings, :public_rate_limit, per_address: 10,
   per_peer: 30, per_hold_peer: 20`.

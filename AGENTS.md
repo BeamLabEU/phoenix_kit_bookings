@@ -133,7 +133,9 @@ Repo-local aliases:
   gettext.merge priv/gettext --no-fuzzy`, then fill every `et` (sina, singular
   imperative) and `ru` («вы») msgstr; `gettext_catalogues_test.exs` fails on an
   empty or fuzzy entry. `priv` must stay in the package `files:`. Changeset
-  validation messages stay English.
+  validation messages stay English, except the Time unit refusal
+  (`Services.update_service/3`), which is translated where it is built: it
+  counts what blocks the switch, and core's error helper passes it through.
 - JS hooks: none. If one is ever needed, ship it in a prebuilt bundle
   declared by `js_sources/0` under a namespaced global, never from an inline
   `<script>` (morphdom does not execute inserted script tags, so an inline
@@ -299,7 +301,8 @@ Repo-local aliases:
   capacity read (picker, advisory, locked create) sees them; expired rows
   are ignored and lazily pruned inside the locked create; the flow's own
   hold is excluded via `exclude_hold:` and consumed on success; it is
-  released on `terminate/2`, Back, and before a new pick. A hold taken or
+  released on `terminate/2`, Back, and before a new pick. A visitor who gets no hold
+  (past `per_hold_peer`) is told so on the details step (`hold_refused`). A hold taken or
   released is broadcast on the service topic only, so open pickers follow it
   and the admin list does not reload for it.
 - Manage tokens: `Phoenix.Token` signed against the HOST endpoint. The

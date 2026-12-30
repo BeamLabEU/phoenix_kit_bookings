@@ -684,6 +684,53 @@ defmodule PhoenixKitBookings.Web.PublicLiveTest do
     end
   end
 
+  describe "hold limit" do
+    defp pick_tomorrow_ten(view) do
+      view
+      |> form("form[phx-change=pick_date]")
+      |> render_change(%{"picker" => %{"date" => Date.to_iso8601(Date.add(Date.utc_today(), 1))}})
+
+      view
+      |> element(~s{button[phx-click="pick_slot"][phx-value-start="10:00:00"]})
+      |> render_click()
+    end
+
+    defp from_peer(conn, ip) do
+      Plug.Conn.put_private(conn, :live_view_connect_info, %{
+        peer_data: %{address: ip, port: 4000, ssl_cert: nil}
+      })
+    end
+
+    test "a visitor past its hold limit is told the time is not held", %{conn: conn} do
+      service = slot_service_fixture()
+      ip = {10, 9, rem(System.unique_integer([:positive]), 250), 3}
+      for _ <- 1..20, do: :ok = PhoenixKitBookings.RateLimit.check_hold(ip)
+
+      {:ok, view, _html} = live(from_peer(conn, ip), "/book/#{service.slug}")
+      pick_tomorrow_ten(view)
+
+      assert has_element?(view, "#booking-not-held")
+      assert has_element?(view, "form[phx-submit=submit_details]")
+    end
+
+    test "a visitor within its hold limit gets the hold and no notice", %{conn: conn} do
+      service = slot_service_fixture()
+      ip = {10, 8, rem(System.unique_integer([:positive]), 250), 3}
+      starts_at = DateTime.new!(Date.add(Date.utc_today(), 1), ~T[10:00:00], "Etc/UTC")
+
+      {:ok, view, _html} = live(from_peer(conn, ip), "/book/#{service.slug}")
+      pick_tomorrow_ten(view)
+
+      refute has_element?(view, "#booking-not-held")
+
+      assert [_hold] =
+               Bookings.list_occupancy(
+                 service.uuid,
+                 {starts_at, DateTime.add(starts_at, 3600, :second)}
+               )
+    end
+  end
+
   describe "manage page — a stale tab" do
     test "cancelling what an admin already cancelled says so", %{conn: conn} do
       service = slot_service_fixture()

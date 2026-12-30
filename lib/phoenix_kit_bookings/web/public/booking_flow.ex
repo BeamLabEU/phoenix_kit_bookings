@@ -79,6 +79,7 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
       flow_error: nil,
       flow_error_reason: nil,
       hold_uuid: nil,
+      hold_refused: false,
       waitlist_done: false,
       current_user: user,
       customer_form: customer_form(user, prefill),
@@ -295,7 +296,13 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
 
     {:noreply,
      socket
-     |> assign(step: :pick, flow_error: nil, flow_error_reason: nil, hold_uuid: nil)
+     |> assign(
+       step: :pick,
+       flow_error: nil,
+       flow_error_reason: nil,
+       hold_uuid: nil,
+       hold_refused: false
+     )
      |> refresh_pick()}
   end
 
@@ -458,15 +465,16 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
 
   # Reserve the picked range while the visitor types (best-effort — a
   # failed hold never blocks the flow; the locked create still decides).
-  # A peer past its hold budget (`RateLimit.check_hold/1`) simply gets none.
+  # A peer past its hold budget (`RateLimit.check_hold/1`) gets none. Whatever
+  # the reason, the details step says that the time is not reserved.
   defp take_hold(socket, range) do
     Bookings.release_hold(socket.assigns[:hold_uuid])
 
     with :ok <- RateLimit.check_hold(socket.assigns[:peer_ip]),
          {:ok, hold} <- Bookings.create_hold(socket.assigns.service, range) do
-      assign(socket, hold_uuid: hold.uuid)
+      assign(socket, hold_uuid: hold.uuid, hold_refused: false)
     else
-      _ -> assign(socket, hold_uuid: nil)
+      _ -> assign(socket, hold_uuid: nil, hold_refused: true)
     end
   end
 
@@ -515,6 +523,11 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
   attr(:avail_statuses, :map, default: %{})
   attr(:price_options, :list, default: [])
   attr(:price_option_uuid, :string, default: nil)
+
+  attr(:hold_refused, :boolean,
+    default: false,
+    doc: "No hold was taken (the visitor is past its hold limit): the picked time is not reserved"
+  )
 
   attr(:return_to, :string,
     default: nil,
@@ -589,6 +602,7 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
           />
         <% :details -> %>
           <.details
+            hold_refused={@hold_refused}
             service={@service}
             selected_range={@selected_range}
             customer_form={@customer_form}
@@ -605,14 +619,26 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
 
   attr(:return_to, :string, required: true)
 
+  attr(:kind, :atom,
+    default: :service,
+    values: [:service, :event],
+    doc: "What the visitor is about to do: book a service, or sign up for an event"
+  )
+
   @doc """
-  Says up front that a service takes bookings from signed-in visitors only,
-  with a log-in link that comes back to `return_to`.
+  Says up front that a service (or an event's sign-up) takes signed-in visitors
+  only, with a log-in link that comes back to `return_to`.
   """
   def login_notice(assigns) do
     ~H"""
     <div class="alert alert-info text-sm" id="login-required-notice">
-      <span>
+      <span :if={@kind == :event}>
+        {gettext("Signing up for this event needs an account.")}
+        <a href={Paths.login(@return_to)} class="link font-medium">
+          {gettext("Log in to sign up")}
+        </a>
+      </span>
+      <span :if={@kind == :service}>
         {gettext("Booking this service needs an account.")}
         <a href={Paths.login(@return_to)} class="link font-medium">{gettext("Log in to book")}</a>
       </span>
@@ -792,6 +818,12 @@ defmodule PhoenixKitBookings.Web.Public.BookingFlow do
             {gettext("needs approval")}
           </span>
         </span>
+      </div>
+
+      <div :if={@hold_refused} class="alert alert-warning text-sm" id="booking-not-held">
+        {gettext(
+          "This time is not held for you while you fill in the form, so someone else may book it first. Send the form soon to keep it."
+        )}
       </div>
 
       <.form
