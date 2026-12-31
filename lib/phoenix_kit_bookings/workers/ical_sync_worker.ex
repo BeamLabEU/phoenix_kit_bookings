@@ -15,7 +15,13 @@ defmodule PhoenixKitBookings.Workers.ICalSyncWorker do
   use Oban.Worker,
     queue: :bookings_sync,
     max_attempts: 3,
-    unique: [period: 60, keys: [:service_uuid]]
+    # Written out, without `:suspended`: an Oban schema older than version 14 does
+    # not have that state, and inserting a job unique on it fails there.
+    unique: [
+      period: 60,
+      keys: [:service_uuid],
+      states: [:available, :scheduled, :executing, :retryable, :completed]
+    ]
 
   alias PhoenixKitBookings.{ICalImport, Services}
 

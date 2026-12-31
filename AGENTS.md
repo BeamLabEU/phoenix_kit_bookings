@@ -37,7 +37,9 @@ the admin manages reservations (approval queue, cancel), services
   not-taking-bookings notice.
 - **Oban:** own queue `bookings_sync` (`oban_queues/0`, the iCal import) and
   an hourly cron of `Workers.ICalSyncWorker` (`oban_crons/0`); reminders stay
-  on core's `default`.
+  on core's `default`. A unique worker writes its `states:` out, without
+  `:suspended` (an Oban schema before v14 refuses the insert);
+  `oban_unique_states_test.exs` guards it.
 - **Module key** `"bookings"`; settings prefix `bookings_`.
 
 ## What this module does NOT do
