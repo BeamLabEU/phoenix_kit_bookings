@@ -55,9 +55,14 @@ defmodule PhoenixKitBookings.Migrations.Schema do
 
   use Ecto.Migration
 
+  alias PhoenixKit.Migrations.ModuleChain
+
   @current_version 3
   @marker_prefix "bookings_schema:"
   @version_table "phoenix_kit_bookings_services"
+  # A namespaced marker; a services table without one (a V1 install predating
+  # markers, or a foreign comment) reads as 1.
+  @marker [marker_prefix: @marker_prefix, unmarked_version: 1]
 
   @doc "Target schema version of the Bookings module."
   def current_version, do: @current_version
@@ -68,42 +73,11 @@ defmodule PhoenixKitBookings.Migrations.Schema do
   The `bookings_schema:<N>` marker on the services table when present; a
   marker-less services table reads as `1` (a V1 install predating markers)
   and a missing table as `0`. `opts` is a keyword list with an optional
-  `:prefix`.
+  `:prefix`. Read through core's `PhoenixKit.Migrations.ModuleChain`: a
+  catalog that cannot be read raises, never answers `0`.
   """
-  def migrated_version_runtime(opts \\ []) do
-    # Outside the rescue: an invalid prefix is an error, not "not installed".
-    opts |> normalize_prefix() |> read_version()
-  end
-
-  # `catch :exit` matters as much as `rescue`: a dead or unstarted pool exits
-  # rather than raising, and `mix phoenix_kit.status` asks every module.
-  defp read_version(prefix) do
-    query = """
-    SELECT d.description
-    FROM pg_class c
-    JOIN pg_namespace n ON n.oid = c.relnamespace
-    LEFT JOIN pg_description d
-      ON d.objoid = c.oid AND d.objsubid = 0 AND d.classoid = 'pg_class'::regclass
-    WHERE n.nspname = $1 AND c.relname = '#{@version_table}' AND c.relkind = 'r'
-    """
-
-    case PhoenixKit.RepoHelper.repo().query(query, [prefix]) do
-      {:ok, %{rows: [[@marker_prefix <> n]]}} -> parse_version(n)
-      {:ok, %{rows: [[_other_or_nil]]}} -> 1
-      _ -> 0
-    end
-  rescue
-    _ -> 0
-  catch
-    :exit, _ -> 0
-  end
-
-  defp parse_version(n) do
-    case Integer.parse(n) do
-      {v, ""} when v >= 0 -> v
-      _ -> 1
-    end
-  end
+  def migrated_version_runtime(opts \\ []),
+    do: ModuleChain.migrated_version_runtime(@version_table, opts, @marker)
 
   @doc """
   Applies the Bookings module migration.
@@ -112,7 +86,7 @@ defmodule PhoenixKitBookings.Migrations.Schema do
   compatibility.
   """
   def up(opts \\ []) do
-    prefix = normalize_prefix(opts)
+    prefix = ModuleChain.prefix!(opts)
     prefix_str = prefix_str(prefix)
     uuid_default = uuid_v7_call(prefix)
 
@@ -334,7 +308,7 @@ defmodule PhoenixKitBookings.Migrations.Schema do
   compatibility.
   """
   def down(opts \\ []) do
-    prefix_str = prefix_str(normalize_prefix(opts))
+    prefix_str = prefix_str(ModuleChain.prefix!(opts))
     target = if is_list(opts), do: Keyword.get(opts, :version, 0), else: 0
 
     cond do
@@ -641,26 +615,6 @@ defmodule PhoenixKitBookings.Migrations.Schema do
     execute("DROP TABLE IF EXISTS #{prefix_str}phoenix_kit_bookings_services CASCADE")
     execute("DROP TABLE IF EXISTS #{prefix_str}phoenix_kit_bookings_host_profiles CASCADE")
   end
-
-  # Core passes a keyword list (`prefix: "public", version: 1`);
-  # the legacy mechanism used a map (`%{prefix: "public"}`). Support both.
-  defp normalize_prefix(opts) when is_list(opts), do: validate!(opts[:prefix] || "public")
-  defp normalize_prefix(%{prefix: prefix}), do: validate!(prefix || "public")
-  defp normalize_prefix(_), do: "public"
-
-  # The prefix is interpolated straight into DDL, so it has to be an
-  # identifier and nothing else. Core validates its own (`--prefix` →
-  # `Helpers.validate_prefix!/1`); a module that skips the check is the one
-  # place a crafted prefix reaches the database unescaped.
-  defp validate!(prefix) when is_binary(prefix) do
-    if prefix =~ ~r/^[a-zA-Z_][a-zA-Z0-9_]*$/ do
-      prefix
-    else
-      raise ArgumentError, "invalid schema prefix: #{inspect(prefix)}"
-    end
-  end
-
-  defp validate!(prefix), do: raise(ArgumentError, "invalid schema prefix: #{inspect(prefix)}")
 
   defp prefix_str(prefix) when prefix in [nil, "public"], do: ""
   defp prefix_str(prefix), do: "#{prefix}."
