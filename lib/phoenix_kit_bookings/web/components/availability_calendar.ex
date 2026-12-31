@@ -20,6 +20,8 @@ defmodule PhoenixKitBookings.Web.Components.AvailabilityCalendar do
   use Phoenix.Component
   use Gettext, backend: PhoenixKitBookings.Gettext
 
+  alias PhoenixKit.Utils.Date, as: UtilsDate
+
   attr(:id, :string, required: true)
   attr(:month, Date, required: true, doc: "any date in the month to show")
 
@@ -128,33 +130,10 @@ defmodule PhoenixKitBookings.Web.Components.AvailabilityCalendar do
   def status_label(:past), do: gettext("Past")
   def status_label(_), do: ""
 
-  defp weekday_labels do
-    [
-      gettext("Mon"),
-      gettext("Tue"),
-      gettext("Wed"),
-      gettext("Thu"),
-      gettext("Fri"),
-      gettext("Sat"),
-      gettext("Sun")
-    ]
-  end
+  defp weekday_labels, do: Enum.map(1..7, &UtilsDate.weekday_name(&1, :short))
 
   @doc "\"December 2026\", the month name translated."
   def month_label(%Date{month: month, year: year}) do
-    "#{month_name(month)} #{year}"
+    "#{UtilsDate.month_name(month)} #{year}"
   end
-
-  defp month_name(1), do: gettext("January")
-  defp month_name(2), do: gettext("February")
-  defp month_name(3), do: gettext("March")
-  defp month_name(4), do: gettext("April")
-  defp month_name(5), do: gettext("May")
-  defp month_name(6), do: gettext("June")
-  defp month_name(7), do: gettext("July")
-  defp month_name(8), do: gettext("August")
-  defp month_name(9), do: gettext("September")
-  defp month_name(10), do: gettext("October")
-  defp month_name(11), do: gettext("November")
-  defp month_name(12), do: gettext("December")
 end

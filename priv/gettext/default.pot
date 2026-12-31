@@ -26,7 +26,7 @@ msgstr ""
 msgid "%{amount} / night"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:452
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:453
 #, elixir-autogen, elixir-format
 msgid "%{count} chosen account"
 msgid_plural "%{count} chosen accounts"
@@ -98,7 +98,7 @@ msgstr ""
 msgid "%{min}–%{max}"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:480
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:481
 #, elixir-autogen, elixir-format
 msgid "%{name} created. Now add availability rules if needed."
 msgstr ""
@@ -118,7 +118,7 @@ msgstr ""
 msgid "%{name} permanently deleted."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:497
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:498
 #, elixir-autogen, elixir-format
 msgid "%{name} saved."
 msgstr ""
@@ -128,7 +128,7 @@ msgstr ""
 msgid "A reminder about your upcoming booking: %{service}, %{when}."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1023
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1020
 #, elixir-autogen, elixir-format
 msgid "A role"
 msgstr ""
@@ -138,17 +138,17 @@ msgstr ""
 msgid "A spot opened up — %{service}"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:182
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:181
 #, elixir-autogen, elixir-format
 msgid "About"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1031
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1028
 #, elixir-autogen, elixir-format
 msgid "Account emails (chosen accounts)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1039
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1036
 #, elixir-autogen, elixir-format
 msgid "Account flag (custom field key)"
 msgstr ""
@@ -160,38 +160,38 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:913
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:968
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:910
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:965
 #: lib/phoenix_kit_bookings/web/admin/services_live.ex:235
 #, elixir-autogen, elixir-format
 msgid "Activate"
 msgstr ""
 
 #: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:119
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:186
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:903
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:958
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:185
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:900
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:955
 #: lib/phoenix_kit_bookings/web/admin/services_live.ex:144
 #, elixir-autogen, elixir-format
 msgid "Active"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1046
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1043
 #, elixir-autogen, elixir-format
 msgid "Add price option"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1108
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1105
 #, elixir-autogen, elixir-format
 msgid "Add regular slot"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:884
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:881
 #, elixir-autogen, elixir-format
 msgid "Add rule"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:934
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:931
 #, elixir-autogen, elixir-format
 msgid "Add unit"
 msgstr ""
@@ -203,22 +203,22 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:286
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:285
 #, elixir-autogen, elixir-format
 msgid "Anyone"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:284
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:283
 #, elixir-autogen, elixir-format
 msgid "Anyone · needs approval"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:707
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:704
 #, elixir-autogen, elixir-format
 msgid "Anyone — guests book with name and email"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:814
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:811
 #, elixir-autogen, elixir-format
 msgid "Applies to"
 msgstr ""
@@ -233,12 +233,7 @@ msgstr ""
 msgid "Apr"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:151
-#, elixir-autogen, elixir-format
-msgid "April"
-msgstr ""
-
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1009
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1006
 #, elixir-autogen, elixir-format
 msgid "As the service"
 msgstr ""
@@ -258,12 +253,7 @@ msgstr ""
 msgid "Aug"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:155
-#, elixir-autogen, elixir-format
-msgid "August"
-msgstr ""
-
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:806
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:803
 #: lib/phoenix_kit_bookings/web/public/host_live.ex:127
 #: lib/phoenix_kit_bookings/web/public/services_live.ex:78
 #, elixir-autogen, elixir-format
@@ -280,12 +270,12 @@ msgstr ""
 msgid "Availability only — this service is not booked on this site."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:325
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:326
 #, elixir-autogen, elixir-format
 msgid "Availability rule added."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:306
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:307
 #, elixir-autogen, elixir-format
 msgid "Availability rule removed."
 msgstr ""
@@ -295,12 +285,12 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:570
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:567
 #, elixir-autogen, elixir-format
 msgid "Back to services"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:583
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:580
 #, elixir-autogen, elixir-format
 msgid "Basics"
 msgstr ""
@@ -316,7 +306,7 @@ msgstr ""
 msgid "Book again: %{url}"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:694
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:691
 #, elixir-autogen, elixir-format
 msgid "Book at most (days ahead, blank = no limit)"
 msgstr ""
@@ -327,12 +317,12 @@ msgstr ""
 msgid "Book with us"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:609
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:606
 #, elixir-autogen, elixir-format
 msgid "Bookable on the site (off: the public page only shows availability)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:126
+#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:128
 #, elixir-autogen, elixir-format
 msgid "Booked"
 msgstr ""
@@ -342,8 +332,8 @@ msgstr ""
 msgid "Booked! %{range} is yours."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:751
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1010
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:748
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1007
 #, elixir-autogen, elixir-format
 msgid "Booking (flat)"
 msgstr ""
@@ -378,7 +368,7 @@ msgstr ""
 msgid "Booking request received — %{service}"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:616
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:613
 #: lib/phoenix_kit_bookings/web/admin/services_live.ex:190
 #, elixir-autogen, elixir-format
 msgid "Booking shape"
@@ -388,7 +378,7 @@ msgstr ""
 #: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:28
 #: lib/phoenix_kit_bookings/web/admin/events_live.ex:38
 #: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:20
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:64
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:65
 #: lib/phoenix_kit_bookings/web/admin/services_live.ex:29
 #: lib/phoenix_kit_bookings/web/admin/settings_live.ex:23
 #, elixir-autogen, elixir-format
@@ -400,34 +390,34 @@ msgstr ""
 msgid "Bookings Settings"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:665
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:662
 #, elixir-autogen, elixir-format
 msgid "Buffer after (minutes)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:660
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:657
 #, elixir-autogen, elixir-format
 msgid "Buffer before (minutes)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:769
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:766
 #, elixir-autogen, elixir-format
 msgid "Busy times from another calendar (an .ics / webcal link) are imported as bookings marked as imported, synced hourly. A re-sync replaces only imported entries, never bookings made here."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:775
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:772
 #, elixir-autogen, elixir-format
 msgid "Calendar feed URL"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:367
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:368
 #, elixir-autogen, elixir-format
 msgid "Calendar sync failed: %{reason}"
 msgstr ""
 
 #: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:247
 #: lib/phoenix_kit_bookings/web/admin/events_live.ex:297
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:800
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:797
 #, elixir-autogen, elixir-format
 msgid "Cancel"
 msgstr ""
@@ -457,7 +447,7 @@ msgstr ""
 msgid "Cancelled"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:684
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:681
 #, elixir-autogen, elixir-format
 msgid "Capacity (rooms / seats per slot)"
 msgstr ""
@@ -477,7 +467,7 @@ msgstr ""
 msgid "Check-in %{time}"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:676
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:673
 #, elixir-autogen, elixir-format
 msgid "Check-in time"
 msgstr ""
@@ -487,23 +477,23 @@ msgstr ""
 msgid "Check-out"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:677
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:674
 #, elixir-autogen, elixir-format
 msgid "Check-out time"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1022
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1019
 #, elixir-autogen, elixir-format
 msgid "Chosen accounts"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:826
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:127
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:823
+#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:129
 #, elixir-autogen, elixir-format
 msgid "Closed"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:880
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:877
 #, elixir-autogen, elixir-format
 msgid "Closed (block out)"
 msgstr ""
@@ -543,7 +533,7 @@ msgstr ""
 msgid "Could not delete that event."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:242
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:243
 #, elixir-autogen, elixir-format
 msgid "Could not delete that price option."
 msgstr ""
@@ -553,37 +543,37 @@ msgstr ""
 msgid "Could not delete that profile."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:206
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:207
 #, elixir-autogen, elixir-format
 msgid "Could not delete that unit."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:278
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:279
 #, elixir-autogen, elixir-format
 msgid "Could not remove that regular slot."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:310
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:311
 #, elixir-autogen, elixir-format
 msgid "Could not remove that rule."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:229
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:230
 #, elixir-autogen, elixir-format
 msgid "Could not update that price option."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:195
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:196
 #, elixir-autogen, elixir-format
 msgid "Could not update that unit."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:338
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:337
 #, elixir-autogen, elixir-format
 msgid "Create a service first: every event is an occurrence of one."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:757
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:754
 #, elixir-autogen, elixir-format
 msgid "Currency"
 msgstr ""
@@ -593,7 +583,7 @@ msgstr ""
 msgid "Customer"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:719
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:716
 #, elixir-autogen, elixir-format
 msgid "Customers may cancel until (minutes before start, 0 = anytime)"
 msgstr ""
@@ -610,8 +600,8 @@ msgstr ""
 msgid "Dated occurrences with their own capacity — what the public schedule lists."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:753
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1012
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:750
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1009
 #, elixir-autogen, elixir-format
 msgid "Day"
 msgstr ""
@@ -621,13 +611,13 @@ msgstr ""
 msgid "Day after the last day"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:624
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:621
 #, elixir-autogen, elixir-format
 msgid "Days — full-day bookings"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:913
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:968
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:910
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:965
 #: lib/phoenix_kit_bookings/web/admin/services_live.ex:226
 #, elixir-autogen, elixir-format
 msgid "Deactivate"
@@ -638,20 +628,15 @@ msgstr ""
 msgid "Dec"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:159
-#, elixir-autogen, elixir-format
-msgid "December"
-msgstr ""
-
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:632
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:629
 #, elixir-autogen, elixir-format
 msgid "Default length (minutes)"
 msgstr ""
 
 #: lib/phoenix_kit_bookings/web/admin/events_live.ex:312
 #: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:140
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:921
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:976
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:918
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:973
 #: lib/phoenix_kit_bookings/web/admin/services_live.ex:261
 #, elixir-autogen, elixir-format
 msgid "Delete"
@@ -662,7 +647,7 @@ msgstr ""
 msgid "Delete this event? Its bookings stay in the reservations list."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:974
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:971
 #, elixir-autogen, elixir-format
 msgid "Delete this price option? Past bookings keep their total."
 msgstr ""
@@ -672,18 +657,18 @@ msgstr ""
 msgid "Delete this profile? Its services and events stay."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:919
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:916
 #, elixir-autogen, elixir-format
 msgid "Delete this unit? Past bookings keep their history."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:382
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:591
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:381
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:588
 #, elixir-autogen, elixir-format
 msgid "Description"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1043
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1040
 #, elixir-autogen, elixir-format
 msgid "Description (optional)"
 msgstr ""
@@ -704,12 +689,12 @@ msgstr ""
 msgid "Edit Service"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:330
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:329
 #, elixir-autogen, elixir-format
 msgid "Edit event"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:158
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:157
 #, elixir-autogen, elixir-format
 msgid "Edit host profile"
 msgstr ""
@@ -726,7 +711,7 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:369
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:368
 #, elixir-autogen, elixir-format
 msgid "Ends"
 msgstr ""
@@ -758,18 +743,18 @@ msgstr ""
 msgid "Events"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:449
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1021
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:450
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1018
 #, elixir-autogen, elixir-format
 msgid "Everyone"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:767
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:764
 #, elixir-autogen, elixir-format
 msgid "External calendar (iCal import)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:943
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:940
 #, elixir-autogen, elixir-format
 msgid "Extra rates beside the standard price — a trainer's solo-lesson rate, a members' price. Each says who may book at it; customers see only the options they are entitled to."
 msgstr ""
@@ -779,17 +764,12 @@ msgstr ""
 msgid "Feb"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:149
-#, elixir-autogen, elixir-format
-msgid "February"
-msgstr ""
-
 #: lib/phoenix_kit_bookings/web/public/booking_flow.ex:722
 #, elixir-autogen, elixir-format
 msgid "First day"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:124
+#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:126
 #, elixir-autogen, elixir-format
 msgid "Free"
 msgstr ""
@@ -799,24 +779,18 @@ msgstr ""
 msgid "Free-form · %{min} min – %{max} · %{seats}"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:642
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:639
 #, elixir-autogen, elixir-format
 msgid "Free-form: customers pick their own start and length"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:553
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:137
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:550
 #, elixir-autogen, elixir-format
 msgid "Fri"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/public/event_card.ex:118
-#, elixir-autogen, elixir-format
-msgid "Friday"
-msgstr ""
-
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:868
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1093
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:865
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1090
 #: lib/phoenix_kit_bookings/web/public/booking_flow.ex:763
 #, elixir-autogen, elixir-format
 msgid "From"
@@ -843,7 +817,7 @@ msgstr ""
 msgid "Fully booked? Join the waitlist and get an email when a spot frees up."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:179
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:178
 #, elixir-autogen, elixir-format
 msgid "Headline"
 msgstr ""
@@ -864,7 +838,7 @@ msgstr ""
 msgid "Host profile saved."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:596
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:593
 #, elixir-autogen, elixir-format
 msgid "Host reference (optional)"
 msgstr ""
@@ -876,21 +850,21 @@ msgstr ""
 msgid "Hosts"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:752
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1011
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:749
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1008
 #, elixir-autogen, elixir-format
 msgid "Hour"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:815
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:812
 #, elixir-autogen, elixir-format
 msgid "Hours"
 msgstr ""
 
 #: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:119
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:186
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:903
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:958
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:185
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:900
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:955
 #: lib/phoenix_kit_bookings/web/admin/services_live.ex:150
 #, elixir-autogen, elixir-format
 msgid "Inactive"
@@ -899,11 +873,6 @@ msgstr ""
 #: lib/phoenix_kit_bookings/web/format.ex:63
 #, elixir-autogen, elixir-format
 msgid "Jan"
-msgstr ""
-
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:148
-#, elixir-autogen, elixir-format
-msgid "January"
 msgstr ""
 
 #: lib/phoenix_kit_bookings/web/public/booking_flow.ex:710
@@ -916,38 +885,28 @@ msgstr ""
 msgid "Jul"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:154
-#, elixir-autogen, elixir-format
-msgid "July"
-msgstr ""
-
 #: lib/phoenix_kit_bookings/web/format.ex:68
 #, elixir-autogen, elixir-format
 msgid "Jun"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:153
-#, elixir-autogen, elixir-format
-msgid "June"
-msgstr ""
-
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:876
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:873
 #, elixir-autogen, elixir-format
 msgid "Kind"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:789
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:786
 #, elixir-autogen, elixir-format
 msgid "Last sync: %{at}"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:367
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:366
 #, elixir-autogen, elixir-format
 msgid "Location (optional)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:708
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:281
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:705
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:280
 #, elixir-autogen, elixir-format
 msgid "Login required"
 msgstr ""
@@ -978,12 +937,7 @@ msgstr ""
 msgid "Mar"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:150
-#, elixir-autogen, elixir-format
-msgid "March"
-msgstr ""
-
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:654
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:651
 #, elixir-autogen, elixir-format
 msgid "Maximum length (minutes, blank = unlimited)"
 msgstr ""
@@ -993,27 +947,22 @@ msgstr ""
 msgid "Maximum length is %{max}."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:674
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:671
 #, elixir-autogen, elixir-format
 msgid "Maximum stay (blank = unlimited)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:152
-#, elixir-autogen, elixir-format
-msgid "May"
-msgstr ""
-
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1024
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1021
 #, elixir-autogen, elixir-format
 msgid "Members with a flag"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:458
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:459
 #, elixir-autogen, elixir-format
 msgid "Members with flag: %{flag}"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:649
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:646
 #, elixir-autogen, elixir-format
 msgid "Minimum length (minutes, blank = default length)"
 msgstr ""
@@ -1023,30 +972,24 @@ msgstr ""
 msgid "Minimum length is %{min}."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:689
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:686
 #, elixir-autogen, elixir-format
 msgid "Minimum notice (minutes)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:670
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:667
 #, elixir-autogen, elixir-format
 msgid "Minimum stay (blank = 1)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:622
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:619
 #, elixir-autogen, elixir-format
 msgid "Minutes — timed bookings (slots or free-form)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:549
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:133
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:546
 #, elixir-autogen, elixir-format
 msgid "Mon"
-msgstr ""
-
-#: lib/phoenix_kit_bookings/web/public/event_card.ex:114
-#, elixir-autogen, elixir-format
-msgid "Monday"
 msgstr ""
 
 #: lib/phoenix_kit_bookings/web/admin/services_live.ex:242
@@ -1054,16 +997,16 @@ msgstr ""
 msgid "Move this service to trash? Its bookings stay."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:172
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:584
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:991
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:171
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:581
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:988
 #: lib/phoenix_kit_bookings/web/admin/services_live.ex:189
 #: lib/phoenix_kit_bookings/web/public/booking_flow.ex:691
 #, elixir-autogen, elixir-format
 msgid "Name"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:892
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:889
 #, elixir-autogen, elixir-format
 msgid "Named units"
 msgstr ""
@@ -1074,38 +1017,38 @@ msgstr ""
 msgid "New Service"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:330
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:329
 #, elixir-autogen, elixir-format
 msgid "New event"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:333
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:332
 #, elixir-autogen, elixir-format
 msgid "New event instead"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:158
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:157
 #, elixir-autogen, elixir-format
 msgid "New host profile"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:161
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:160
 #, elixir-autogen, elixir-format
 msgid "New profile instead"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:72
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:73
 #, elixir-autogen, elixir-format
 msgid "New service"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:70
+#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:72
 #, elixir-autogen, elixir-format
 msgid "Next month"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:754
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1013
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:751
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1010
 #, elixir-autogen, elixir-format
 msgid "Night"
 msgstr ""
@@ -1115,7 +1058,7 @@ msgstr ""
 msgid "Nightly stays · %{stay} · %{units}"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:623
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:620
 #, elixir-autogen, elixir-format
 msgid "Nights — hotel-style stays (checkout day not charged)"
 msgstr ""
@@ -1140,7 +1083,7 @@ msgstr ""
 msgid "No free times on this date — try another day."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:603
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:600
 #, elixir-autogen, elixir-format
 msgid "No host profile"
 msgstr ""
@@ -1150,12 +1093,12 @@ msgstr ""
 msgid "No host profiles yet."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:731
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:728
 #, elixir-autogen, elixir-format
 msgid "No provider"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:808
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:805
 #, elixir-autogen, elixir-format
 msgid "No rules = always open. Weekly rules set opening hours; a rule with a date overrides the weekly rules on that date; a closed rule blocks the whole day, and needs no times. With only closed rules, every other day stays open."
 msgstr ""
@@ -1197,19 +1140,9 @@ msgstr ""
 msgid "Nov"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:158
-#, elixir-autogen, elixir-format
-msgid "November"
-msgstr ""
-
 #: lib/phoenix_kit_bookings/web/format.ex:72
 #, elixir-autogen, elixir-format
 msgid "Oct"
-msgstr ""
-
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:157
-#, elixir-autogen, elixir-format
-msgid "October"
 msgstr ""
 
 #: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:30
@@ -1218,18 +1151,18 @@ msgstr ""
 msgid "Only site-wide booking managers can edit host profiles."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:826
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:879
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:823
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:876
 #, elixir-autogen, elixir-format
 msgid "Open"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:816
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:813
 #, elixir-autogen, elixir-format
 msgid "Open?"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:894
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:891
 #, elixir-autogen, elixir-format
 msgid "Optional: name the individual rooms/chairs/courts. With units, capacity becomes the active-unit count and every booking is auto-assigned a free unit. Without units, the plain capacity number pools."
 msgstr ""
@@ -1239,12 +1172,12 @@ msgstr ""
 msgid "Owner notifications go to (site services)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:125
+#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:127
 #, elixir-autogen, elixir-format
 msgid "Partly booked"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:128
+#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:130
 #, elixir-autogen, elixir-format
 msgid "Past"
 msgstr ""
@@ -1254,8 +1187,8 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:749
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1006
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:746
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1003
 #, elixir-autogen, elixir-format
 msgid "Per"
 msgstr ""
@@ -1265,7 +1198,7 @@ msgstr ""
 msgid "Permanently delete this service AND all of its bookings?"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:151
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:152
 #, elixir-autogen, elixir-format
 msgid "Person %{id}"
 msgstr ""
@@ -1276,7 +1209,7 @@ msgstr ""
 msgid "Phone (optional)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:180
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:179
 #, elixir-autogen, elixir-format
 msgid "Photo URL"
 msgstr ""
@@ -1286,7 +1219,7 @@ msgstr ""
 msgid "Places"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:373
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:372
 #, elixir-autogen, elixir-format
 msgid "Places (blank = the service's capacity)"
 msgstr ""
@@ -1301,52 +1234,52 @@ msgstr ""
 msgid "Please provide a valid name, email, and date to join the waitlist."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:58
+#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:60
 #, elixir-autogen, elixir-format
 msgid "Previous month"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:995
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:992
 #, elixir-autogen, elixir-format
 msgid "Price"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:379
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:378
 #, elixir-autogen, elixir-format
 msgid "Price (blank = the service's price)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:745
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:742
 #, elixir-autogen, elixir-format
 msgid "Price (blank = unpriced)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:388
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:389
 #, elixir-autogen, elixir-format
 msgid "Price option added."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:237
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:238
 #, elixir-autogen, elixir-format
 msgid "Price option deleted."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:224
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:225
 #, elixir-autogen, elixir-format
 msgid "Price option updated."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:941
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:938
 #, elixir-autogen, elixir-format
 msgid "Price options"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:739
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:736
 #, elixir-autogen, elixir-format
 msgid "Pricing"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:730
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:727
 #, elixir-autogen, elixir-format
 msgid "Provider (staff person — their bookings block each other across services)"
 msgstr ""
@@ -1366,12 +1299,12 @@ msgstr ""
 msgid "Rate"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1101
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1098
 #, elixir-autogen, elixir-format
 msgid "Regular customer's name"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:260
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:261
 #, elixir-autogen, elixir-format
 msgid "Regular slot added."
 msgstr ""
@@ -1381,17 +1314,17 @@ msgstr ""
 msgid "Regular slot booked by someone else — %{service}"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:273
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:274
 #, elixir-autogen, elixir-format
 msgid "Regular slot removed."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1054
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1051
 #, elixir-autogen, elixir-format
 msgid "Regular slots"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:724
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:721
 #, elixir-autogen, elixir-format
 msgid "Reminder email (minutes before start, blank = none)"
 msgstr ""
@@ -1401,8 +1334,8 @@ msgstr ""
 msgid "Reminder — %{service} %{when}"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:836
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1072
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:833
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1069
 #, elixir-autogen, elixir-format
 msgid "Remove"
 msgstr ""
@@ -1422,7 +1355,7 @@ msgstr ""
 msgid "Request received. You'll hear back once it's approved."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:713
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:710
 #, elixir-autogen, elixir-format
 msgid "Require approval — new bookings wait as pending (RSVP)"
 msgstr ""
@@ -1443,54 +1376,48 @@ msgstr ""
 msgid "Restore"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1035
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1032
 #, elixir-autogen, elixir-format
 msgid "Role name (a role)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:455
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:456
 #, elixir-autogen, elixir-format
 msgid "Role: %{role}"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:362
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:361
 #, elixir-autogen, elixir-format
 msgid "Run by"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:602
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:599
 #, elixir-autogen, elixir-format
 msgid "Run by (public host profile)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:554
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:138
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:551
 #, elixir-autogen, elixir-format
 msgid "Sat"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/public/event_card.ex:119
-#, elixir-autogen, elixir-format
-msgid "Saturday"
-msgstr ""
-
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:799
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:796
 #: lib/phoenix_kit_bookings/web/admin/settings_live.ex:152
 #, elixir-autogen, elixir-format
 msgid "Save"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:408
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:407
 #, elixir-autogen, elixir-format
 msgid "Save event"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:189
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:188
 #, elixir-autogen, elixir-format
 msgid "Save profile"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1115
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1112
 #, elixir-autogen, elixir-format
 msgid "Save the service first — then availability rules can be added here."
 msgstr ""
@@ -1500,19 +1427,14 @@ msgstr ""
 msgid "Sep"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:156
-#, elixir-autogen, elixir-format
-msgid "September"
-msgstr ""
-
 #: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:180
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:357
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:356
 #, elixir-autogen, elixir-format
 msgid "Service"
 msgstr ""
 
 #: lib/phoenix_kit_bookings.ex:306
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:66
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:67
 #: lib/phoenix_kit_bookings/web/admin/services_live.ex:32
 #: lib/phoenix_kit_bookings/web/admin/services_live.ex:169
 #: lib/phoenix_kit_bookings/web/public/host_live.ex:116
@@ -1535,12 +1457,12 @@ msgstr ""
 msgid "Settings saved."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:392
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:391
 #, elixir-autogen, elixir-format
 msgid "Show on the public schedule"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:262
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:261
 #, elixir-autogen, elixir-format
 msgid "Showing the first %{count} bookings of this view."
 msgstr ""
@@ -1556,7 +1478,7 @@ msgstr ""
 msgid "Signup"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:702
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:699
 #, elixir-autogen, elixir-format
 msgid "Signup policy"
 msgstr ""
@@ -1566,7 +1488,7 @@ msgstr ""
 msgid "Site-wide: every service and reservation (not just own), plus the Bookings settings page"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:637
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:634
 #, elixir-autogen, elixir-format
 msgid "Slot start every (minutes, blank = length)"
 msgstr ""
@@ -1576,12 +1498,12 @@ msgstr ""
 msgid "Slots · %{duration} min every %{interval} min · %{seats}"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:176
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:175
 #, elixir-autogen, elixir-format
 msgid "Slug (public URL)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:588
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:585
 #, elixir-autogen, elixir-format
 msgid "Slug (public URL: /book/<slug>)"
 msgstr ""
@@ -1597,7 +1519,7 @@ msgstr ""
 msgid "Something went wrong. Please try again."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:864
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:861
 #, elixir-autogen, elixir-format
 msgid "Specific date (optional)"
 msgstr ""
@@ -1607,36 +1529,30 @@ msgstr ""
 msgid "Standard"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:368
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:367
 #, elixir-autogen, elixir-format
 msgid "Starts"
 msgstr ""
 
 #: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:182
 #: lib/phoenix_kit_bookings/web/admin/events_live.ex:260
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:185
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:184
 #: lib/phoenix_kit_bookings/web/admin/services_live.ex:192
 #, elixir-autogen, elixir-format
 msgid "Status"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:555
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:139
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:552
 #, elixir-autogen, elixir-format
 msgid "Sun"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/public/event_card.ex:120
-#, elixir-autogen, elixir-format
-msgid "Sunday"
-msgstr ""
-
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:786
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:783
 #, elixir-autogen, elixir-format
 msgid "Sync now"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:786
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:783
 #, elixir-autogen, elixir-format
 msgid "Syncing…"
 msgstr ""
@@ -1721,12 +1637,12 @@ msgstr ""
 msgid "The selected times are not valid."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:363
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:362
 #, elixir-autogen, elixir-format
 msgid "The service's host"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1105
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1102
 #, elixir-autogen, elixir-format
 msgid "Their email"
 msgstr ""
@@ -1784,29 +1700,23 @@ msgstr ""
 msgid "This service is not currently taking bookings."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:552
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:136
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:549
 #, elixir-autogen, elixir-format
 msgid "Thu"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/public/event_card.ex:117
-#, elixir-autogen, elixir-format
-msgid "Thursday"
-msgstr ""
-
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:620
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:617
 #, elixir-autogen, elixir-format
 msgid "Time unit"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:366
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:365
 #, elixir-autogen, elixir-format
 msgid "Title"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:872
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1097
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:869
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1094
 #: lib/phoenix_kit_bookings/web/public/booking_flow.ex:767
 #, elixir-autogen, elixir-format
 msgid "To"
@@ -1829,7 +1739,7 @@ msgstr ""
 msgid "Total: %{total}"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:760
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:757
 #, elixir-autogen, elixir-format
 msgid "Totals are computed and stored on each booking. Payment collection is not wired yet — bookings record what is owed."
 msgstr ""
@@ -1840,33 +1750,27 @@ msgstr ""
 msgid "Trash"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:550
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:134
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:547
 #, elixir-autogen, elixir-format
 msgid "Tue"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/public/event_card.ex:115
-#, elixir-autogen, elixir-format
-msgid "Tuesday"
-msgstr ""
-
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:177
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:178
 #, elixir-autogen, elixir-format
 msgid "Unit added."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:202
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:203
 #, elixir-autogen, elixir-format
 msgid "Unit deleted."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:931
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:928
 #, elixir-autogen, elixir-format
 msgid "Unit name (e.g. Room 101)"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:191
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:192
 #, elixir-autogen, elixir-format
 msgid "Unit updated."
 msgstr ""
@@ -1892,7 +1796,7 @@ msgstr ""
 msgid "Users may create their own services"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:280
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:279
 #, elixir-autogen, elixir-format
 msgid "Usually %{holders}'s time"
 msgstr ""
@@ -1902,18 +1806,12 @@ msgstr ""
 msgid "View"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:551
-#: lib/phoenix_kit_bookings/web/components/availability_calendar.ex:135
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:548
 #, elixir-autogen, elixir-format
 msgid "Wed"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/public/event_card.ex:116
-#, elixir-autogen, elixir-format
-msgid "Wednesday"
-msgstr ""
-
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1085
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1082
 #, elixir-autogen, elixir-format
 msgid "Weekday"
 msgstr ""
@@ -1930,12 +1828,12 @@ msgstr ""
 msgid "When"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:705
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:702
 #, elixir-autogen, elixir-format
 msgid "Who can book"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1018
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1015
 #, elixir-autogen, elixir-format
 msgid "Who may book at it"
 msgstr ""
@@ -1945,7 +1843,7 @@ msgstr ""
 msgid "Who runs it"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1056
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1053
 #, elixir-autogen, elixir-format
 msgid "Who usually has a time. Nobody is blocked: when someone else books into a regular slot, the booking goes through and you are warned."
 msgstr ""
@@ -1956,19 +1854,19 @@ msgstr ""
 msgid "With"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:485
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:486
 #, elixir-autogen, elixir-format
 msgid "You can't create more services."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:41
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:180
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:263
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:298
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:328
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:360
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:391
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:502
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:42
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:181
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:264
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:299
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:329
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:361
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:392
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:503
 #, elixir-autogen, elixir-format
 msgid "You can't edit that service."
 msgstr ""
@@ -2045,8 +1943,8 @@ msgstr ""
 msgid "at least %{min}"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:177
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:589
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:176
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:586
 #, elixir-autogen, elixir-format
 msgid "auto-generated from the name when left blank"
 msgstr ""
@@ -2077,7 +1975,7 @@ msgstr ""
 msgid "confirmed"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:597
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:594
 #, elixir-autogen, elixir-format
 msgid "e.g. machine:42 — links this service to a record of your site"
 msgstr ""
@@ -2143,8 +2041,8 @@ msgstr ""
 msgid "unlimited"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:469
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1134
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:470
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1131
 #, elixir-autogen, elixir-format
 msgid "whole day"
 msgstr ""
@@ -2215,12 +2113,12 @@ msgstr ""
 msgid "Booking moved — %{service}"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:170
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:171
 #, elixir-autogen, elixir-format
 msgid "Pick the weekdays from the list."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:404
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:403
 #, elixir-autogen, elixir-format
 msgid "Sell its seats even when the service's own bookings fill it at that time"
 msgstr ""
@@ -2235,7 +2133,7 @@ msgstr ""
 msgid "Your booking for %{service} has moved: it was %{before}, it is now %{when}."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:380
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:381
 #, elixir-autogen, elixir-format
 msgid "Calendar sync failed unexpectedly. The details are in the server log."
 msgstr ""
@@ -2245,7 +2143,7 @@ msgstr ""
 msgid "Details"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:409
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:410
 #, elixir-autogen, elixir-format
 msgid "No account has these addresses: %{emails}"
 msgstr ""
@@ -2270,12 +2168,12 @@ msgstr ""
 msgid "Delete this event? Its bookings stay active and nobody is told. To cancel them and notify everyone, use Cancel instead."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:834
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:831
 #, elixir-autogen, elixir-format
 msgid "Remove this availability rule?"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1070
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1067
 #, elixir-autogen, elixir-format
 msgid "Remove this regular slot?"
 msgstr ""
@@ -2290,12 +2188,12 @@ msgstr ""
 msgid "%{customer} (%{email}) asked to book %{service}, %{when}."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:289
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:288
 #, elixir-autogen, elixir-format
 msgid "%{name} restored as active."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:293
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:292
 #, elixir-autogen, elixir-format
 msgid "%{name} restored as inactive: activate it when it is ready to take bookings."
 msgstr ""
@@ -2320,7 +2218,7 @@ msgstr ""
 msgid "Where booking requests waiting for approval, and warnings about someone booking another customer's regular slot, go for a service without an owner. A user-owned service tells its owner."
 msgstr ""
 
-#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:351
+#: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:352
 #, elixir-autogen, elixir-format
 msgid "Calendar synced: %{inserted} added, %{updated} updated, %{cancelled} cancelled."
 msgstr ""
