@@ -528,9 +528,12 @@ applies it in hosts; tests run it via `Ecto.Migrator.run` over the
   `ADD COLUMN IF NOT EXISTS`, and the marker is stamped last, after every
   statement it certifies. Replaying it on an older database adds only what
   the later versions add.
-- `migrated_version_runtime/1` reads the marker; a marker-less services
-  table reads as 1 (it predates the marker), a missing table or a dead pool as
-  0, and an invalid prefix raises.
+- `migrated_version_runtime/1` reads the marker through core's
+  `PhoenixKit.Migrations.ModuleChain`: a marker-less services table reads as 1
+  (it predates the marker), a missing table as 0. A catalog that cannot be read
+  (query error, dead pool) raises `ModuleChain.UnreadableError`, never 0:
+  `mix phoenix_kit.update` answers 0 with a migration from V1, whose rollback
+  drops the tables. An invalid prefix raises too.
 - `down/1` with `version: 2` drops what V3 added (imported bookings are
   deleted first: V2's CHECK and NOT NULLs refuse them); `version: 1` also the
   V2 column;
@@ -541,9 +544,10 @@ applies it in hosts; tests run it via `Ecto.Migrator.run` over the
   is what `mix phoenix_kit.doctor` and `repair` check these tables against.
   Regenerate it with every chain change; `expected_schema_test.exs` fails until
   it is.
-- `opts[:prefix]` is validated as an identifier (`ArgumentError` otherwise)
-  before interpolation, and `uuid_generate_v7()` is always schema-qualified:
-  a bare call breaks every `--prefix` install and works everywhere else.
+- `opts[:prefix]` is validated by core's rules (`ModuleChain.prefix!/1`: lower
+  case, length cap; `ArgumentError` otherwise) before interpolation, and
+  `uuid_generate_v7()` is always schema-qualified: a bare call breaks every
+  `--prefix` install and works everywhere else.
   `schema_prefix_conformance_test.exs` greps for both.
 - V1, V2 and V3 are released and immutable. A shape change is
   the next version: add its

@@ -100,16 +100,6 @@ Application.put_env(:phoenix_kit_bookings, :test_repo_available, repo_available)
 
 exclude = if repo_available, do: [], else: [:integration]
 
-# Tests for behaviour that exists in local core but not in the released pin.
-# They fail against Hex because the feature isn't there yet, so the default
-# run skips them:
-#
-#     PHOENIX_KIT_PATH=../phoenix_kit mix test --include needs_unreleased_core
-#
-# Currently: PhoenixKit.Migrations.ModuleChain (the shared migration-version
-# reader). Delete each from the tests and this line once the pin catches up.
-exclude = exclude ++ [:needs_unreleased_core]
-
 # Force PhoenixKit's URL prefix cache to "/" for tests so Paths helpers
 # produce paths the test router can match.
 :persistent_term.put({PhoenixKit.Config, :url_prefix}, "/")

@@ -137,6 +137,19 @@ defmodule PhoenixKitBookings.MigrationsTest do
     assert index?("phoenix_kit_bookings_events")
   end
 
+  defmodule DownToV2WithMap do
+    use Ecto.Migration
+    def up, do: Schema.down(%{prefix: "public", version: 2})
+    def down, do: :ok
+  end
+
+  test "down with map opts honours the version instead of dropping every table" do
+    Runner.run(Repo, [], 99_007, DownToV2WithMap, :forward, :up, :up, log: false)
+
+    assert Schema.migrated_version_runtime(prefix: "public") == 2
+    assert index?("phoenix_kit_bookings_bookings")
+  end
+
   defmodule DownToV1 do
     use Ecto.Migration
     def up, do: Schema.down(prefix: "public", version: 1)

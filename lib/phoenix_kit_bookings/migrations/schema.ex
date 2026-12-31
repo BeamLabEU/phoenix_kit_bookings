@@ -309,7 +309,8 @@ defmodule PhoenixKitBookings.Migrations.Schema do
   """
   def down(opts \\ []) do
     prefix_str = prefix_str(ModuleChain.prefix!(opts))
-    target = if is_list(opts), do: Keyword.get(opts, :version, 0), else: 0
+    # Both forms carry `:version`: a map read as "no version" would drop every table.
+    target = opts |> Map.new() |> Map.get(:version, 0)
 
     cond do
       target >= @current_version -> :ok
@@ -619,10 +620,10 @@ defmodule PhoenixKitBookings.Migrations.Schema do
   defp prefix_str(prefix) when prefix in [nil, "public"], do: ""
   defp prefix_str(prefix), do: "#{prefix}."
 
-  # The schema a prefix string names ("" is public), as the catalogue
-  # stores it: the prefix is interpolated unquoted, so PostgreSQL folds it.
+  # The schema a prefix string names ("" is public), as the catalogue stores
+  # it. `ModuleChain.prefix!/1` admits lower case only, so nothing is folded.
   defp schema_name(""), do: "public"
-  defp schema_name(prefix_str), do: prefix_str |> String.trim_trailing(".") |> String.downcase()
+  defp schema_name(prefix_str), do: String.trim_trailing(prefix_str, ".")
 
   # Always schema-qualified, `public` included.
   #
