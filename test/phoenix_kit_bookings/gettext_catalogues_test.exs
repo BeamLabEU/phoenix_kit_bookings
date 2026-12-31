@@ -11,6 +11,7 @@ defmodule PhoenixKitBookings.GettextCataloguesTest do
   alias PhoenixKitBookings.Errors
   alias PhoenixKitBookings.Web.Components.AvailabilityCalendar
   alias PhoenixKitBookings.Web.Format
+  alias PhoenixKitBookings.Web.Public.EventCard
 
   @shipped ~w(et ru)
   @root Path.expand("../../priv/gettext", __DIR__)
@@ -72,17 +73,33 @@ defmodule PhoenixKitBookings.GettextCataloguesTest do
   end
 
   test "components render in the page's language" do
+    # Month and weekday names come from core's backend, the status words
+    # from this module's: a page sets both.
     html =
-      Gettext.with_locale(PhoenixKitBookings.Gettext, "et", fn ->
-        render_component(&AvailabilityCalendar.month/1,
-          id: "cal",
-          month: ~D[2026-12-01],
-          statuses: %{~D[2026-12-02] => :partial}
-        )
+      Gettext.with_locale(PhoenixKitWeb.Gettext, "et", fn ->
+        Gettext.with_locale(PhoenixKitBookings.Gettext, "et", fn ->
+          render_component(&AvailabilityCalendar.month/1,
+            id: "cal",
+            month: ~D[2026-12-01],
+            statuses: %{~D[2026-12-02] => :partial}
+          )
+        end)
       end)
 
-    assert html =~ "detsember 2026"
+    assert html =~ "Detsember 2026"
     assert html =~ "Osaliselt broneeritud"
+  end
+
+  test "a schedule day's heading puts the month in the form a date takes" do
+    heading = fn locale ->
+      Gettext.with_locale(PhoenixKitWeb.Gettext, locale, fn ->
+        EventCard.day_label(~D[2026-12-01])
+      end)
+    end
+
+    assert heading.("en") == "Tuesday, 1 December 2026"
+    assert heading.("ru") =~ "1 декабря 2026"
+    assert heading.("et") =~ "1 detsember 2026"
   end
 
   test "the tabs translate through the module's backend" do

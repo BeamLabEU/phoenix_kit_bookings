@@ -278,6 +278,39 @@ defmodule PhoenixKitBookings.Web.AdminLiveTest do
       assert row =~ "+372 5555 1234"
       assert row =~ "Allergic to almond oil"
     end
+
+    # The table drops the customer and the status where they do not fit, so the
+    # card a phone gets has to carry them, and the actions.
+    test "the card view carries what the table drops, and can approve", %{conn: conn} do
+      service = slot_service_fixture(%{"require_approval" => true})
+      starts_at = Date.utc_today() |> Date.add(1) |> DateTime.new!(~T[10:00:00], "Etc/UTC")
+
+      {:ok, booking} =
+        Bookings.create_booking(
+          service,
+          {starts_at, DateTime.add(starts_at, 3600, :second)},
+          customer_attrs(%{"customer_phone" => "+372 5555 1234"})
+        )
+
+      {:ok, view, _html} = live(admin_conn(conn), "/en/admin/bookings/reservations")
+      card = view |> element("#bookings-table [data-card-view]") |> render()
+      assert card =~ service.name
+      assert card =~ booking.customer_email
+      assert card =~ "+372 5555 1234"
+      assert card =~ "pending"
+
+      view
+      |> element(~s{#bookings-table [data-card-view] button[phx-click="confirm"]})
+      |> render_click()
+
+      assert Bookings.get_booking(booking.uuid).status == "confirmed"
+    end
+
+    test "an empty list says so in the table, which a phone also sees", %{conn: conn} do
+      {:ok, view, _html} = live(admin_conn(conn), "/en/admin/bookings/reservations")
+      assert has_element?(view, "table", "No bookings match this view.")
+      refute has_element?(view, "[data-card-view]")
+    end
   end
 
   describe "service form — providers" do

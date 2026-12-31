@@ -12,6 +12,7 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
   require Logger
 
   alias PhoenixKit.Users.Auth
+  alias PhoenixKit.Utils.Values
   alias PhoenixKitBookings.{HostProfiles, ICalImport, Paths, Policy, PriceOptions, Pricing}
   alias PhoenixKitBookings.ICalImport.HTTPFetcher
   alias PhoenixKitBookings.{RegularSlots, Services}
@@ -247,12 +248,12 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
   def handle_event("add_regular_slot", %{"regular_slot" => params}, socket) do
     attrs = %{
       "day_of_week" => params["day_of_week"],
-      "start_time" => presence(params["start_time"]),
-      "end_time" => presence(params["end_time"]),
-      "customer_name" => presence(params["customer_name"]),
-      "customer_email" => presence(params["customer_email"]),
+      "start_time" => Values.blank_to_nil(params["start_time"]),
+      "end_time" => Values.blank_to_nil(params["end_time"]),
+      "customer_name" => Values.blank_to_nil(params["customer_name"]),
+      "customer_email" => Values.blank_to_nil(params["customer_email"]),
       "user_uuid" => resolve_user_uuid(params["customer_email"]),
-      "notes" => presence(params["notes"])
+      "notes" => Values.blank_to_nil(params["notes"])
     }
 
     case Policy.add_regular_slot(scope(socket), socket.assigns.service, attrs) do
@@ -412,12 +413,12 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
   defp normalize_option_params(params) do
     %{
       "name" => params["name"],
-      "description" => presence(params["description"]),
+      "description" => Values.blank_to_nil(params["description"]),
       "price" => params["price"],
-      "price_per" => presence(params["price_per"]),
+      "price_per" => Values.blank_to_nil(params["price_per"]),
       "entitlement" => params["entitlement"] || "everyone",
-      "role_name" => presence(params["role_name"]),
-      "flag_key" => presence(params["flag_key"]),
+      "role_name" => Values.blank_to_nil(params["role_name"]),
+      "flag_key" => Values.blank_to_nil(params["flag_key"]),
       "user_uuids" => resolve_user_uuids(params["user_emails"])
     }
   end
@@ -517,9 +518,9 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
       {:ok,
        %{
          "days_of_week" => if(days == [], do: nil, else: days),
-         "date" => presence(params["date"]),
-         "start_time" => presence(params["start_time"]),
-         "end_time" => presence(params["end_time"]),
+         "date" => Values.blank_to_nil(params["date"]),
+         "start_time" => Values.blank_to_nil(params["start_time"]),
+         "end_time" => Values.blank_to_nil(params["end_time"]),
          "available" => params["available"] != "false"
        }}
     end
@@ -535,10 +536,6 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
   end
 
   defp parse_days(_values), do: :invalid_days
-
-  defp presence(nil), do: nil
-  defp presence(""), do: nil
-  defp presence(value), do: value
 
   defp rule_error(changeset) do
     Enum.map_join(changeset.errors, "; ", fn {field, {msg, _}} -> "#{field}: #{msg}" end)
@@ -808,25 +805,25 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
             {gettext("No rules = always open. Weekly rules set opening hours; a rule with a date overrides the weekly rules on that date; a closed rule blocks the whole day, and needs no times. With only closed rules, every other day stays open.")}
           </p>
 
-          <table :if={@rules != []} class="table table-sm">
-            <thead>
-              <tr>
-                <th>{gettext("Applies to")}</th>
-                <th>{gettext("Hours")}</th>
-                <th>{gettext("Open?")}</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr :for={rule <- @rules} id={"rule-#{rule.uuid}"}>
-                <td class="text-sm">{rule_scope_label(rule)}</td>
-                <td class="text-sm">{rule_hours_label(rule)}</td>
-                <td>
+          <.table_default :if={@rules != []} id="service-rules-table" size="sm" wrapper_class="overflow-x-auto">
+            <.table_default_header>
+              <.table_default_row>
+                <.table_default_header_cell>{gettext("Applies to")}</.table_default_header_cell>
+                <.table_default_header_cell>{gettext("Hours")}</.table_default_header_cell>
+                <.table_default_header_cell>{gettext("Open?")}</.table_default_header_cell>
+                <.table_default_header_cell></.table_default_header_cell>
+              </.table_default_row>
+            </.table_default_header>
+            <.table_default_body>
+              <.table_default_row :for={rule <- @rules} id={"rule-#{rule.uuid}"}>
+                <.table_default_cell class="text-sm">{rule_scope_label(rule)}</.table_default_cell>
+                <.table_default_cell class="text-sm">{rule_hours_label(rule)}</.table_default_cell>
+                <.table_default_cell>
                   <span class={if rule.available, do: "badge badge-success", else: "badge badge-error"}>
                     {if rule.available, do: gettext("Open"), else: gettext("Closed")}
                   </span>
-                </td>
-                <td class="text-right">
+                </.table_default_cell>
+                <.table_default_cell class="text-right">
                   <button
                     class="btn btn-xs btn-ghost"
                     phx-click="delete_rule"
@@ -835,10 +832,10 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
                   >
                     {gettext("Remove")}
                   </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                </.table_default_cell>
+              </.table_default_row>
+            </.table_default_body>
+          </.table_default>
 
           <form
             id="bookings-add-rule"
@@ -894,16 +891,16 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
             {gettext("Optional: name the individual rooms/chairs/courts. With units, capacity becomes the active-unit count and every booking is auto-assigned a free unit. Without units, the plain capacity number pools.")}
           </p>
 
-          <table :if={@units != []} class="table table-sm">
-            <tbody>
-              <tr :for={unit <- @units} id={"unit-#{unit.uuid}"}>
-                <td class="text-sm">{unit.name}</td>
-                <td>
+          <.table_default :if={@units != []} id="service-units-table" size="sm" wrapper_class="overflow-x-auto">
+            <.table_default_body>
+              <.table_default_row :for={unit <- @units} id={"unit-#{unit.uuid}"}>
+                <.table_default_cell class="text-sm">{unit.name}</.table_default_cell>
+                <.table_default_cell>
                   <span class={if unit.active, do: "badge badge-success", else: "badge badge-ghost"}>
                     {if unit.active, do: gettext("Active"), else: gettext("Inactive")}
                   </span>
-                </td>
-                <td class="text-right">
+                </.table_default_cell>
+                <.table_default_cell class="text-right">
                   <div class="join">
                     <button
                       class="btn btn-xs join-item"
@@ -921,10 +918,10 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
                       {gettext("Delete")}
                     </button>
                   </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                </.table_default_cell>
+              </.table_default_row>
+            </.table_default_body>
+          </.table_default>
 
           <form id="bookings-add-unit" phx-submit="add_unit" class="flex items-end gap-2">
             <label class="fieldset">
@@ -943,22 +940,22 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
             {gettext("Extra rates beside the standard price — a trainer's solo-lesson rate, a members' price. Each says who may book at it; customers see only the options they are entitled to.")}
           </p>
 
-          <table :if={@price_options != []} class="table table-sm">
-            <tbody>
-              <tr :for={option <- @price_options} id={"price-option-#{option.uuid}"}>
-                <td class="text-sm">
+          <.table_default :if={@price_options != []} id="service-price-options-table" size="sm" wrapper_class="overflow-x-auto">
+            <.table_default_body>
+              <.table_default_row :for={option <- @price_options} id={"price-option-#{option.uuid}"}>
+                <.table_default_cell class="text-sm">
                   <div class="font-medium">{option.name}</div>
                   <div class="text-xs text-base-content/50">
                     {Pricing.tag(Pricing.apply_option(@service, option))}
                   </div>
-                </td>
-                <td class="text-sm">{entitlement_label(option)}</td>
-                <td>
+                </.table_default_cell>
+                <.table_default_cell class="text-sm">{entitlement_label(option)}</.table_default_cell>
+                <.table_default_cell>
                   <span class={if option.active, do: "badge badge-success", else: "badge badge-ghost"}>
                     {if option.active, do: gettext("Active"), else: gettext("Inactive")}
                   </span>
-                </td>
-                <td class="text-right">
+                </.table_default_cell>
+                <.table_default_cell class="text-right">
                   <div class="join">
                     <button
                       class="btn btn-xs join-item"
@@ -976,10 +973,10 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
                       {gettext("Delete")}
                     </button>
                   </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                </.table_default_cell>
+              </.table_default_row>
+            </.table_default_body>
+          </.table_default>
 
           <form
             id="bookings-add-price-option"
@@ -1056,13 +1053,13 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
             {gettext("Who usually has a time. Nobody is blocked: when someone else books into a regular slot, the booking goes through and you are warned.")}
           </p>
 
-          <table :if={@regular_slots != []} class="table table-sm">
-            <tbody>
-              <tr :for={slot <- @regular_slots} id={"regular-slot-#{slot.uuid}"}>
-                <td class="text-sm">{weekday_label(slot.day_of_week)}</td>
-                <td class="text-sm">{slot_hours(slot)}</td>
-                <td class="text-sm">{slot_holder(slot)}</td>
-                <td class="text-right">
+          <.table_default :if={@regular_slots != []} id="service-regular-slots-table" size="sm" wrapper_class="overflow-x-auto">
+            <.table_default_body>
+              <.table_default_row :for={slot <- @regular_slots} id={"regular-slot-#{slot.uuid}"}>
+                <.table_default_cell class="text-sm">{weekday_label(slot.day_of_week)}</.table_default_cell>
+                <.table_default_cell class="text-sm">{slot_hours(slot)}</.table_default_cell>
+                <.table_default_cell class="text-sm">{slot_holder(slot)}</.table_default_cell>
+                <.table_default_cell class="text-right">
                   <button
                     class="btn btn-xs btn-ghost"
                     phx-click="delete_regular_slot"
@@ -1071,10 +1068,10 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
                   >
                     {gettext("Remove")}
                   </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                </.table_default_cell>
+              </.table_default_row>
+            </.table_default_body>
+          </.table_default>
 
           <form
             id="bookings-add-regular-slot"

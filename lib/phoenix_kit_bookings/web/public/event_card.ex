@@ -8,9 +8,9 @@ defmodule PhoenixKitBookings.Web.Public.EventCard do
   use Phoenix.Component
   use Gettext, backend: PhoenixKitBookings.Gettext
 
+  alias PhoenixKit.Utils.Date, as: UtilsDate
   alias PhoenixKitBookings.{Bookings, Engine, Events, HostProfiles, Paths, Pricing, Services}
   alias PhoenixKitBookings.Schemas.{Event, Service}
-  alias PhoenixKitBookings.Web.Components.AvailabilityCalendar
 
   @doc "Assigns for a list of events: `services`, `hosts_by_uuid`, `seats_left`."
   def card_assigns(events) do
@@ -108,16 +108,8 @@ defmodule PhoenixKitBookings.Web.Public.EventCard do
 
   @doc "\"Tuesday, 1 December 2026\"-style heading of a schedule day."
   def day_label(%Date{} = date) do
-    "#{weekday_name(Date.day_of_week(date))}, #{date.day} #{AvailabilityCalendar.month_label(date)}"
+    UtilsDate.strftime(date, "%A, %-d %B %Y")
   end
-
-  defp weekday_name(1), do: gettext("Monday")
-  defp weekday_name(2), do: gettext("Tuesday")
-  defp weekday_name(3), do: gettext("Wednesday")
-  defp weekday_name(4), do: gettext("Thursday")
-  defp weekday_name(5), do: gettext("Friday")
-  defp weekday_name(6), do: gettext("Saturday")
-  defp weekday_name(7), do: gettext("Sunday")
 
   @doc "The event's price for display, nil when free/unpriced."
   def price_text(%Event{price: %Decimal{} = price}, %Service{currency: currency}),

@@ -106,50 +106,48 @@ defmodule PhoenixKitBookings.Web.Admin.HostsLive do
         </p>
       </div>
 
-      <div class="card bg-base-100 shadow-lg overflow-x-auto">
-        <table class="table">
-          <tbody>
-            <tr :for={profile <- @profiles} id={"host-#{profile.uuid}"}>
-              <td class="text-sm">
-                <div class="font-medium">{profile.name}</div>
-                <div class="text-xs text-base-content/50">{profile.headline}</div>
-              </td>
-              <td>
-                <span class={if profile.status == "active", do: "badge badge-success", else: "badge badge-ghost"}>
-                  {if profile.status == "active", do: gettext("Active"), else: gettext("Inactive")}
-                </span>
-              </td>
-              <td class="text-right">
-                <div class="join">
-                  <.link
-                    :if={profile.status == "active"}
-                    navigate={Paths.public_host(profile.slug)}
-                    class="btn btn-xs btn-ghost join-item"
-                  >
-                    {gettext("View")}
-                  </.link>
-                  <button class="btn btn-xs join-item" phx-click="edit" phx-value-uuid={profile.uuid}>
-                    {gettext("Edit")}
-                  </button>
-                  <button
-                    class="btn btn-xs btn-ghost join-item"
-                    phx-click="delete"
-                    phx-value-uuid={profile.uuid}
-                    data-confirm={gettext("Delete this profile? Its services and events stay.")}
-                  >
-                    {gettext("Delete")}
-                  </button>
-                </div>
-              </td>
-            </tr>
-            <tr :if={@profiles == []}>
-              <td colspan="3" class="text-center text-base-content/50 py-8">
-                {gettext("No host profiles yet.")}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <.table_default id="hosts-table" wrapper_class="card bg-base-100 shadow-lg overflow-x-auto overflow-y-clip">
+        <.table_default_body>
+          <.table_default_row :for={profile <- @profiles} id={"host-#{profile.uuid}"}>
+            <.table_default_cell class="text-sm">
+              <div class="font-medium">{profile.name}</div>
+              <div class="text-xs text-base-content/50">{profile.headline}</div>
+            </.table_default_cell>
+            <.table_default_cell>
+              <span class={if profile.status == "active", do: "badge badge-success", else: "badge badge-ghost"}>
+                {if profile.status == "active", do: gettext("Active"), else: gettext("Inactive")}
+              </span>
+            </.table_default_cell>
+            <.table_default_cell class="text-right">
+              <div class="join">
+                <.link
+                  :if={profile.status == "active"}
+                  navigate={Paths.public_host(profile.slug)}
+                  class="btn btn-xs btn-ghost join-item"
+                >
+                  {gettext("View")}
+                </.link>
+                <button class="btn btn-xs join-item" phx-click="edit" phx-value-uuid={profile.uuid}>
+                  {gettext("Edit")}
+                </button>
+                <button
+                  class="btn btn-xs btn-ghost join-item"
+                  phx-click="delete"
+                  phx-value-uuid={profile.uuid}
+                  data-confirm={gettext("Delete this profile? Its services and events stay.")}
+                >
+                  {gettext("Delete")}
+                </button>
+              </div>
+            </.table_default_cell>
+          </.table_default_row>
+          <.table_default_row :if={@profiles == []}>
+            <.table_default_cell colspan={3} class="text-center text-base-content/50 py-8">
+              {gettext("No host profiles yet.")}
+            </.table_default_cell>
+          </.table_default_row>
+        </.table_default_body>
+      </.table_default>
 
       <div class="card bg-base-100 shadow-lg">
         <div class="card-body gap-3">

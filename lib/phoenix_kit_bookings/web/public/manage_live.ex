@@ -85,7 +85,7 @@ defmodule PhoenixKitBookings.Web.Public.ManageLive do
               <div :if={@service} class="font-medium">{@service.name}</div>
               <div>{Format.format_range(@booking)}</div>
               <div>
-                <span class={Format.status_badge(@booking.status)}>{Format.status_label(@booking.status)}</span>
+                <.status_badge status={@booking.status} label={Format.status_label(@booking.status)} color={Format.status_badge(@booking.status)} size={:md} />
               </div>
               <div class="text-base-content/60">{@booking.customer_name} · {@booking.customer_email}</div>
             </div>

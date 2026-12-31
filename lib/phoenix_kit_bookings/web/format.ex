@@ -111,11 +111,11 @@ defmodule PhoenixKitBookings.Web.Format do
   def status_label("cancelled"), do: gettext("cancelled")
   def status_label(other), do: other
 
-  @doc "daisyUI badge class per booking status."
-  def status_badge("pending"), do: "badge badge-warning"
-  def status_badge("confirmed"), do: "badge badge-success"
-  def status_badge("cancelled"), do: "badge badge-ghost"
-  def status_badge(_), do: "badge"
+  @doc "daisyUI badge colour class per booking status, for `<.status_badge color=…>`."
+  def status_badge("pending"), do: "badge-warning"
+  def status_badge("confirmed"), do: "badge-success"
+  def status_badge("cancelled"), do: "badge-ghost"
+  def status_badge(_), do: "badge-ghost"
 
   @doc "A service status in words."
   def service_status_label("active"), do: gettext("active")
@@ -123,9 +123,9 @@ defmodule PhoenixKitBookings.Web.Format do
   def service_status_label("trashed"), do: gettext("trashed")
   def service_status_label(other), do: other
 
-  @doc "daisyUI badge class per service status."
-  def service_badge("active"), do: "badge badge-success"
-  def service_badge("inactive"), do: "badge badge-warning"
-  def service_badge("trashed"), do: "badge badge-error"
-  def service_badge(_), do: "badge"
+  @doc "daisyUI badge colour class per service status, for `<.status_badge color=…>`."
+  def service_badge("active"), do: "badge-success"
+  def service_badge("inactive"), do: "badge-warning"
+  def service_badge("trashed"), do: "badge-error"
+  def service_badge(_), do: "badge-ghost"
 end

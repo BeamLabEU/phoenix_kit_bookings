@@ -245,7 +245,7 @@ defmodule PhoenixKitBookings.Web.NewAdminLiveTest do
       assert event.capacity == 8
       assert event.starts_at == DateTime.new!(Date.from_iso8601!(day), ~T[18:00:00], "Etc/UTC")
 
-      html = view |> element(~s{button[phx-click="cancel_event"]}) |> render_click()
+      html = view |> element(~s{tr button[phx-click="cancel_event"]}) |> render_click()
       assert html =~ "Event cancelled."
       assert Events.get_event(event.uuid).status == "cancelled"
     end
@@ -267,7 +267,7 @@ defmodule PhoenixKitBookings.Web.NewAdminLiveTest do
       {:ok, view, _} = live(conn, "/en/admin/bookings/events")
 
       view
-      |> element(~s{button[phx-click="edit"][phx-value-uuid="#{event.uuid}"]})
+      |> element(~s{tr button[phx-click="edit"][phx-value-uuid="#{event.uuid}"]})
       |> render_click()
 
       assert view
@@ -357,7 +357,7 @@ defmodule PhoenixKitBookings.Web.NewAdminLiveTest do
       {:ok, view, _} = live(conn, "/en/admin/bookings/events")
 
       assert view
-             |> element(~s{button[phx-click="delete_event"][phx-value-uuid="#{event.uuid}"]})
+             |> element(~s{tr button[phx-click="delete_event"][phx-value-uuid="#{event.uuid}"]})
              |> render() =~ "Its bookings stay active and nobody is told"
     end
 
@@ -401,6 +401,10 @@ defmodule PhoenixKitBookings.Web.NewAdminLiveTest do
 
       assert html =~ "Host profile saved."
       assert [%{slug: "kati-kask"}] = HostProfiles.list_profiles()
+
+      # `fit` sizes its lead column from the header row, which this table does
+      # not have: the name would be cut to a few letters.
+      refute has_element?(view, "[phx-hook=TableFit]")
     end
 
     test "an own-services user is sent away", %{conn: conn} do
