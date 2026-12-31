@@ -182,20 +182,20 @@ defmodule PhoenixKitBookings.Web.Admin.ServicesLive do
            stays exactly as it was. --%>
       <.nav_tabs class="w-fit" active_tab={@filter} tabs={filter_tabs(@counts)} />
 
-      <div class="card bg-base-100 shadow-lg overflow-x-auto">
-        <table class="table">
-          <thead>
-            <tr>
-              <th>{gettext("Name")}</th>
-              <th>{gettext("Booking shape")}</th>
-              <th>{gettext("Signup")}</th>
-              <th>{gettext("Status")}</th>
-              <th class="text-right">{gettext("Actions")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr :for={service <- @services} id={"service-#{service.uuid}"}>
-              <td>
+      <.table_default id="services-table" fit
+    wrapper_class="card bg-base-100 shadow-lg overflow-x-auto overflow-y-clip">
+          <.table_default_header>
+            <.table_default_row>
+              <.table_default_header_cell lead>{gettext("Name")}</.table_default_header_cell>
+              <.table_default_header_cell priority={1}>{gettext("Booking shape")}</.table_default_header_cell>
+              <.table_default_header_cell priority={2}>{gettext("Signup")}</.table_default_header_cell>
+              <.table_default_header_cell priority={3}>{gettext("Status")}</.table_default_header_cell>
+              <.table_default_header_cell class="text-right">{gettext("Actions")}</.table_default_header_cell>
+            </.table_default_row>
+          </.table_default_header>
+          <.table_default_body>
+            <.table_default_row :for={service <- @services} id={"service-#{service.uuid}"}>
+              <.table_default_cell lead>
                 <.link
                   navigate={Paths.admin_service_edit(service.uuid)}
                   class="link link-hover font-medium"
@@ -203,18 +203,18 @@ defmodule PhoenixKitBookings.Web.Admin.ServicesLive do
                   {service.name}
                 </.link>
                 <div class="text-xs text-base-content/50">/{service.slug}</div>
-              </td>
-              <td class="text-sm">
+              </.table_default_cell>
+              <.table_default_cell class="text-sm">
                 {Format.mode_summary(service)}
                 <div :if={@waitlist_counts[service.uuid]} class="text-xs text-warning">
                   {gettext("%{count} on waitlist", count: @waitlist_counts[service.uuid])}
                 </div>
-              </td>
-              <td class="text-sm">
+              </.table_default_cell>
+              <.table_default_cell class="text-sm">
                 {signup_label(service)}
-              </td>
-              <td><span class={Format.service_badge(service.status)}>{Format.service_status_label(service.status)}</span></td>
-              <td class="text-right">
+              </.table_default_cell>
+              <.table_default_cell><.status_badge status={service.status} label={Format.service_status_label(service.status)} color={Format.service_badge(service.status)} size={:md} /></.table_default_cell>
+              <.table_default_cell class="text-right">
                 <div class="join">
                   <button
                     :if={service.status == "active"}
@@ -261,16 +261,15 @@ defmodule PhoenixKitBookings.Web.Admin.ServicesLive do
                     {gettext("Delete")}
                   </button>
                 </div>
-              </td>
-            </tr>
-            <tr :if={@services == []}>
-              <td colspan="5" class="text-center text-base-content/50 py-8">
+              </.table_default_cell>
+            </.table_default_row>
+            <.table_default_row :if={@services == []}>
+              <.table_default_cell colspan={5} class="text-center text-base-content/50 py-8">
                 {gettext("No services yet. Create one to start taking bookings.")}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+              </.table_default_cell>
+            </.table_default_row>
+          </.table_default_body>
+        </.table_default>
     </div>
     """
   end

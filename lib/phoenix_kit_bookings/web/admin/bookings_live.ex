@@ -172,21 +172,21 @@ defmodule PhoenixKitBookings.Web.Admin.BookingsLive do
            stays exactly as it was. --%>
       <.nav_tabs class="w-fit" active_tab={@filter} tabs={filter_tabs(@counts)} />
 
-      <div class="card bg-base-100 shadow-lg overflow-x-auto">
-        <table class="table">
-          <thead>
-            <tr>
-              <th>{gettext("When")}</th>
-              <th>{gettext("Service")}</th>
-              <th>{gettext("Customer")}</th>
-              <th>{gettext("Status")}</th>
-              <th class="text-right">{gettext("Actions")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr :for={booking <- @bookings} id={"booking-#{booking.uuid}"}>
-              <td class="text-sm whitespace-nowrap">{Format.format_range(booking)}</td>
-              <td class="text-sm">
+      <.table_default id="bookings-table" fit
+    wrapper_class="card bg-base-100 shadow-lg overflow-x-auto overflow-y-clip">
+          <.table_default_header>
+            <.table_default_row>
+              <.table_default_header_cell lead>{gettext("When")}</.table_default_header_cell>
+              <.table_default_header_cell priority={1}>{gettext("Service")}</.table_default_header_cell>
+              <.table_default_header_cell priority={2}>{gettext("Customer")}</.table_default_header_cell>
+              <.table_default_header_cell priority={3}>{gettext("Status")}</.table_default_header_cell>
+              <.table_default_header_cell class="text-right">{gettext("Actions")}</.table_default_header_cell>
+            </.table_default_row>
+          </.table_default_header>
+          <.table_default_body>
+            <.table_default_row :for={booking <- @bookings} id={"booking-#{booking.uuid}"}>
+              <.table_default_cell lead class="text-sm whitespace-nowrap">{Format.format_range(booking)}</.table_default_cell>
+              <.table_default_cell class="text-sm">
                 {service_name(@services, booking.service_uuid)}
                 <div :if={@unit_names[booking.unit_uuid]} class="text-xs text-base-content/50">
                   {@unit_names[booking.unit_uuid]}
@@ -194,8 +194,8 @@ defmodule PhoenixKitBookings.Web.Admin.BookingsLive do
                 <div :if={booking.total_price} class="text-xs text-base-content/50">
                   {PhoenixKitBookings.Pricing.format(booking.total_price, booking.currency)}
                 </div>
-              </td>
-              <td class="text-sm">
+              </.table_default_cell>
+              <.table_default_cell class="text-sm">
                 <div>{booking.customer_name || "—"}</div>
                 <div class="text-xs text-base-content/50">{booking.customer_email}</div>
                 <div :if={booking.customer_phone} class="text-xs text-base-content/50">
@@ -214,9 +214,9 @@ defmodule PhoenixKitBookings.Web.Admin.BookingsLive do
                 >
                   {gettext("in a regular slot")}
                 </div>
-              </td>
-              <td>
-                <span class={Format.status_badge(booking.status)}>{Format.status_label(booking.status)}</span>
+              </.table_default_cell>
+              <.table_default_cell>
+                <.status_badge status={booking.status} label={Format.status_label(booking.status)} color={Format.status_badge(booking.status)} size={:md} />
                 <div :if={booking.source == "admin"} class="text-xs text-base-content/50">
                   {gettext("by admin")}
                 </div>
@@ -226,8 +226,8 @@ defmodule PhoenixKitBookings.Web.Admin.BookingsLive do
                 <div :if={booking.event_uuid} class="text-xs text-base-content/50">
                   {gettext("event seat")}
                 </div>
-              </td>
-              <td class="text-right">
+              </.table_default_cell>
+              <.table_default_cell class="text-right">
                 <div class="join">
                   <button
                     :if={booking.status == "pending"}
@@ -247,16 +247,15 @@ defmodule PhoenixKitBookings.Web.Admin.BookingsLive do
                     {gettext("Cancel")}
                   </button>
                 </div>
-              </td>
-            </tr>
-            <tr :if={@bookings == []}>
-              <td colspan="5" class="text-center text-base-content/50 py-8">
+              </.table_default_cell>
+            </.table_default_row>
+            <.table_default_row :if={@bookings == []}>
+              <.table_default_cell colspan={5} class="text-center text-base-content/50 py-8">
                 {gettext("No bookings match this view.")}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+              </.table_default_cell>
+            </.table_default_row>
+          </.table_default_body>
+        </.table_default>
 
       <p :if={@truncated} class="text-sm text-base-content/60">
         {gettext("Showing the first %{count} bookings of this view.", count: length(@bookings))}

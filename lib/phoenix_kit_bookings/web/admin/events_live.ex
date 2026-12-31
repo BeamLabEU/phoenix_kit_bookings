@@ -250,39 +250,39 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
         </button>
       </div>
 
-      <div class="card bg-base-100 shadow-lg overflow-x-auto">
-        <table class="table">
-          <thead>
-            <tr>
-              <th>{gettext("When")}</th>
-              <th>{gettext("Event")}</th>
-              <th>{gettext("Places")}</th>
-              <th>{gettext("Status")}</th>
-              <th class="text-right">{gettext("Actions")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr :for={event <- @events} id={"admin-event-#{event.uuid}"}>
-              <td class="text-sm whitespace-nowrap">
+      <.table_default id="events-table" fit
+    wrapper_class="card bg-base-100 shadow-lg overflow-x-auto overflow-y-clip">
+          <.table_default_header>
+            <.table_default_row>
+              <.table_default_header_cell lead>{gettext("When")}</.table_default_header_cell>
+              <.table_default_header_cell priority={1}>{gettext("Event")}</.table_default_header_cell>
+              <.table_default_header_cell priority={2}>{gettext("Places")}</.table_default_header_cell>
+              <.table_default_header_cell priority={3}>{gettext("Status")}</.table_default_header_cell>
+              <.table_default_header_cell class="text-right">{gettext("Actions")}</.table_default_header_cell>
+            </.table_default_row>
+          </.table_default_header>
+          <.table_default_body>
+            <.table_default_row :for={event <- @events} id={"admin-event-#{event.uuid}"}>
+              <.table_default_cell lead class="text-sm whitespace-nowrap">
                 {Format.format_instant(event.starts_at)}
                 <div class="text-xs text-base-content/50">{EventCard.time_range(event)}</div>
-              </td>
-              <td class="text-sm">
+              </.table_default_cell>
+              <.table_default_cell class="text-sm">
                 <div class="font-medium">{event.title}</div>
                 <div class="text-xs text-base-content/50">
                   {(@services[event.service_uuid] && @services[event.service_uuid].name) || "—"}
                   <span :if={!event.public}>· {gettext("not public")}</span>
                 </div>
-              </td>
-              <td class="text-sm">
+              </.table_default_cell>
+              <.table_default_cell class="text-sm">
                 {Map.get(@taken, event.uuid, 0)} / {event.capacity || service_seats(@services, event) || gettext("service capacity")}
-              </td>
-              <td>
+              </.table_default_cell>
+              <.table_default_cell>
                 <span class={if event.status == "scheduled", do: "badge badge-success", else: "badge badge-ghost"}>
                   {if event.status == "scheduled", do: gettext("scheduled"), else: gettext("cancelled")}
                 </span>
-              </td>
-              <td class="text-right">
+              </.table_default_cell>
+              <.table_default_cell class="text-right">
                 <div class="join">
                   <button class="btn btn-xs join-item" phx-click="edit" phx-value-uuid={event.uuid}>
                     {gettext("Edit")}
@@ -312,16 +312,15 @@ defmodule PhoenixKitBookings.Web.Admin.EventsLive do
                     {gettext("Delete")}
                   </button>
                 </div>
-              </td>
-            </tr>
-            <tr :if={@events == []}>
-              <td colspan="5" class="text-center text-base-content/50 py-8">
+              </.table_default_cell>
+            </.table_default_row>
+            <.table_default_row :if={@events == []}>
+              <.table_default_cell colspan={5} class="text-center text-base-content/50 py-8">
                 {gettext("No events yet.")}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+              </.table_default_cell>
+            </.table_default_row>
+          </.table_default_body>
+        </.table_default>
 
       <div class="card bg-base-100 shadow-lg">
         <div class="card-body gap-4">
