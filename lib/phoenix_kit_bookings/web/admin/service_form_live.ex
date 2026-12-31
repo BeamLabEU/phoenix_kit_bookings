@@ -805,18 +805,18 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
             {gettext("No rules = always open. Weekly rules set opening hours; a rule with a date overrides the weekly rules on that date; a closed rule blocks the whole day, and needs no times. With only closed rules, every other day stays open.")}
           </p>
 
-          <.table_default :if={@rules != []} id="service-rules-table" size="sm" fit>
+          <.table_default :if={@rules != []} id="service-rules-table" size="sm" wrapper_class="overflow-x-auto">
             <.table_default_header>
               <.table_default_row>
-                <.table_default_header_cell lead>{gettext("Applies to")}</.table_default_header_cell>
-                <.table_default_header_cell priority={1}>{gettext("Hours")}</.table_default_header_cell>
-                <.table_default_header_cell priority={2}>{gettext("Open?")}</.table_default_header_cell>
+                <.table_default_header_cell>{gettext("Applies to")}</.table_default_header_cell>
+                <.table_default_header_cell>{gettext("Hours")}</.table_default_header_cell>
+                <.table_default_header_cell>{gettext("Open?")}</.table_default_header_cell>
                 <.table_default_header_cell></.table_default_header_cell>
               </.table_default_row>
             </.table_default_header>
             <.table_default_body>
               <.table_default_row :for={rule <- @rules} id={"rule-#{rule.uuid}"}>
-                <.table_default_cell lead class="text-sm">{rule_scope_label(rule)}</.table_default_cell>
+                <.table_default_cell class="text-sm">{rule_scope_label(rule)}</.table_default_cell>
                 <.table_default_cell class="text-sm">{rule_hours_label(rule)}</.table_default_cell>
                 <.table_default_cell>
                   <span class={if rule.available, do: "badge badge-success", else: "badge badge-error"}>
@@ -891,10 +891,10 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
             {gettext("Optional: name the individual rooms/chairs/courts. With units, capacity becomes the active-unit count and every booking is auto-assigned a free unit. Without units, the plain capacity number pools.")}
           </p>
 
-          <.table_default :if={@units != []} id="service-units-table" size="sm" fit>
+          <.table_default :if={@units != []} id="service-units-table" size="sm" wrapper_class="overflow-x-auto">
             <.table_default_body>
               <.table_default_row :for={unit <- @units} id={"unit-#{unit.uuid}"}>
-                <.table_default_cell lead class="text-sm">{unit.name}</.table_default_cell>
+                <.table_default_cell class="text-sm">{unit.name}</.table_default_cell>
                 <.table_default_cell>
                   <span class={if unit.active, do: "badge badge-success", else: "badge badge-ghost"}>
                     {if unit.active, do: gettext("Active"), else: gettext("Inactive")}
@@ -940,10 +940,10 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
             {gettext("Extra rates beside the standard price — a trainer's solo-lesson rate, a members' price. Each says who may book at it; customers see only the options they are entitled to.")}
           </p>
 
-          <.table_default :if={@price_options != []} id="service-price-options-table" size="sm" fit>
+          <.table_default :if={@price_options != []} id="service-price-options-table" size="sm" wrapper_class="overflow-x-auto">
             <.table_default_body>
               <.table_default_row :for={option <- @price_options} id={"price-option-#{option.uuid}"}>
-                <.table_default_cell lead class="text-sm">
+                <.table_default_cell class="text-sm">
                   <div class="font-medium">{option.name}</div>
                   <div class="text-xs text-base-content/50">
                     {Pricing.tag(Pricing.apply_option(@service, option))}
@@ -1053,10 +1053,10 @@ defmodule PhoenixKitBookings.Web.Admin.ServiceFormLive do
             {gettext("Who usually has a time. Nobody is blocked: when someone else books into a regular slot, the booking goes through and you are warned.")}
           </p>
 
-          <.table_default :if={@regular_slots != []} id="service-regular-slots-table" size="sm" fit>
+          <.table_default :if={@regular_slots != []} id="service-regular-slots-table" size="sm" wrapper_class="overflow-x-auto">
             <.table_default_body>
               <.table_default_row :for={slot <- @regular_slots} id={"regular-slot-#{slot.uuid}"}>
-                <.table_default_cell lead class="text-sm">{weekday_label(slot.day_of_week)}</.table_default_cell>
+                <.table_default_cell class="text-sm">{weekday_label(slot.day_of_week)}</.table_default_cell>
                 <.table_default_cell class="text-sm">{slot_hours(slot)}</.table_default_cell>
                 <.table_default_cell class="text-sm">{slot_holder(slot)}</.table_default_cell>
                 <.table_default_cell class="text-right">

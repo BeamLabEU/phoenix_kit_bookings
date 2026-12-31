@@ -121,6 +121,12 @@ Repo-local aliases:
   of its own). `ServiceFormLive.assign_service/2` is the only way `@service`
   is assigned, so a rename reaches the header. "Edit <name>" and "Untitled"
   translate through core's catalogue, not this module's.
+- Admin tables are core's `<.table_default>`. `fit` hides columns that have no
+  room, so a table that uses it also passes `items` and a `:card_body`, or a
+  phone cannot reach what was dropped; the cells and row actions are function
+  components shared by both views. `toggleable` is off while the list is empty
+  (the card view has no empty state). `fit` needs a header row: a table without
+  one (hosts, units, price options, regular slots) goes without it.
 - Gettext: every user-facing string — pages, components, errors, emails,
   `Format`, `Pricing.tag/1`, the `.ics` text — goes through the module's own
   `PhoenixKitBookings.Gettext`, catalogue in `priv/gettext/` (`et`, `ru`;
@@ -129,7 +135,9 @@ Repo-local aliases:
   :live_view` (which binds core's backend); a `gettext` call above that line
   would bind core's. Tab and permission labels translate through
   `gettext_backend:` and are anchored by `translatable_labels/0`
-  (`dgettext_noop`). After adding a string: `mix gettext.extract && mix
+  (`dgettext_noop`). Full month and weekday names come from core
+  (`PhoenixKit.Utils.Date`, core's catalogue); the short months of `Format.strftime/2`
+  stay here, since core's have no in-date form (ru "03 мая"). After adding a string: `mix gettext.extract && mix
   gettext.merge priv/gettext --no-fuzzy`, then fill every `et` (sina, singular
   imperative) and `ru` («вы») msgstr; `gettext_catalogues_test.exs` fails on an
   empty or fuzzy entry. `priv` must stay in the package `files:`. Changeset

@@ -11,6 +11,7 @@ defmodule PhoenixKitBookings.GettextCataloguesTest do
   alias PhoenixKitBookings.Errors
   alias PhoenixKitBookings.Web.Components.AvailabilityCalendar
   alias PhoenixKitBookings.Web.Format
+  alias PhoenixKitBookings.Web.Public.EventCard
 
   @shipped ~w(et ru)
   @root Path.expand("../../priv/gettext", __DIR__)
@@ -87,6 +88,18 @@ defmodule PhoenixKitBookings.GettextCataloguesTest do
 
     assert html =~ "Detsember 2026"
     assert html =~ "Osaliselt broneeritud"
+  end
+
+  test "a schedule day's heading puts the month in the form a date takes" do
+    heading = fn locale ->
+      Gettext.with_locale(PhoenixKitWeb.Gettext, locale, fn ->
+        EventCard.day_label(~D[2026-12-01])
+      end)
+    end
+
+    assert heading.("en") == "Tuesday, 1 December 2026"
+    assert heading.("ru") =~ "1 декабря 2026"
+    assert heading.("et") =~ "1 detsember 2026"
   end
 
   test "the tabs translate through the module's backend" do

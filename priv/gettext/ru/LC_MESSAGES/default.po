@@ -55,7 +55,7 @@ msgstr[0] "%{count} ночь"
 msgstr[1] "%{count} ночи"
 msgstr[2] "%{count} ночей"
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:210
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:270
 #, elixir-autogen, elixir-format
 msgid "%{count} on waitlist"
 msgstr "%{count} в листе ожидания"
@@ -145,7 +145,7 @@ msgstr "Роль"
 msgid "A spot opened up — %{service}"
 msgstr "Освободилось место — %{service}"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:181
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:180
 #, elixir-autogen, elixir-format
 msgid "About"
 msgstr "О себе"
@@ -160,22 +160,22 @@ msgstr "Email аккаунтов (выбранные аккаунты)"
 msgid "Account flag (custom field key)"
 msgstr "Флаг аккаунта (ключ доп. поля)"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:183
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:261
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:193
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:190
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:268
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:200
 #, elixir-autogen, elixir-format
 msgid "Actions"
 msgstr "Действия"
 
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:910
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:965
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:235
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:304
 #, elixir-autogen, elixir-format
 msgid "Activate"
 msgstr "Активировать"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:119
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:185
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:118
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:184
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:900
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:955
 #: lib/phoenix_kit_bookings/web/admin/services_live.ex:144
@@ -210,12 +210,12 @@ msgstr "Добавить единицу"
 msgid "All"
 msgstr "Все"
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:285
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:344
 #, elixir-autogen, elixir-format
 msgid "Anyone"
 msgstr "Любой"
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:283
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:342
 #, elixir-autogen, elixir-format
 msgid "Anyone · needs approval"
 msgstr "Любой · требует одобрения"
@@ -230,7 +230,7 @@ msgstr "Любой — гости бронируют по имени и email"
 msgid "Applies to"
 msgstr "Применяется к"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:238
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:308
 #, elixir-autogen, elixir-format
 msgid "Approve"
 msgstr "Одобрить"
@@ -376,7 +376,7 @@ msgid "Booking request received — %{service}"
 msgstr "Заявка на бронирование получена — %{service}"
 
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:613
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:190
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:197
 #, elixir-autogen, elixir-format
 msgid "Booking shape"
 msgstr "Формат бронирования"
@@ -422,8 +422,8 @@ msgstr "URL ленты календаря"
 msgid "Calendar sync failed: %{reason}"
 msgstr "Синхронизация календаря не удалась: %{reason}"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:247
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:297
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:317
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:445
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:797
 #, elixir-autogen, elixir-format
 msgid "Cancel"
@@ -434,7 +434,7 @@ msgstr "Отменить"
 msgid "Cancel booking"
 msgstr "Отменить бронирование"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:245
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:315
 #, elixir-autogen, elixir-format
 msgid "Cancel this booking?"
 msgstr "Отменить это бронирование?"
@@ -444,7 +444,7 @@ msgstr "Отменить это бронирование?"
 msgid "Cancel this booking? This cannot be undone."
 msgstr "Отменить это бронирование? Это нельзя отменить."
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:295
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:443
 #, elixir-autogen, elixir-format
 msgid "Cancel this event? Everyone signed up is told."
 msgstr "Отменить это мероприятие? Все записавшиеся получат уведомление."
@@ -575,7 +575,7 @@ msgstr "Не удалось обновить вариант цены."
 msgid "Could not update that unit."
 msgstr "Не удалось обновить единицу."
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:337
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:328
 #, elixir-autogen, elixir-format
 msgid "Create a service first: every event is an occurrence of one."
 msgstr "Сначала создайте услугу: каждое мероприятие — это проведение какой-либо услуги."
@@ -585,7 +585,7 @@ msgstr "Сначала создайте услугу: каждое меропр�
 msgid "Currency"
 msgstr "Валюта"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:181
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:188
 #, elixir-autogen, elixir-format
 msgid "Customer"
 msgstr "Клиент"
@@ -625,7 +625,7 @@ msgstr "Дни — бронирование на целый день"
 
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:910
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:965
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:226
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:295
 #, elixir-autogen, elixir-format
 msgid "Deactivate"
 msgstr "Деактивировать"
@@ -640,16 +640,16 @@ msgstr "дек"
 msgid "Default length (minutes)"
 msgstr "Длительность по умолчанию (минуты)"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:312
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:140
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:460
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:139
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:918
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:973
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:261
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:330
 #, elixir-autogen, elixir-format
 msgid "Delete"
 msgstr "Удалить"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:309
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:457
 #, elixir-autogen, elixir-format
 msgid "Delete this event? Its bookings stay in the reservations list."
 msgstr "Удалить это мероприятие? Его бронирования останутся в списке."
@@ -659,7 +659,7 @@ msgstr "Удалить это мероприятие? Его бронирова�
 msgid "Delete this price option? Past bookings keep their total."
 msgstr "Удалить этот вариант цены? Прошлые бронирования сохранят свою сумму."
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:138
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:137
 #, elixir-autogen, elixir-format
 msgid "Delete this profile? Its services and events stay."
 msgstr "Удалить этот профиль? Его услуги и мероприятия останутся."
@@ -669,7 +669,7 @@ msgstr "Удалить этот профиль? Его услуги и меро�
 msgid "Delete this unit? Past bookings keep their history."
 msgstr "Удалить эту единицу? Прошлые бронирования сохранят историю."
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:381
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:372
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:588
 #, elixir-autogen, elixir-format
 msgid "Description"
@@ -685,8 +685,8 @@ msgstr "Описание (необязательно)"
 msgid "Each service defines its own booking shape — daily stays, fixed slots, or free-form times."
 msgstr "Каждая услуга задаёт свой формат бронирования — посуточно, фиксированные слоты или свободное время."
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:288
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:132
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:436
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:131
 #, elixir-autogen, elixir-format
 msgid "Edit"
 msgstr "Изменить"
@@ -696,12 +696,12 @@ msgstr "Изменить"
 msgid "Edit Service"
 msgstr "Изменить услугу"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:329
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:320
 #, elixir-autogen, elixir-format
 msgid "Edit event"
 msgstr "Изменить мероприятие"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:157
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:156
 #, elixir-autogen, elixir-format
 msgid "Edit host profile"
 msgstr "Изменить профиль ведущего"
@@ -718,12 +718,12 @@ msgstr "Изменить услугу"
 msgid "Email"
 msgstr "Email"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:368
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:359
 #, elixir-autogen, elixir-format
 msgid "Ends"
 msgstr "Окончание"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:258
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:265
 #, elixir-autogen, elixir-format
 msgid "Event"
 msgstr "Мероприятие"
@@ -824,7 +824,7 @@ msgstr "Всё расписание"
 msgid "Fully booked? Join the waitlist and get an email when a spot frees up."
 msgstr "Всё занято? Встаньте в лист ожидания и получите письмо, когда место освободится."
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:178
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:177
 #, elixir-autogen, elixir-format
 msgid "Headline"
 msgstr "Подзаголовок"
@@ -868,8 +868,8 @@ msgstr "Час"
 msgid "Hours"
 msgstr "Часы"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:119
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:185
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:118
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:184
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:900
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:955
 #: lib/phoenix_kit_bookings/web/admin/services_live.ex:150
@@ -907,13 +907,13 @@ msgstr "Тип"
 msgid "Last sync: %{at}"
 msgstr "Последняя синхронизация: %{at}"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:366
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:357
 #, elixir-autogen, elixir-format
 msgid "Location (optional)"
 msgstr "Место (необязательно)"
 
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:705
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:280
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:339
 #, elixir-autogen, elixir-format
 msgid "Login required"
 msgstr "Требуется вход"
@@ -999,15 +999,15 @@ msgstr "Минуты — бронирование по времени (слот�
 msgid "Mon"
 msgstr "Пн"
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:242
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:311
 #, elixir-autogen, elixir-format
 msgid "Move this service to trash? Its bookings stay."
 msgstr "Переместить услугу в корзину? Её бронирования останутся."
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:171
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:170
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:581
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:988
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:189
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:196
 #: lib/phoenix_kit_bookings/web/public/booking_flow.ex:691
 #, elixir-autogen, elixir-format
 msgid "Name"
@@ -1024,22 +1024,22 @@ msgstr "Именованные единицы"
 msgid "New Service"
 msgstr "Новая услуга"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:329
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:320
 #, elixir-autogen, elixir-format
 msgid "New event"
 msgstr "Новое мероприятие"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:332
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:323
 #, elixir-autogen, elixir-format
 msgid "New event instead"
 msgstr "Вместо этого новое мероприятие"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:157
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:156
 #, elixir-autogen, elixir-format
 msgid "New host profile"
 msgstr "Новый профиль ведущего"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:160
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:159
 #, elixir-autogen, elixir-format
 msgid "New profile instead"
 msgstr "Вместо этого новый профиль"
@@ -1070,12 +1070,12 @@ msgstr "Проживание по ночам · %{stay} · %{units}"
 msgid "Nights — hotel-style stays (checkout day not charged)"
 msgstr "Ночи — проживание как в отеле (день выезда не оплачивается)"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:254
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:213
 #, elixir-autogen, elixir-format
 msgid "No bookings match this view."
 msgstr "Нет бронирований для этого вида."
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:319
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:292
 #, elixir-autogen, elixir-format
 msgid "No events yet."
 msgstr "Мероприятий пока нет."
@@ -1095,7 +1095,7 @@ msgstr "На эту дату нет свободного времени — по
 msgid "No host profile"
 msgstr "Без профиля ведущего"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:147
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:146
 #, elixir-autogen, elixir-format
 msgid "No host profiles yet."
 msgstr "Профилей ведущих пока нет."
@@ -1110,7 +1110,7 @@ msgstr "Без исполнителя"
 msgid "No rules = always open. Weekly rules set opening hours; a rule with a date overrides the weekly rules on that date; a closed rule blocks the whole day, and needs no times. With only closed rules, every other day stays open."
 msgstr "Нет правил = всегда открыто. Еженедельные правила задают часы работы; правило с датой заменяет еженедельные правила в этот день; закрывающее правило блокирует весь день и не требует времени. Если есть только закрывающие правила, все остальные дни открыты."
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:268
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:223
 #, elixir-autogen, elixir-format
 msgid "No services yet. Create one to start taking bookings."
 msgstr "Услуг пока нет. Создайте услугу, чтобы начать принимать бронирования."
@@ -1200,7 +1200,7 @@ msgstr "Ожидающие"
 msgid "Per"
 msgstr "За"
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:259
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:328
 #, elixir-autogen, elixir-format
 msgid "Permanently delete this service AND all of its bookings?"
 msgstr "Удалить навсегда эту услугу И все её бронирования?"
@@ -1216,17 +1216,18 @@ msgstr "Сотрудник %{id}"
 msgid "Phone (optional)"
 msgstr "Телефон (необязательно)"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:179
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:178
 #, elixir-autogen, elixir-format
 msgid "Photo URL"
 msgstr "URL фото"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:259
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:266
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:305
 #, elixir-autogen, elixir-format
 msgid "Places"
 msgstr "Места"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:372
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:363
 #, elixir-autogen, elixir-format
 msgid "Places (blank = the service's capacity)"
 msgstr "Мест (пусто = вместимость услуги)"
@@ -1251,7 +1252,7 @@ msgstr "Предыдущий месяц"
 msgid "Price"
 msgstr "Цена"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:378
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:369
 #, elixir-autogen, elixir-format
 msgid "Price (blank = the service's price)"
 msgstr "Цена (пусто = цена услуги)"
@@ -1378,7 +1379,7 @@ msgstr "Бронирования"
 msgid "Reservations: %{url}"
 msgstr "Бронирования: %{url}"
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:252
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:321
 #, elixir-autogen, elixir-format
 msgid "Restore"
 msgstr "Восстановить"
@@ -1393,7 +1394,7 @@ msgstr "Название роли (роль)"
 msgid "Role: %{role}"
 msgstr "Роль: %{role}"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:361
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:352
 #, elixir-autogen, elixir-format
 msgid "Run by"
 msgstr "Ведущий"
@@ -1414,12 +1415,12 @@ msgstr "Сб"
 msgid "Save"
 msgstr "Сохранить"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:407
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:398
 #, elixir-autogen, elixir-format
 msgid "Save event"
 msgstr "Сохранить мероприятие"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:188
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:187
 #, elixir-autogen, elixir-format
 msgid "Save profile"
 msgstr "Сохранить профиль"
@@ -1434,8 +1435,8 @@ msgstr "Сначала сохраните услугу — затем здесь
 msgid "Sep"
 msgstr "сен"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:180
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:356
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:187
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:347
 #, elixir-autogen, elixir-format
 msgid "Service"
 msgstr "Услуга"
@@ -1464,12 +1465,12 @@ msgstr "Настройки"
 msgid "Settings saved."
 msgstr "Настройки сохранены."
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:391
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:382
 #, elixir-autogen, elixir-format
 msgid "Show on the public schedule"
 msgstr "Показывать в публичном расписании"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:261
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:237
 #, elixir-autogen, elixir-format
 msgid "Showing the first %{count} bookings of this view."
 msgstr "Показаны первые %{count} бронирований этого вида."
@@ -1480,7 +1481,8 @@ msgstr "Показаны первые %{count} бронирований этог
 msgid "Sign up"
 msgstr "Записаться"
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:191
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:198
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:235
 #, elixir-autogen, elixir-format
 msgid "Signup"
 msgstr "Запись"
@@ -1505,7 +1507,7 @@ msgstr "Начало слота каждые (минуты, пусто = дли�
 msgid "Slots · %{duration} min every %{interval} min · %{seats}"
 msgstr "Слоты · %{duration} мин каждые %{interval} мин · %{seats}"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:175
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:174
 #, elixir-autogen, elixir-format
 msgid "Slug (public URL)"
 msgstr "Слаг (публичный URL)"
@@ -1536,15 +1538,15 @@ msgstr "Конкретная дата (необязательно)"
 msgid "Standard"
 msgstr "Стандартный"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:367
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:358
 #, elixir-autogen, elixir-format
 msgid "Starts"
 msgstr "Начало"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:182
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:260
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:184
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:192
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:189
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:267
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:183
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:199
 #, elixir-autogen, elixir-format
 msgid "Status"
 msgstr "Статус"
@@ -1644,7 +1646,7 @@ msgstr "Выбранное время слишком короткое."
 msgid "The selected times are not valid."
 msgstr "Выбранное время некорректно."
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:362
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:353
 #, elixir-autogen, elixir-format
 msgid "The service's host"
 msgstr "Ведущий услуги"
@@ -1717,7 +1719,7 @@ msgstr "Чт"
 msgid "Time unit"
 msgstr "Единица времени"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:365
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:356
 #, elixir-autogen, elixir-format
 msgid "Title"
 msgstr "Название"
@@ -1752,7 +1754,7 @@ msgid "Totals are computed and stored on each booking. Payment collection is not
 msgstr "Суммы рассчитываются и сохраняются в каждом бронировании. Приём оплаты пока не подключён — бронирования фиксируют сумму к оплате."
 
 #: lib/phoenix_kit_bookings/web/admin/services_live.ex:156
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:244
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:313
 #, elixir-autogen, elixir-format
 msgid "Trash"
 msgstr "Корзина"
@@ -1803,12 +1805,12 @@ msgstr "Пользователи управляют только своими у
 msgid "Users may create their own services"
 msgstr "Пользователи могут создавать собственные услуги"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:279
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:335
 #, elixir-autogen, elixir-format
 msgid "Usually %{holders}'s time"
 msgstr "Обычно время клиента: %{holders}"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:129
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:128
 #, elixir-autogen, elixir-format
 msgid "View"
 msgstr "Открыть"
@@ -1829,8 +1831,8 @@ msgstr "День недели"
 msgid "What's on"
 msgstr "Расписание"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:179
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:257
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:186
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:264
 #, elixir-autogen, elixir-format
 msgid "When"
 msgstr "Когда"
@@ -1950,7 +1952,7 @@ msgstr "любой срок"
 msgid "at least %{min}"
 msgstr "не менее %{min}"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:176
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:175
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:586
 #, elixir-autogen, elixir-format
 msgid "auto-generated from the name when left blank"
@@ -1961,12 +1963,12 @@ msgstr "если пусто, создаётся из названия"
 msgid "blank = no email"
 msgstr "пусто = без письма"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:221
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:286
 #, elixir-autogen, elixir-format
 msgid "by admin"
 msgstr "администратором"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:282
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:425
 #: lib/phoenix_kit_bookings/web/format.ex:111
 #, elixir-autogen, elixir-format
 msgid "cancelled"
@@ -1987,17 +1989,17 @@ msgstr "подтверждено"
 msgid "e.g. machine:42 — links this service to a record of your site"
 msgstr "например, machine:42 — связывает услугу с записью вашего сайта"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:227
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:292
 #, elixir-autogen, elixir-format
 msgid "event seat"
 msgstr "место на мероприятии"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:224
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:289
 #, elixir-autogen, elixir-format
 msgid "imported (%{source})"
 msgstr "импорт (%{source})"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:215
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:275
 #, elixir-autogen, elixir-format
 msgid "in a regular slot"
 msgstr "в постоянное время"
@@ -2018,7 +2020,7 @@ msgstr "требует одобрения"
 msgid "no email"
 msgstr "без email"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:274
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:415
 #, elixir-autogen, elixir-format
 msgid "not public"
 msgstr "не публичное"
@@ -2028,12 +2030,13 @@ msgstr "не публичное"
 msgid "pending"
 msgstr "ожидает"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:282
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:425
 #, elixir-autogen, elixir-format
 msgid "scheduled"
 msgstr "запланировано"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:278
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:281
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:305
 #, elixir-autogen, elixir-format
 msgid "service capacity"
 msgstr "вместимость услуги"
@@ -2125,7 +2128,7 @@ msgstr "Бронирование перенесено — %{service}"
 msgid "Pick the weekdays from the list."
 msgstr "Выберите дни недели из списка."
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:403
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:394
 #, elixir-autogen, elixir-format
 msgid "Sell its seats even when the service's own bookings fill it at that time"
 msgstr "Продавать места, даже если собственные бронирования услуги в это время заняли все места"
@@ -2170,7 +2173,7 @@ msgstr "Это бронирование импортировано из кале
 msgid "All bookings across services. Pending entries hold their seat until approved or cancelled."
 msgstr "Бронирования по всем услугам. Ожидающие заявки удерживают место, пока их не одобрят или не отменят."
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:306
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:454
 #, elixir-autogen, elixir-format
 msgid "Delete this event? Its bookings stay active and nobody is told. To cancel them and notify everyone, use Cancel instead."
 msgstr "Удалить это мероприятие? Его бронирования останутся активными, и никто не получит уведомления. Чтобы отменить их и уведомить всех, используйте кнопку «Отменить»."
@@ -2195,12 +2198,12 @@ msgstr "%{name} (в корзине)"
 msgid "%{customer} (%{email}) asked to book %{service}, %{when}."
 msgstr "%{customer} (%{email}) хочет забронировать: %{service}, %{when}."
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:288
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:347
 #, elixir-autogen, elixir-format
 msgid "%{name} restored as active."
 msgstr "%{name}: восстановлено как активное."
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:292
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:351
 #, elixir-autogen, elixir-format
 msgid "%{name} restored as inactive: activate it when it is ready to take bookings."
 msgstr "%{name}: восстановлено как неактивное. Активируйте, когда будете готовы принимать бронирования."

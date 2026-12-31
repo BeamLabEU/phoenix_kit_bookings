@@ -172,94 +172,150 @@ defmodule PhoenixKitBookings.Web.Admin.BookingsLive do
            stays exactly as it was. --%>
       <.nav_tabs class="w-fit" active_tab={@filter} tabs={filter_tabs(@counts)} />
 
-      <.table_default id="bookings-table" fit
-    wrapper_class="card bg-base-100 shadow-lg overflow-x-auto overflow-y-clip">
-          <.table_default_header>
-            <.table_default_row>
-              <.table_default_header_cell lead>{gettext("When")}</.table_default_header_cell>
-              <.table_default_header_cell priority={1}>{gettext("Service")}</.table_default_header_cell>
-              <.table_default_header_cell priority={2}>{gettext("Customer")}</.table_default_header_cell>
-              <.table_default_header_cell priority={3}>{gettext("Status")}</.table_default_header_cell>
-              <.table_default_header_cell class="text-right">{gettext("Actions")}</.table_default_header_cell>
-            </.table_default_row>
-          </.table_default_header>
-          <.table_default_body>
-            <.table_default_row :for={booking <- @bookings} id={"booking-#{booking.uuid}"}>
-              <.table_default_cell lead class="text-sm whitespace-nowrap">{Format.format_range(booking)}</.table_default_cell>
-              <.table_default_cell class="text-sm">
-                {service_name(@services, booking.service_uuid)}
-                <div :if={@unit_names[booking.unit_uuid]} class="text-xs text-base-content/50">
-                  {@unit_names[booking.unit_uuid]}
-                </div>
-                <div :if={booking.total_price} class="text-xs text-base-content/50">
-                  {PhoenixKitBookings.Pricing.format(booking.total_price, booking.currency)}
-                </div>
-              </.table_default_cell>
-              <.table_default_cell class="text-sm">
-                <div>{booking.customer_name || "—"}</div>
-                <div class="text-xs text-base-content/50">{booking.customer_email}</div>
-                <div :if={booking.customer_phone} class="text-xs text-base-content/50">
-                  {booking.customer_phone}
-                </div>
-                <div
-                  :if={booking.notes}
-                  class="text-xs text-base-content/70 whitespace-pre-line max-w-xs mt-1"
-                >
-                  {booking.notes}
-                </div>
-                <div
-                  :if={regular_slot_conflict?(booking)}
-                  class="badge badge-warning badge-sm mt-1"
-                  title={regular_slot_title(booking)}
-                >
-                  {gettext("in a regular slot")}
-                </div>
-              </.table_default_cell>
-              <.table_default_cell>
-                <.status_badge status={booking.status} label={Format.status_label(booking.status)} color={Format.status_badge(booking.status)} size={:md} />
-                <div :if={booking.source == "admin"} class="text-xs text-base-content/50">
-                  {gettext("by admin")}
-                </div>
-                <div :if={booking.source == "import"} class="text-xs text-base-content/50">
-                  {gettext("imported (%{source})", source: booking.external_source)}
-                </div>
-                <div :if={booking.event_uuid} class="text-xs text-base-content/50">
-                  {gettext("event seat")}
-                </div>
-              </.table_default_cell>
-              <.table_default_cell class="text-right">
-                <div class="join">
-                  <button
-                    :if={booking.status == "pending"}
-                    class="btn btn-xs btn-success join-item"
-                    phx-click="confirm"
-                    phx-value-uuid={booking.uuid}
-                  >
-                    {gettext("Approve")}
-                  </button>
-                  <button
-                    :if={booking.status in ["pending", "confirmed"] and booking.source != "import"}
-                    class="btn btn-xs btn-ghost join-item"
-                    phx-click="cancel"
-                    phx-value-uuid={booking.uuid}
-                    data-confirm={gettext("Cancel this booking?")}
-                  >
-                    {gettext("Cancel")}
-                  </button>
-                </div>
-              </.table_default_cell>
-            </.table_default_row>
-            <.table_default_row :if={@bookings == []}>
-              <.table_default_cell colspan={5} class="text-center text-base-content/50 py-8">
-                {gettext("No bookings match this view.")}
-              </.table_default_cell>
-            </.table_default_row>
-          </.table_default_body>
-        </.table_default>
+      <%!-- `fit` drops columns that have no room; the card view (always on a
+           phone, by the toggle elsewhere) is where those can still be read. --%>
+      <.table_default
+        id="bookings-table"
+        fit
+        toggleable={@bookings != []}
+        items={@bookings}
+        wrapper_class="card bg-base-100 shadow-lg overflow-x-auto overflow-y-clip"
+      >
+        <.table_default_header>
+          <.table_default_row>
+            <.table_default_header_cell lead>{gettext("When")}</.table_default_header_cell>
+            <.table_default_header_cell priority={1}>{gettext("Service")}</.table_default_header_cell>
+            <.table_default_header_cell priority={2}>{gettext("Customer")}</.table_default_header_cell>
+            <.table_default_header_cell priority={3}>{gettext("Status")}</.table_default_header_cell>
+            <.table_default_header_cell class="text-right">{gettext("Actions")}</.table_default_header_cell>
+          </.table_default_row>
+        </.table_default_header>
+        <.table_default_body>
+          <.table_default_row :for={booking <- @bookings} id={"booking-#{booking.uuid}"}>
+            <.table_default_cell lead class="text-sm">
+              {Format.format_range(booking)}
+            </.table_default_cell>
+            <.table_default_cell class="text-sm">
+              <.service_details booking={booking} services={@services} unit_names={@unit_names} />
+            </.table_default_cell>
+            <.table_default_cell class="text-sm">
+              <.customer_details booking={booking} />
+            </.table_default_cell>
+            <.table_default_cell>
+              <.status_details booking={booking} />
+            </.table_default_cell>
+            <.table_default_cell class="text-right">
+              <.row_actions booking={booking} />
+            </.table_default_cell>
+          </.table_default_row>
+          <.table_default_row :if={@bookings == []}>
+            <.table_default_cell colspan={5} class="text-center text-base-content/50 py-8">
+              {gettext("No bookings match this view.")}
+            </.table_default_cell>
+          </.table_default_row>
+        </.table_default_body>
+        <:card_body :let={booking}>
+          <div class="text-sm font-medium">
+            {Format.format_range(booking)}
+          </div>
+          <div class="text-sm">
+            <.service_details booking={booking} services={@services} unit_names={@unit_names} />
+          </div>
+          <div class="text-sm">
+            <.customer_details booking={booking} />
+          </div>
+          <div class="text-sm">
+            <.status_details booking={booking} />
+          </div>
+        </:card_body>
+        <:card_actions :let={booking}>
+          <.row_actions booking={booking} />
+        </:card_actions>
+      </.table_default>
 
       <p :if={@truncated} class="text-sm text-base-content/60">
         {gettext("Showing the first %{count} bookings of this view.", count: length(@bookings))}
       </p>
+    </div>
+    """
+  end
+
+  attr(:booking, :map, required: true)
+  attr(:services, :map, required: true)
+  attr(:unit_names, :map, required: true)
+
+  defp service_details(assigns) do
+    ~H"""
+    {service_name(@services, @booking.service_uuid)}
+    <div :if={@unit_names[@booking.unit_uuid]} class="text-xs text-base-content/50">
+      {@unit_names[@booking.unit_uuid]}
+    </div>
+    <div :if={@booking.total_price} class="text-xs text-base-content/50">
+      {PhoenixKitBookings.Pricing.format(@booking.total_price, @booking.currency)}
+    </div>
+    """
+  end
+
+  attr(:booking, :map, required: true)
+
+  defp customer_details(assigns) do
+    ~H"""
+    <div>{@booking.customer_name || "—"}</div>
+    <div class="text-xs text-base-content/50">{@booking.customer_email}</div>
+    <div :if={@booking.customer_phone} class="text-xs text-base-content/50">
+      {@booking.customer_phone}
+    </div>
+    <%!-- On one line: `whitespace-pre-line` shows the template's own line breaks. --%>
+    <div :if={@booking.notes} class="text-xs text-base-content/70 whitespace-pre-line max-w-xs mt-1">{@booking.notes}</div>
+    <div
+      :if={regular_slot_conflict?(@booking)}
+      class="badge badge-warning badge-sm mt-1"
+      title={regular_slot_title(@booking)}
+    >
+      {gettext("in a regular slot")}
+    </div>
+    """
+  end
+
+  attr(:booking, :map, required: true)
+
+  defp status_details(assigns) do
+    ~H"""
+    <.status_badge status={@booking.status} label={Format.status_label(@booking.status)} color={Format.status_badge(@booking.status)} size={:md} />
+    <div :if={@booking.source == "admin"} class="text-xs text-base-content/50">
+      {gettext("by admin")}
+    </div>
+    <div :if={@booking.source == "import"} class="text-xs text-base-content/50">
+      {gettext("imported (%{source})", source: @booking.external_source)}
+    </div>
+    <div :if={@booking.event_uuid} class="text-xs text-base-content/50">
+      {gettext("event seat")}
+    </div>
+    """
+  end
+
+  attr(:booking, :map, required: true)
+
+  defp row_actions(assigns) do
+    ~H"""
+    <div class="join">
+      <button
+        :if={@booking.status == "pending"}
+        class="btn btn-xs btn-success join-item"
+        phx-click="confirm"
+        phx-value-uuid={@booking.uuid}
+      >
+        {gettext("Approve")}
+      </button>
+      <button
+        :if={@booking.status in ["pending", "confirmed"] and @booking.source != "import"}
+        class="btn btn-xs btn-ghost join-item"
+        phx-click="cancel"
+        phx-value-uuid={@booking.uuid}
+        data-confirm={gettext("Cancel this booking?")}
+      >
+        {gettext("Cancel")}
+      </button>
     </div>
     """
   end

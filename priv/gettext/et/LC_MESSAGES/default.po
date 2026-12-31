@@ -52,7 +52,7 @@ msgid_plural "%{count} nights"
 msgstr[0] "%{count} öö"
 msgstr[1] "%{count} ööd"
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:210
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:270
 #, elixir-autogen, elixir-format
 msgid "%{count} on waitlist"
 msgstr "%{count} ootejärjekorras"
@@ -138,7 +138,7 @@ msgstr "Roll"
 msgid "A spot opened up — %{service}"
 msgstr "Koht vabanes — %{service}"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:181
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:180
 #, elixir-autogen, elixir-format
 msgid "About"
 msgstr "Tutvustus"
@@ -153,22 +153,22 @@ msgstr "Kontode e-postid (valitud kontod)"
 msgid "Account flag (custom field key)"
 msgstr "Konto lipp (lisavälja võti)"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:183
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:261
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:193
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:190
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:268
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:200
 #, elixir-autogen, elixir-format
 msgid "Actions"
 msgstr "Toimingud"
 
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:910
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:965
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:235
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:304
 #, elixir-autogen, elixir-format
 msgid "Activate"
 msgstr "Aktiveeri"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:119
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:185
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:118
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:184
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:900
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:955
 #: lib/phoenix_kit_bookings/web/admin/services_live.ex:144
@@ -203,12 +203,12 @@ msgstr "Lisa üksus"
 msgid "All"
 msgstr "Kõik"
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:285
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:344
 #, elixir-autogen, elixir-format
 msgid "Anyone"
 msgstr "Kõik"
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:283
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:342
 #, elixir-autogen, elixir-format
 msgid "Anyone · needs approval"
 msgstr "Kõik · vajab kinnitust"
@@ -223,7 +223,7 @@ msgstr "Kõik — külalised broneerivad nime ja e-postiga"
 msgid "Applies to"
 msgstr "Kehtib"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:238
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:308
 #, elixir-autogen, elixir-format
 msgid "Approve"
 msgstr "Kinnita"
@@ -369,7 +369,7 @@ msgid "Booking request received — %{service}"
 msgstr "Broneerimissoov on vastu võetud — %{service}"
 
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:613
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:190
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:197
 #, elixir-autogen, elixir-format
 msgid "Booking shape"
 msgstr "Broneeringu kuju"
@@ -415,8 +415,8 @@ msgstr "Kalendrivoo URL"
 msgid "Calendar sync failed: %{reason}"
 msgstr "Kalendri sünkroonimine ebaõnnestus: %{reason}"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:247
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:297
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:317
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:445
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:797
 #, elixir-autogen, elixir-format
 msgid "Cancel"
@@ -427,7 +427,7 @@ msgstr "Tühista"
 msgid "Cancel booking"
 msgstr "Tühista broneering"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:245
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:315
 #, elixir-autogen, elixir-format
 msgid "Cancel this booking?"
 msgstr "Kas tühistada see broneering?"
@@ -437,7 +437,7 @@ msgstr "Kas tühistada see broneering?"
 msgid "Cancel this booking? This cannot be undone."
 msgstr "Kas tühistada see broneering? Seda ei saa tagasi võtta."
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:295
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:443
 #, elixir-autogen, elixir-format
 msgid "Cancel this event? Everyone signed up is told."
 msgstr "Kas tühistada see üritus? Kõigile registreerunutele antakse teada."
@@ -568,7 +568,7 @@ msgstr "Hinnavalikut ei õnnestunud uuendada."
 msgid "Could not update that unit."
 msgstr "Üksust ei õnnestunud uuendada."
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:337
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:328
 #, elixir-autogen, elixir-format
 msgid "Create a service first: every event is an occurrence of one."
 msgstr "Loo esmalt teenus: iga üritus on mõne teenuse toimumiskord."
@@ -578,7 +578,7 @@ msgstr "Loo esmalt teenus: iga üritus on mõne teenuse toimumiskord."
 msgid "Currency"
 msgstr "Valuuta"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:181
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:188
 #, elixir-autogen, elixir-format
 msgid "Customer"
 msgstr "Klient"
@@ -618,7 +618,7 @@ msgstr "Päevad — terve päeva broneeringud"
 
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:910
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:965
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:226
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:295
 #, elixir-autogen, elixir-format
 msgid "Deactivate"
 msgstr "Deaktiveeri"
@@ -633,16 +633,16 @@ msgstr "dets"
 msgid "Default length (minutes)"
 msgstr "Vaikimisi pikkus (minutit)"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:312
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:140
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:460
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:139
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:918
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:973
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:261
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:330
 #, elixir-autogen, elixir-format
 msgid "Delete"
 msgstr "Kustuta"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:309
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:457
 #, elixir-autogen, elixir-format
 msgid "Delete this event? Its bookings stay in the reservations list."
 msgstr "Kas kustutada see üritus? Selle broneeringud jäävad broneeringute nimekirja."
@@ -652,7 +652,7 @@ msgstr "Kas kustutada see üritus? Selle broneeringud jäävad broneeringute nim
 msgid "Delete this price option? Past bookings keep their total."
 msgstr "Kas kustutada see hinnavalik? Varasemad broneeringud säilitavad oma summa."
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:138
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:137
 #, elixir-autogen, elixir-format
 msgid "Delete this profile? Its services and events stay."
 msgstr "Kas kustutada see profiil? Selle teenused ja üritused jäävad alles."
@@ -662,7 +662,7 @@ msgstr "Kas kustutada see profiil? Selle teenused ja üritused jäävad alles."
 msgid "Delete this unit? Past bookings keep their history."
 msgstr "Kas kustutada see üksus? Varasemad broneeringud säilitavad oma ajaloo."
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:381
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:372
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:588
 #, elixir-autogen, elixir-format
 msgid "Description"
@@ -678,8 +678,8 @@ msgstr "Kirjeldus (valikuline)"
 msgid "Each service defines its own booking shape — daily stays, fixed slots, or free-form times."
 msgstr "Iga teenus määrab oma broneeringu kuju — päevased peatumised, kindlad ajad või vabalt valitud ajad."
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:288
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:132
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:436
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:131
 #, elixir-autogen, elixir-format
 msgid "Edit"
 msgstr "Muuda"
@@ -689,12 +689,12 @@ msgstr "Muuda"
 msgid "Edit Service"
 msgstr "Muuda teenust"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:329
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:320
 #, elixir-autogen, elixir-format
 msgid "Edit event"
 msgstr "Muuda üritust"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:157
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:156
 #, elixir-autogen, elixir-format
 msgid "Edit host profile"
 msgstr "Muuda läbiviija profiili"
@@ -711,12 +711,12 @@ msgstr "Muuda teenust"
 msgid "Email"
 msgstr "E-post"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:368
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:359
 #, elixir-autogen, elixir-format
 msgid "Ends"
 msgstr "Lõpeb"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:258
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:265
 #, elixir-autogen, elixir-format
 msgid "Event"
 msgstr "Üritus"
@@ -817,7 +817,7 @@ msgstr "Kogu ajakava"
 msgid "Fully booked? Join the waitlist and get an email when a spot frees up."
 msgstr "Kõik on broneeritud? Liitu ootejärjekorraga ja saad e-kirja, kui koht vabaneb."
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:178
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:177
 #, elixir-autogen, elixir-format
 msgid "Headline"
 msgstr "Lühitutvustus"
@@ -861,8 +861,8 @@ msgstr "Tund"
 msgid "Hours"
 msgstr "Kellaajad"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:119
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:185
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:118
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:184
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:900
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:955
 #: lib/phoenix_kit_bookings/web/admin/services_live.ex:150
@@ -900,13 +900,13 @@ msgstr "Liik"
 msgid "Last sync: %{at}"
 msgstr "Viimane sünkroonimine: %{at}"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:366
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:357
 #, elixir-autogen, elixir-format
 msgid "Location (optional)"
 msgstr "Asukoht (valikuline)"
 
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:705
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:280
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:339
 #, elixir-autogen, elixir-format
 msgid "Login required"
 msgstr "Sisselogimine nõutud"
@@ -992,15 +992,15 @@ msgstr "Minutid — kellaajaga broneeringud (kindlad või vabad ajad)"
 msgid "Mon"
 msgstr "E"
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:242
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:311
 #, elixir-autogen, elixir-format
 msgid "Move this service to trash? Its bookings stay."
 msgstr "Kas viia see teenus prügikasti? Selle broneeringud jäävad alles."
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:171
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:170
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:581
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:988
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:189
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:196
 #: lib/phoenix_kit_bookings/web/public/booking_flow.ex:691
 #, elixir-autogen, elixir-format
 msgid "Name"
@@ -1017,22 +1017,22 @@ msgstr "Nimega üksused"
 msgid "New Service"
 msgstr "Uus teenus"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:329
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:320
 #, elixir-autogen, elixir-format
 msgid "New event"
 msgstr "Uus üritus"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:332
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:323
 #, elixir-autogen, elixir-format
 msgid "New event instead"
 msgstr "Hoopis uus üritus"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:157
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:156
 #, elixir-autogen, elixir-format
 msgid "New host profile"
 msgstr "Uus läbiviija profiil"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:160
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:159
 #, elixir-autogen, elixir-format
 msgid "New profile instead"
 msgstr "Hoopis uus profiil"
@@ -1063,12 +1063,12 @@ msgstr "Ööbimised · %{stay} · %{units}"
 msgid "Nights — hotel-style stays (checkout day not charged)"
 msgstr "Ööd — hotellilaadne peatumine (lahkumispäeva eest ei maksta)"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:254
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:213
 #, elixir-autogen, elixir-format
 msgid "No bookings match this view."
 msgstr "Sellele vaatele ei vasta ühtki broneeringut."
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:319
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:292
 #, elixir-autogen, elixir-format
 msgid "No events yet."
 msgstr "Üritusi veel pole."
@@ -1088,7 +1088,7 @@ msgstr "Sel kuupäeval vabu aegu pole — proovi mõnda teist päeva."
 msgid "No host profile"
 msgstr "Läbiviija profiil puudub"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:147
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:146
 #, elixir-autogen, elixir-format
 msgid "No host profiles yet."
 msgstr "Läbiviijate profiile veel pole."
@@ -1103,7 +1103,7 @@ msgstr "Teenusepakkuja puudub"
 msgid "No rules = always open. Weekly rules set opening hours; a rule with a date overrides the weekly rules on that date; a closed rule blocks the whole day, and needs no times. With only closed rules, every other day stays open."
 msgstr "Reegliteta = alati avatud. Iganädalased reeglid määravad lahtiolekuajad; kuupäevaga reegel asendab sel päeval iganädalased reeglid; suletud reegel blokeerib terve päeva ega vaja kellaaegu. Kui on ainult suletud reeglid, jäävad kõik teised päevad avatuks."
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:268
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:223
 #, elixir-autogen, elixir-format
 msgid "No services yet. Create one to start taking bookings."
 msgstr "Teenuseid veel pole. Loo üks, et broneeringuid vastu võtta."
@@ -1193,7 +1193,7 @@ msgstr "Ootel"
 msgid "Per"
 msgstr "Ühiku kohta"
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:259
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:328
 #, elixir-autogen, elixir-format
 msgid "Permanently delete this service AND all of its bookings?"
 msgstr "Kas kustutada see teenus JA kõik selle broneeringud jäädavalt?"
@@ -1209,17 +1209,18 @@ msgstr "Isik %{id}"
 msgid "Phone (optional)"
 msgstr "Telefon (valikuline)"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:179
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:178
 #, elixir-autogen, elixir-format
 msgid "Photo URL"
 msgstr "Foto URL"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:259
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:266
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:305
 #, elixir-autogen, elixir-format
 msgid "Places"
 msgstr "Kohad"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:372
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:363
 #, elixir-autogen, elixir-format
 msgid "Places (blank = the service's capacity)"
 msgstr "Kohti (tühi = teenuse mahutavus)"
@@ -1244,7 +1245,7 @@ msgstr "Eelmine kuu"
 msgid "Price"
 msgstr "Hind"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:378
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:369
 #, elixir-autogen, elixir-format
 msgid "Price (blank = the service's price)"
 msgstr "Hind (tühi = teenuse hind)"
@@ -1371,7 +1372,7 @@ msgstr "Broneeringud"
 msgid "Reservations: %{url}"
 msgstr "Broneeringud: %{url}"
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:252
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:321
 #, elixir-autogen, elixir-format
 msgid "Restore"
 msgstr "Taasta"
@@ -1386,7 +1387,7 @@ msgstr "Rolli nimi (roll)"
 msgid "Role: %{role}"
 msgstr "Roll: %{role}"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:361
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:352
 #, elixir-autogen, elixir-format
 msgid "Run by"
 msgstr "Läbiviija"
@@ -1407,12 +1408,12 @@ msgstr "L"
 msgid "Save"
 msgstr "Salvesta"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:407
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:398
 #, elixir-autogen, elixir-format
 msgid "Save event"
 msgstr "Salvesta üritus"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:188
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:187
 #, elixir-autogen, elixir-format
 msgid "Save profile"
 msgstr "Salvesta profiil"
@@ -1427,8 +1428,8 @@ msgstr "Salvesta esmalt teenus — siis saab siia saadavusreegleid lisada."
 msgid "Sep"
 msgstr "sept"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:180
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:356
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:187
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:347
 #, elixir-autogen, elixir-format
 msgid "Service"
 msgstr "Teenus"
@@ -1457,12 +1458,12 @@ msgstr "Seaded"
 msgid "Settings saved."
 msgstr "Seaded salvestati."
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:391
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:382
 #, elixir-autogen, elixir-format
 msgid "Show on the public schedule"
 msgstr "Näita avalikus ajakavas"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:261
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:237
 #, elixir-autogen, elixir-format
 msgid "Showing the first %{count} bookings of this view."
 msgstr "Näidatakse selle vaate esimest %{count} broneeringut."
@@ -1473,7 +1474,8 @@ msgstr "Näidatakse selle vaate esimest %{count} broneeringut."
 msgid "Sign up"
 msgstr "Registreeru"
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:191
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:198
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:235
 #, elixir-autogen, elixir-format
 msgid "Signup"
 msgstr "Registreerumine"
@@ -1498,7 +1500,7 @@ msgstr "Aeg algab iga (minutit, tühi = pikkus)"
 msgid "Slots · %{duration} min every %{interval} min · %{seats}"
 msgstr "Ajad · %{duration} min iga %{interval} min järel · %{seats}"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:175
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:174
 #, elixir-autogen, elixir-format
 msgid "Slug (public URL)"
 msgstr "Lühinimi (avalik URL)"
@@ -1529,15 +1531,15 @@ msgstr "Kindel kuupäev (valikuline)"
 msgid "Standard"
 msgstr "Tavahind"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:367
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:358
 #, elixir-autogen, elixir-format
 msgid "Starts"
 msgstr "Algab"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:182
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:260
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:184
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:192
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:189
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:267
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:183
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:199
 #, elixir-autogen, elixir-format
 msgid "Status"
 msgstr "Olek"
@@ -1637,7 +1639,7 @@ msgstr "Valitud aeg on liiga lühike."
 msgid "The selected times are not valid."
 msgstr "Valitud ajad ei sobi."
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:362
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:353
 #, elixir-autogen, elixir-format
 msgid "The service's host"
 msgstr "Teenuse läbiviija"
@@ -1710,7 +1712,7 @@ msgstr "N"
 msgid "Time unit"
 msgstr "Ajaühik"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:365
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:356
 #, elixir-autogen, elixir-format
 msgid "Title"
 msgstr "Pealkiri"
@@ -1745,7 +1747,7 @@ msgid "Totals are computed and stored on each booking. Payment collection is not
 msgstr "Summad arvutatakse ja salvestatakse iga broneeringu juurde. Maksete vastuvõtmine pole veel ühendatud — broneeringud näitavad, mis on tasumata."
 
 #: lib/phoenix_kit_bookings/web/admin/services_live.ex:156
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:244
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:313
 #, elixir-autogen, elixir-format
 msgid "Trash"
 msgstr "Prügikast"
@@ -1796,12 +1798,12 @@ msgstr "Kasutajad haldavad ainult enda teenuseid. Õigus \"Halda kõiki broneeri
 msgid "Users may create their own services"
 msgstr "Kasutajad võivad luua oma teenuseid"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:279
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:335
 #, elixir-autogen, elixir-format
 msgid "Usually %{holders}'s time"
 msgstr "Tavaliselt kliendi %{holders} aeg"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:129
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:128
 #, elixir-autogen, elixir-format
 msgid "View"
 msgstr "Vaata"
@@ -1822,8 +1824,8 @@ msgstr "Nädalapäev"
 msgid "What's on"
 msgstr "Mis toimub"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:179
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:257
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:186
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:264
 #, elixir-autogen, elixir-format
 msgid "When"
 msgstr "Millal"
@@ -1943,7 +1945,7 @@ msgstr "suvaline pikkus"
 msgid "at least %{min}"
 msgstr "vähemalt %{min}"
 
-#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:176
+#: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:175
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:586
 #, elixir-autogen, elixir-format
 msgid "auto-generated from the name when left blank"
@@ -1954,12 +1956,12 @@ msgstr "tühjaks jättes luuakse nimest automaatselt"
 msgid "blank = no email"
 msgstr "tühi = e-kirja ei saadeta"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:221
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:286
 #, elixir-autogen, elixir-format
 msgid "by admin"
 msgstr "admini poolt"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:282
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:425
 #: lib/phoenix_kit_bookings/web/format.ex:111
 #, elixir-autogen, elixir-format
 msgid "cancelled"
@@ -1980,17 +1982,17 @@ msgstr "kinnitatud"
 msgid "e.g. machine:42 — links this service to a record of your site"
 msgstr "nt machine:42 — seob teenuse sinu saidi kirjega"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:227
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:292
 #, elixir-autogen, elixir-format
 msgid "event seat"
 msgstr "koht üritusel"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:224
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:289
 #, elixir-autogen, elixir-format
 msgid "imported (%{source})"
 msgstr "imporditud (%{source})"
 
-#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:215
+#: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:275
 #, elixir-autogen, elixir-format
 msgid "in a regular slot"
 msgstr "püsiajal"
@@ -2011,7 +2013,7 @@ msgstr "vajab kinnitust"
 msgid "no email"
 msgstr "e-post puudub"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:274
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:415
 #, elixir-autogen, elixir-format
 msgid "not public"
 msgstr "pole avalik"
@@ -2021,12 +2023,13 @@ msgstr "pole avalik"
 msgid "pending"
 msgstr "ootel"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:282
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:425
 #, elixir-autogen, elixir-format
 msgid "scheduled"
 msgstr "kavas"
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:278
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:281
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:305
 #, elixir-autogen, elixir-format
 msgid "service capacity"
 msgstr "teenuse mahutavus"
@@ -2118,7 +2121,7 @@ msgstr "Broneering on muudetud — %{service}"
 msgid "Pick the weekdays from the list."
 msgstr "Vali nädalapäevad loendist."
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:403
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:394
 #, elixir-autogen, elixir-format
 msgid "Sell its seats even when the service's own bookings fill it at that time"
 msgstr "Müü kohti ka siis, kui teenuse enda broneeringud on sel ajal kõik kohad täitnud"
@@ -2163,7 +2166,7 @@ msgstr "See broneering pärineb imporditud kalendrist; muuda seda seal."
 msgid "All bookings across services. Pending entries hold their seat until approved or cancelled."
 msgstr "Kõigi teenuste broneeringud. Ootel broneeringud hoiavad kohta, kuni need kinnitatakse või tühistatakse."
 
-#: lib/phoenix_kit_bookings/web/admin/events_live.ex:306
+#: lib/phoenix_kit_bookings/web/admin/events_live.ex:454
 #, elixir-autogen, elixir-format
 msgid "Delete this event? Its bookings stay active and nobody is told. To cancel them and notify everyone, use Cancel instead."
 msgstr "Kas kustutada see üritus? Selle broneeringud jäävad kehtima ja kellelegi ei teatata. Broneeringute tühistamiseks ja kõigi teavitamiseks kasuta hoopis nuppu Tühista."
@@ -2188,12 +2191,12 @@ msgstr "%{name} (prügikastis)"
 msgid "%{customer} (%{email}) asked to book %{service}, %{when}."
 msgstr "%{customer} (%{email}) soovib broneerida: %{service}, %{when}."
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:288
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:347
 #, elixir-autogen, elixir-format
 msgid "%{name} restored as active."
 msgstr "%{name} on taastatud aktiivsena."
 
-#: lib/phoenix_kit_bookings/web/admin/services_live.ex:292
+#: lib/phoenix_kit_bookings/web/admin/services_live.ex:351
 #, elixir-autogen, elixir-format
 msgid "%{name} restored as inactive: activate it when it is ready to take bookings."
 msgstr "%{name} on taastatud mitteaktiivsena: aktiveeri see, kui see on broneeringuteks valmis."

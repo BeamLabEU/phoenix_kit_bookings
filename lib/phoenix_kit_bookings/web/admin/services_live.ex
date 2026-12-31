@@ -182,94 +182,153 @@ defmodule PhoenixKitBookings.Web.Admin.ServicesLive do
            stays exactly as it was. --%>
       <.nav_tabs class="w-fit" active_tab={@filter} tabs={filter_tabs(@counts)} />
 
-      <.table_default id="services-table" fit
-    wrapper_class="card bg-base-100 shadow-lg overflow-x-auto overflow-y-clip">
-          <.table_default_header>
-            <.table_default_row>
-              <.table_default_header_cell lead>{gettext("Name")}</.table_default_header_cell>
-              <.table_default_header_cell priority={1}>{gettext("Booking shape")}</.table_default_header_cell>
-              <.table_default_header_cell priority={2}>{gettext("Signup")}</.table_default_header_cell>
-              <.table_default_header_cell priority={3}>{gettext("Status")}</.table_default_header_cell>
-              <.table_default_header_cell class="text-right">{gettext("Actions")}</.table_default_header_cell>
-            </.table_default_row>
-          </.table_default_header>
-          <.table_default_body>
-            <.table_default_row :for={service <- @services} id={"service-#{service.uuid}"}>
-              <.table_default_cell lead>
-                <.link
-                  navigate={Paths.admin_service_edit(service.uuid)}
-                  class="link link-hover font-medium"
-                >
-                  {service.name}
-                </.link>
-                <div class="text-xs text-base-content/50">/{service.slug}</div>
-              </.table_default_cell>
-              <.table_default_cell class="text-sm">
-                {Format.mode_summary(service)}
-                <div :if={@waitlist_counts[service.uuid]} class="text-xs text-warning">
-                  {gettext("%{count} on waitlist", count: @waitlist_counts[service.uuid])}
-                </div>
-              </.table_default_cell>
-              <.table_default_cell class="text-sm">
-                {signup_label(service)}
-              </.table_default_cell>
-              <.table_default_cell><.status_badge status={service.status} label={Format.service_status_label(service.status)} color={Format.service_badge(service.status)} size={:md} /></.table_default_cell>
-              <.table_default_cell class="text-right">
-                <div class="join">
-                  <button
-                    :if={service.status == "active"}
-                    class="btn btn-xs join-item"
-                    phx-click="set_status"
-                    phx-value-uuid={service.uuid}
-                    phx-value-status="inactive"
-                  >
-                    {gettext("Deactivate")}
-                  </button>
-                  <button
-                    :if={service.status == "inactive"}
-                    class="btn btn-xs join-item"
-                    phx-click="set_status"
-                    phx-value-uuid={service.uuid}
-                    phx-value-status="active"
-                  >
-                    {gettext("Activate")}
-                  </button>
-                  <button
-                    :if={service.status != "trashed"}
-                    class="btn btn-xs btn-ghost join-item"
-                    phx-click="trash"
-                    phx-value-uuid={service.uuid}
-                    data-confirm={gettext("Move this service to trash? Its bookings stay.")}
-                  >
-                    {gettext("Trash")}
-                  </button>
-                  <button
-                    :if={service.status == "trashed"}
-                    class="btn btn-xs join-item"
-                    phx-click="restore"
-                    phx-value-uuid={service.uuid}
-                  >
-                    {gettext("Restore")}
-                  </button>
-                  <button
-                    :if={service.status == "trashed"}
-                    class="btn btn-xs btn-error join-item"
-                    phx-click="delete"
-                    phx-value-uuid={service.uuid}
-                    data-confirm={gettext("Permanently delete this service AND all of its bookings?")}
-                  >
-                    {gettext("Delete")}
-                  </button>
-                </div>
-              </.table_default_cell>
-            </.table_default_row>
-            <.table_default_row :if={@services == []}>
-              <.table_default_cell colspan={5} class="text-center text-base-content/50 py-8">
-                {gettext("No services yet. Create one to start taking bookings.")}
-              </.table_default_cell>
-            </.table_default_row>
-          </.table_default_body>
-        </.table_default>
+      <%!-- `fit` drops columns that have no room; the card view (always on a
+           phone, by the toggle elsewhere) is where those can still be read. --%>
+      <.table_default
+        id="services-table"
+        fit
+        toggleable={@services != []}
+        items={@services}
+        wrapper_class="card bg-base-100 shadow-lg overflow-x-auto overflow-y-clip"
+      >
+        <.table_default_header>
+          <.table_default_row>
+            <.table_default_header_cell lead>{gettext("Name")}</.table_default_header_cell>
+            <.table_default_header_cell priority={1}>{gettext("Booking shape")}</.table_default_header_cell>
+            <.table_default_header_cell priority={2}>{gettext("Signup")}</.table_default_header_cell>
+            <.table_default_header_cell priority={3}>{gettext("Status")}</.table_default_header_cell>
+            <.table_default_header_cell class="text-right">{gettext("Actions")}</.table_default_header_cell>
+          </.table_default_row>
+        </.table_default_header>
+        <.table_default_body>
+          <.table_default_row :for={service <- @services} id={"service-#{service.uuid}"}>
+            <.table_default_cell lead>
+              <.service_heading service={service} />
+            </.table_default_cell>
+            <.table_default_cell class="text-sm">
+              <.shape_details service={service} waitlist_counts={@waitlist_counts} />
+            </.table_default_cell>
+            <.table_default_cell class="text-sm">
+              {signup_label(service)}
+            </.table_default_cell>
+            <.table_default_cell>
+              <.service_status service={service} />
+            </.table_default_cell>
+            <.table_default_cell class="text-right">
+              <.row_actions service={service} />
+            </.table_default_cell>
+          </.table_default_row>
+          <.table_default_row :if={@services == []}>
+            <.table_default_cell colspan={5} class="text-center text-base-content/50 py-8">
+              {gettext("No services yet. Create one to start taking bookings.")}
+            </.table_default_cell>
+          </.table_default_row>
+        </.table_default_body>
+        <:card_body :let={service}>
+          <div class="text-sm font-medium">
+            <.service_heading service={service} />
+          </div>
+          <div class="text-sm">
+            <.shape_details service={service} waitlist_counts={@waitlist_counts} />
+          </div>
+          <div class="text-sm">
+            {gettext("Signup")}: {signup_label(service)}
+          </div>
+          <div class="text-sm">
+            <.service_status service={service} />
+          </div>
+        </:card_body>
+        <:card_actions :let={service}>
+          <.row_actions service={service} />
+        </:card_actions>
+      </.table_default>
+    </div>
+    """
+  end
+
+  attr(:service, :map, required: true)
+
+  defp service_heading(assigns) do
+    ~H"""
+    <.link
+      navigate={Paths.admin_service_edit(@service.uuid)}
+      class="link link-hover font-medium"
+    >
+      {@service.name}
+    </.link>
+    <div class="text-xs text-base-content/50">/{@service.slug}</div>
+    """
+  end
+
+  attr(:service, :map, required: true)
+  attr(:waitlist_counts, :map, required: true)
+
+  defp shape_details(assigns) do
+    ~H"""
+    {Format.mode_summary(@service)}
+    <div :if={@waitlist_counts[@service.uuid]} class="text-xs text-warning">
+      {gettext("%{count} on waitlist", count: @waitlist_counts[@service.uuid])}
+    </div>
+    """
+  end
+
+  attr(:service, :map, required: true)
+
+  defp service_status(assigns) do
+    ~H"""
+    <.status_badge status={@service.status} label={Format.service_status_label(@service.status)} color={Format.service_badge(@service.status)} size={:md} />
+    """
+  end
+
+  attr(:service, :map, required: true)
+
+  defp row_actions(assigns) do
+    ~H"""
+    <div class="join">
+      <button
+        :if={@service.status == "active"}
+        class="btn btn-xs join-item"
+        phx-click="set_status"
+        phx-value-uuid={@service.uuid}
+        phx-value-status="inactive"
+      >
+        {gettext("Deactivate")}
+      </button>
+      <button
+        :if={@service.status == "inactive"}
+        class="btn btn-xs join-item"
+        phx-click="set_status"
+        phx-value-uuid={@service.uuid}
+        phx-value-status="active"
+      >
+        {gettext("Activate")}
+      </button>
+      <button
+        :if={@service.status != "trashed"}
+        class="btn btn-xs btn-ghost join-item"
+        phx-click="trash"
+        phx-value-uuid={@service.uuid}
+        data-confirm={gettext("Move this service to trash? Its bookings stay.")}
+      >
+        {gettext("Trash")}
+      </button>
+      <button
+        :if={@service.status == "trashed"}
+        class="btn btn-xs join-item"
+        phx-click="restore"
+        phx-value-uuid={@service.uuid}
+      >
+        {gettext("Restore")}
+      </button>
+      <button
+        :if={@service.status == "trashed"}
+        class="btn btn-xs btn-error join-item"
+        phx-click="delete"
+        phx-value-uuid={@service.uuid}
+        data-confirm={gettext("Permanently delete this service AND all of its bookings?")}
+      >
+        {gettext("Delete")}
+      </button>
     </div>
     """
   end
