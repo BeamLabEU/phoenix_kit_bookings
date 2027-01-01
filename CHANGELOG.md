@@ -4,6 +4,26 @@ All notable changes to **PhoenixKitBookings** are documented here. The format
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 project adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.5.0 - 2027-01-01
+
+No migration.
+
+### Changed
+
+- **Requires `phoenix_kit >= 3.15.0 and < 4.0.0`** (was `>= 3.14.1`). Update core together with this release (`mix deps.update phoenix_kit`); a host on an older core stays on the previous version.
+- The bookings, events, hosts and services lists fit the page, with core's status badges, and have a card view that shows the columns a narrow table leaves out (#15).
+- Month and weekday names come from core's translations.
+
+### Fixed
+
+- **A refused change of Time unit says what blocks it** (#13): it counts the upcoming bookings, holds and events, in the form's own words and translated.
+- **The approval mail says approve or cancel** (#13); it named a Decline button that does not exist.
+- An event's page asks to log in to sign up, not to book a service (#13).
+- **A visitor past the hold limit is told that the picked time is not held** while they fill in the form (#13).
+- **`mix phoenix_kit.update` no longer takes an unreadable database for a missing installation.** The migration version is read through core's `ModuleChain`, which raises when it cannot read it. A failed read used to count as "not installed", which could produce a migration whose rollback drops the module's tables.
+- Rolling the migration back honours the version it is given when the options are a map.
+- **The calendar feed sync is queued on a host whose Oban tables are older than Oban's schema version 14.** The insert named a job state such a schema does not have and was refused.
+
 ## 0.4.0 - 2026-12-28
 
 A correctness release: bookings, the waitlist, the iCal sync, and what a site
