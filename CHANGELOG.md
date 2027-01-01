@@ -11,6 +11,8 @@ No migration.
 ### Changed
 
 - **Requires `phoenix_kit >= 3.15.0 and < 4.0.0`** (was `>= 3.14.1`). Update core together with this release (`mix deps.update phoenix_kit`); a host on an older core stays on the previous version.
+- **Requires `beamlab_countries` 2.2.1 or later** (a new direct dependency; core already brings the package in).
+- **Prices are written the way each language does**: "€80.00" in English, "80,00 €" in Estonian and Russian, instead of "80.00 EUR" everywhere. This covers the booking pages, the admin lists and the mails. A currency code the library does not know is shown as typed.
 - The bookings, events, hosts and services lists fit the page, with core's status badges, and have a card view that shows the columns a narrow table leaves out (#15).
 - Month and weekday names come from core's translations.
 
