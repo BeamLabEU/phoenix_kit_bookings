@@ -228,11 +228,6 @@ msgstr "Kehtib"
 msgid "Approve"
 msgstr "Kinnita"
 
-#: lib/phoenix_kit_bookings/web/format.ex:66
-#, elixir-autogen, elixir-format
-msgid "Apr"
-msgstr "apr"
-
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1006
 #, elixir-autogen, elixir-format
 msgid "As the service"
@@ -247,11 +242,6 @@ msgstr "Määratud:"
 #, elixir-autogen, elixir-format
 msgid "Assigned: %{name}"
 msgstr "Määratud: %{name}"
-
-#: lib/phoenix_kit_bookings/web/format.ex:70
-#, elixir-autogen, elixir-format
-msgid "Aug"
-msgstr "aug"
 
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:803
 #: lib/phoenix_kit_bookings/web/public/host_live.ex:127
@@ -623,11 +613,6 @@ msgstr "Päevad — terve päeva broneeringud"
 msgid "Deactivate"
 msgstr "Deaktiveeri"
 
-#: lib/phoenix_kit_bookings/web/format.ex:74
-#, elixir-autogen, elixir-format
-msgid "Dec"
-msgstr "dets"
-
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:629
 #, elixir-autogen, elixir-format
 msgid "Default length (minutes)"
@@ -759,11 +744,6 @@ msgstr "Väline kalender (iCal import)"
 msgid "Extra rates beside the standard price — a trainer's solo-lesson rate, a members' price. Each says who may book at it; customers see only the options they are entitled to."
 msgstr "Lisahinnad tavahinna kõrval — treeneri personaaltunni hind, liikmehind. Igaühe juures on kirjas, kes sellega broneerida võib; kliendid näevad ainult neile lubatud valikuid."
 
-#: lib/phoenix_kit_bookings/web/format.ex:64
-#, elixir-autogen, elixir-format
-msgid "Feb"
-msgstr "veebr"
-
 #: lib/phoenix_kit_bookings/web/public/booking_flow.ex:722
 #, elixir-autogen, elixir-format
 msgid "First day"
@@ -870,25 +850,10 @@ msgstr "Kellaajad"
 msgid "Inactive"
 msgstr "Mitteaktiivne"
 
-#: lib/phoenix_kit_bookings/web/format.ex:63
-#, elixir-autogen, elixir-format
-msgid "Jan"
-msgstr "jaan"
-
 #: lib/phoenix_kit_bookings/web/public/booking_flow.ex:710
 #, elixir-autogen, elixir-format
 msgid "Join waitlist"
 msgstr "Liitu ootejärjekorraga"
-
-#: lib/phoenix_kit_bookings/web/format.ex:69
-#, elixir-autogen, elixir-format
-msgid "Jul"
-msgstr "juuli"
-
-#: lib/phoenix_kit_bookings/web/format.ex:68
-#, elixir-autogen, elixir-format
-msgid "Jun"
-msgstr "juuni"
 
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:873
 #, elixir-autogen, elixir-format
@@ -931,11 +896,6 @@ msgstr "Saad seda broneeringut igal ajal hallata või tühistada (kinnituskiri k
 #, elixir-autogen, elixir-format
 msgid "Manage or cancel: %{url}"
 msgstr "Halda või tühista: %{url}"
-
-#: lib/phoenix_kit_bookings/web/format.ex:65
-#, elixir-autogen, elixir-format
-msgid "Mar"
-msgstr "märts"
 
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:651
 #, elixir-autogen, elixir-format
@@ -1134,16 +1094,6 @@ msgstr "Praegu pole midagi kavas."
 #, elixir-autogen, elixir-format
 msgid "Nothing scheduled right now."
 msgstr "Praegu pole midagi kavas."
-
-#: lib/phoenix_kit_bookings/web/format.ex:73
-#, elixir-autogen, elixir-format
-msgid "Nov"
-msgstr "nov"
-
-#: lib/phoenix_kit_bookings/web/format.ex:72
-#, elixir-autogen, elixir-format
-msgid "Oct"
-msgstr "okt"
 
 #: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:30
 #: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:80
@@ -1422,11 +1372,6 @@ msgstr "Salvesta profiil"
 #, elixir-autogen, elixir-format
 msgid "Save the service first — then availability rules can be added here."
 msgstr "Salvesta esmalt teenus — siis saab siia saadavusreegleid lisada."
-
-#: lib/phoenix_kit_bookings/web/format.ex:71
-#, elixir-autogen, elixir-format
-msgid "Sep"
-msgstr "sept"
 
 #: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:187
 #: lib/phoenix_kit_bookings/web/admin/events_live.ex:347
@@ -1930,7 +1875,7 @@ msgstr "Sinu soov %{service} (%{when}) on vastu võetud ja ootab kinnitust. Saad
 msgid "a regular customer"
 msgstr "püsiklient"
 
-#: lib/phoenix_kit_bookings/web/format.ex:121
+#: lib/phoenix_kit_bookings/web/format.ex:108
 #, elixir-autogen, elixir-format
 msgid "active"
 msgstr "aktiivne"
@@ -1962,7 +1907,7 @@ msgid "by admin"
 msgstr "admini poolt"
 
 #: lib/phoenix_kit_bookings/web/admin/events_live.ex:425
-#: lib/phoenix_kit_bookings/web/format.ex:111
+#: lib/phoenix_kit_bookings/web/format.ex:98
 #, elixir-autogen, elixir-format
 msgid "cancelled"
 msgstr "tühistatud"
@@ -1972,7 +1917,7 @@ msgstr "tühistatud"
 msgid "check-out %{time}"
 msgstr "lahkumine %{time}"
 
-#: lib/phoenix_kit_bookings/web/format.ex:110
+#: lib/phoenix_kit_bookings/web/format.ex:97
 #, elixir-autogen, elixir-format
 msgid "confirmed"
 msgstr "kinnitatud"
@@ -1997,7 +1942,7 @@ msgstr "imporditud (%{source})"
 msgid "in a regular slot"
 msgstr "püsiajal"
 
-#: lib/phoenix_kit_bookings/web/format.ex:122
+#: lib/phoenix_kit_bookings/web/format.ex:109
 #, elixir-autogen, elixir-format
 msgid "inactive"
 msgstr "mitteaktiivne"
@@ -2018,7 +1963,7 @@ msgstr "e-post puudub"
 msgid "not public"
 msgstr "pole avalik"
 
-#: lib/phoenix_kit_bookings/web/format.ex:109
+#: lib/phoenix_kit_bookings/web/format.ex:96
 #, elixir-autogen, elixir-format
 msgid "pending"
 msgstr "ootel"
@@ -2034,7 +1979,7 @@ msgstr "kavas"
 msgid "service capacity"
 msgstr "teenuse mahutavus"
 
-#: lib/phoenix_kit_bookings/web/format.ex:123
+#: lib/phoenix_kit_bookings/web/format.ex:110
 #, elixir-autogen, elixir-format
 msgid "trashed"
 msgstr "prügikastis"
@@ -2049,12 +1994,6 @@ msgstr "piiramatu"
 #, elixir-autogen, elixir-format
 msgid "whole day"
 msgstr "terve päev"
-
-#: lib/phoenix_kit_bookings/web/format.ex:67
-#, elixir-autogen, elixir-format
-msgctxt "month abbreviation"
-msgid "May"
-msgstr "mai"
 
 #: lib/phoenix_kit_bookings/web/public/event_live.ex:208
 #, elixir-autogen, elixir-format

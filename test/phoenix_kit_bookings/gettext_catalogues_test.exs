@@ -66,10 +66,18 @@ defmodule PhoenixKitBookings.GettextCataloguesTest do
            end) =~ "занято"
   end
 
-  test "dates use translated month names" do
-    assert Gettext.with_locale(PhoenixKitBookings.Gettext, "ru", fn ->
-             Format.strftime(~D[2026-05-03], "%d %b %Y")
-           end) == "03 мая 2026"
+  # Core's short in-date month names (a `%b` after the day) come with the
+  # core release after 3.15.0.
+  @tag :needs_unreleased_core
+  test "dates use translated month names, in the form a date takes" do
+    Gettext.with_locale(PhoenixKitWeb.Gettext, "ru", fn ->
+      assert Format.strftime(~D[2026-05-03], "%d %b %Y") == "03 мая 2026"
+      assert Format.strftime(~N[2026-01-15 10:30:00], "%d %b %Y %H:%M") == "15 янв. 2026 10:30"
+    end)
+
+    Gettext.with_locale(PhoenixKitWeb.Gettext, "et", fn ->
+      assert Format.strftime(~D[2026-03-02], "%d %b %Y") == "02 märts 2026"
+    end)
   end
 
   test "components render in the page's language" do

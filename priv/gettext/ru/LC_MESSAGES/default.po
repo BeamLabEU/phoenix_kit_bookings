@@ -235,11 +235,6 @@ msgstr "Применяется к"
 msgid "Approve"
 msgstr "Одобрить"
 
-#: lib/phoenix_kit_bookings/web/format.ex:66
-#, elixir-autogen, elixir-format
-msgid "Apr"
-msgstr "апр"
-
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:1006
 #, elixir-autogen, elixir-format
 msgid "As the service"
@@ -254,11 +249,6 @@ msgstr "Назначено:"
 #, elixir-autogen, elixir-format
 msgid "Assigned: %{name}"
 msgstr "Назначено: %{name}"
-
-#: lib/phoenix_kit_bookings/web/format.ex:70
-#, elixir-autogen, elixir-format
-msgid "Aug"
-msgstr "авг"
 
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:803
 #: lib/phoenix_kit_bookings/web/public/host_live.ex:127
@@ -630,11 +620,6 @@ msgstr "Дни — бронирование на целый день"
 msgid "Deactivate"
 msgstr "Деактивировать"
 
-#: lib/phoenix_kit_bookings/web/format.ex:74
-#, elixir-autogen, elixir-format
-msgid "Dec"
-msgstr "дек"
-
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:629
 #, elixir-autogen, elixir-format
 msgid "Default length (minutes)"
@@ -766,11 +751,6 @@ msgstr "Внешний календарь (импорт iCal)"
 msgid "Extra rates beside the standard price — a trainer's solo-lesson rate, a members' price. Each says who may book at it; customers see only the options they are entitled to."
 msgstr "Дополнительные тарифы помимо стандартной цены — индивидуальное занятие у тренера, цена для участников. Для каждого указано, кто может по нему бронировать; клиенты видят только доступные им варианты."
 
-#: lib/phoenix_kit_bookings/web/format.ex:64
-#, elixir-autogen, elixir-format
-msgid "Feb"
-msgstr "фев"
-
 #: lib/phoenix_kit_bookings/web/public/booking_flow.ex:722
 #, elixir-autogen, elixir-format
 msgid "First day"
@@ -877,25 +857,10 @@ msgstr "Часы"
 msgid "Inactive"
 msgstr "Неактивен"
 
-#: lib/phoenix_kit_bookings/web/format.ex:63
-#, elixir-autogen, elixir-format
-msgid "Jan"
-msgstr "янв"
-
 #: lib/phoenix_kit_bookings/web/public/booking_flow.ex:710
 #, elixir-autogen, elixir-format
 msgid "Join waitlist"
 msgstr "Встать в лист ожидания"
-
-#: lib/phoenix_kit_bookings/web/format.ex:69
-#, elixir-autogen, elixir-format
-msgid "Jul"
-msgstr "июл"
-
-#: lib/phoenix_kit_bookings/web/format.ex:68
-#, elixir-autogen, elixir-format
-msgid "Jun"
-msgstr "июн"
 
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:873
 #, elixir-autogen, elixir-format
@@ -938,11 +903,6 @@ msgstr "Вы можете в любой момент изменить или о�
 #, elixir-autogen, elixir-format
 msgid "Manage or cancel: %{url}"
 msgstr "Изменить или отменить: %{url}"
-
-#: lib/phoenix_kit_bookings/web/format.ex:65
-#, elixir-autogen, elixir-format
-msgid "Mar"
-msgstr "мар"
 
 #: lib/phoenix_kit_bookings/web/admin/service_form_live.ex:651
 #, elixir-autogen, elixir-format
@@ -1141,16 +1101,6 @@ msgstr "Сейчас ничего не запланировано."
 #, elixir-autogen, elixir-format
 msgid "Nothing scheduled right now."
 msgstr "Сейчас ничего не запланировано."
-
-#: lib/phoenix_kit_bookings/web/format.ex:73
-#, elixir-autogen, elixir-format
-msgid "Nov"
-msgstr "ноя"
-
-#: lib/phoenix_kit_bookings/web/format.ex:72
-#, elixir-autogen, elixir-format
-msgid "Oct"
-msgstr "окт"
 
 #: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:30
 #: lib/phoenix_kit_bookings/web/admin/hosts_live.ex:80
@@ -1429,11 +1379,6 @@ msgstr "Сохранить профиль"
 #, elixir-autogen, elixir-format
 msgid "Save the service first — then availability rules can be added here."
 msgstr "Сначала сохраните услугу — затем здесь можно добавить правила доступности."
-
-#: lib/phoenix_kit_bookings/web/format.ex:71
-#, elixir-autogen, elixir-format
-msgid "Sep"
-msgstr "сен"
 
 #: lib/phoenix_kit_bookings/web/admin/bookings_live.ex:187
 #: lib/phoenix_kit_bookings/web/admin/events_live.ex:347
@@ -1937,7 +1882,7 @@ msgstr "Ваша заявка на %{service} (%{when}) получена и ож
 msgid "a regular customer"
 msgstr "постоянный клиент"
 
-#: lib/phoenix_kit_bookings/web/format.ex:121
+#: lib/phoenix_kit_bookings/web/format.ex:108
 #, elixir-autogen, elixir-format
 msgid "active"
 msgstr "активна"
@@ -1969,7 +1914,7 @@ msgid "by admin"
 msgstr "администратором"
 
 #: lib/phoenix_kit_bookings/web/admin/events_live.ex:425
-#: lib/phoenix_kit_bookings/web/format.ex:111
+#: lib/phoenix_kit_bookings/web/format.ex:98
 #, elixir-autogen, elixir-format
 msgid "cancelled"
 msgstr "отменено"
@@ -1979,7 +1924,7 @@ msgstr "отменено"
 msgid "check-out %{time}"
 msgstr "выезд %{time}"
 
-#: lib/phoenix_kit_bookings/web/format.ex:110
+#: lib/phoenix_kit_bookings/web/format.ex:97
 #, elixir-autogen, elixir-format
 msgid "confirmed"
 msgstr "подтверждено"
@@ -2004,7 +1949,7 @@ msgstr "импорт (%{source})"
 msgid "in a regular slot"
 msgstr "в постоянное время"
 
-#: lib/phoenix_kit_bookings/web/format.ex:122
+#: lib/phoenix_kit_bookings/web/format.ex:109
 #, elixir-autogen, elixir-format
 msgid "inactive"
 msgstr "неактивна"
@@ -2025,7 +1970,7 @@ msgstr "без email"
 msgid "not public"
 msgstr "не публичное"
 
-#: lib/phoenix_kit_bookings/web/format.ex:109
+#: lib/phoenix_kit_bookings/web/format.ex:96
 #, elixir-autogen, elixir-format
 msgid "pending"
 msgstr "ожидает"
@@ -2041,7 +1986,7 @@ msgstr "запланировано"
 msgid "service capacity"
 msgstr "вместимость услуги"
 
-#: lib/phoenix_kit_bookings/web/format.ex:123
+#: lib/phoenix_kit_bookings/web/format.ex:110
 #, elixir-autogen, elixir-format
 msgid "trashed"
 msgstr "в корзине"
@@ -2056,12 +2001,6 @@ msgstr "без ограничения"
 #, elixir-autogen, elixir-format
 msgid "whole day"
 msgstr "весь день"
-
-#: lib/phoenix_kit_bookings/web/format.ex:67
-#, elixir-autogen, elixir-format
-msgctxt "month abbreviation"
-msgid "May"
-msgstr "мая"
 
 #: lib/phoenix_kit_bookings/web/public/event_live.ex:208
 #, elixir-autogen, elixir-format

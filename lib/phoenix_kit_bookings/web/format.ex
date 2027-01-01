@@ -54,24 +54,11 @@ defmodule PhoenixKitBookings.Web.Format do
   end
 
   @doc """
-  `Calendar.strftime/3` with the month abbreviations (`%b`) in the page's
-  language.
+  Core's `PhoenixKit.Utils.Date.strftime/2`: month and weekday names in the
+  page's language, and a `%b` after the day in the form a date takes there
+  (ru "03 мая 2026").
   """
-  def strftime(value, format),
-    do: Calendar.strftime(value, format, abbreviated_month_names: &month_abbr/1)
-
-  defp month_abbr(1), do: gettext("Jan")
-  defp month_abbr(2), do: gettext("Feb")
-  defp month_abbr(3), do: gettext("Mar")
-  defp month_abbr(4), do: gettext("Apr")
-  defp month_abbr(5), do: pgettext("month abbreviation", "May")
-  defp month_abbr(6), do: gettext("Jun")
-  defp month_abbr(7), do: gettext("Jul")
-  defp month_abbr(8), do: gettext("Aug")
-  defp month_abbr(9), do: gettext("Sep")
-  defp month_abbr(10), do: gettext("Oct")
-  defp month_abbr(11), do: gettext("Nov")
-  defp month_abbr(12), do: gettext("Dec")
+  defdelegate strftime(value, format), to: PhoenixKit.Utils.Date
 
   @doc "Formats a booking's occupancy for lists, in the site frame."
   def format_range(%Booking{starts_at: %DateTime{} = starts_at} = booking) do
