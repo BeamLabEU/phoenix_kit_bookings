@@ -92,6 +92,11 @@ defmodule PhoenixKitBookings.MixProject do
       # compatible. `core_pin_conformance_test.exs` guards this.
       pk_dep(:phoenix_kit, ">= 3.15.0 and < 4.0.0"),
 
+      # `Pricing.format/2`: amounts as each language writes them. Already in the
+      # tree through core; named here because the module calls it directly and
+      # needs more than core 3.15.0's floor (`{:locale, code}` is 2.2.0).
+      pk_dep(:beamlab_countries, "~> 2.2 and >= 2.2.1"),
+
       # The booking rules engine (BookingConfig / Availability / Constraints /
       # TimeSlots) and calendar UI components.
       pk_dep(:phoenix_live_calendar, "~> 0.5"),

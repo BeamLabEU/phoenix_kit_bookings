@@ -13,6 +13,7 @@ defmodule PhoenixKitBookings.Pricing do
 
   use Gettext, backend: PhoenixKitBookings.Gettext
 
+  alias BeamLabCountries.Formats
   alias PhoenixKitBookings.Schemas.{PriceOption, Service}
 
   @doc """
@@ -60,19 +61,36 @@ defmodule PhoenixKitBookings.Pricing do
   # Flat price — also the degrade path for shape-mismatched price_per.
   def total(%Service{price: price}, _range), do: Decimal.round(price, 2)
 
-  @doc "\"120.00 EUR\" or nil."
+  @doc """
+  An amount as the page's language writes it (`PhoenixKitWeb.Gettext`'s locale,
+  which core sets for a page and a mail): `"€1,234.50"`, et `"1234,50 €"`, with
+  a no-break space; nil for nil. A language without formats of its own is
+  written as English.
+
+  The currency is whatever the admin typed: one the library does not know is
+  written as it is stored (`"5.00 XYZ"`). Decimals are the currency's own, and a
+  stored fraction is never rounded away (`"¥5,000"`, but `"¥1,234.5"`).
+  """
   def format(nil, _currency), do: nil
-  def format(%Decimal{} = total, currency), do: "#{Decimal.to_string(total)} #{currency}"
+
+  def format(%Decimal{} = amount, currency) do
+    opts = [currency: currency, max_decimals: 2]
+    locale = Gettext.get_locale(PhoenixKitWeb.Gettext)
+
+    Formats.format_currency({:locale, locale}, amount, opts) ||
+      Formats.format_currency({:locale, "en"}, amount, opts) ||
+      "#{amount |> Decimal.round(2) |> Decimal.to_string(:normal)} #{currency}"
+  end
 
   @doc """
-  One-line price tag for a service (\"45.00 EUR / hour\"), nil when unpriced.
+  One-line price tag for a service (\"€45.00 / hour\"), nil when unpriced.
   A `price_per` that doesn't fit the service's shape shows the flat amount,
   as `total/2` charges it.
   """
   def tag(%Service{price: nil}), do: nil
 
   def tag(%Service{} = service) do
-    amount = "#{Decimal.to_string(Decimal.round(service.price, 2))} #{service.currency}"
+    amount = format(service.price, service.currency)
 
     case {service.price_per, service.time_unit} do
       {"hour", "minutes"} ->

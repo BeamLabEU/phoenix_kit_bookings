@@ -18,7 +18,8 @@ the admin manages reservations (approval queue, cancel), services
 - **Depends on:** `phoenix_kit` `>= 3.15.0 and < 4.0.0` (Hex; the ecosystem-wide
   minimum core, with the ceiling open across later 3.x
   minors; `core_pin_conformance_test.exs` guards it), `phoenix_live_calendar`
-  `~> 0.5` (hard; the booking rules engine). Staff is read schemalessly, never
+  `~> 0.5` (hard; the booking rules engine), `beamlab_countries` `>= 2.2.1`
+  (how each language writes money). Staff is read schemalessly, never
   depended on.
 - **Consumed by:** nothing yet.
 - **Admin surface:** `admin_tabs/0` registers `Bookings` (`/admin/bookings`,
@@ -345,7 +346,10 @@ Repo-local aliases:
 - Providers: `service.provider_uuid` is a loose staff reference (no FK).
 - Pricing (`Pricing.total/2`): `price × price_per` units, stamped inside the
   create; a `price_per` that does not fit the range shape degrades to the
-  flat price; unpriced services carry no total.
+  flat price; unpriced services carry no total. Amounts are shown
+  through `Pricing.format/2` only: `BeamLabCountries.Formats.format_currency/3` in
+  core's Gettext locale ("€80.00", et "80,00 €", with a no-break space); a currency
+  the library does not know is written as typed.
 - Email (`Notifier` + `ICS`): every send goes through `PhoenixKit.Mailer`
   and is best-effort (rescue + log; a mail failure never fails the
   operation). Confirmation, move and cancellation mails attach an `.ics`

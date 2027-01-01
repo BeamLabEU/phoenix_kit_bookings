@@ -11,17 +11,17 @@
 msgid ""
 msgstr ""
 
-#: lib/phoenix_kit_bookings/pricing.ex:82
+#: lib/phoenix_kit_bookings/pricing.ex:100
 #, elixir-autogen, elixir-format
 msgid "%{amount} / day"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/pricing.ex:79
+#: lib/phoenix_kit_bookings/pricing.ex:97
 #, elixir-autogen, elixir-format
 msgid "%{amount} / hour"
 msgstr ""
 
-#: lib/phoenix_kit_bookings/pricing.ex:85
+#: lib/phoenix_kit_bookings/pricing.ex:103
 #, elixir-autogen, elixir-format
 msgid "%{amount} / night"
 msgstr ""

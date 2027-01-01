@@ -55,7 +55,7 @@ defmodule PhoenixKitBookings.Web.NewPublicLiveTest do
         })
         |> render_submit()
 
-      assert html =~ "30.00 EUR"
+      assert html =~ "€30.00"
       assert [booking] = Bookings.list_bookings(service_uuid: ctx.service.uuid)
       assert booking.price_option_uuid == ctx.solo.uuid
     end
@@ -227,7 +227,7 @@ defmodule PhoenixKitBookings.Web.NewPublicLiveTest do
     test "signing up books a seat; a full event says so", %{conn: conn} = ctx do
       {:ok, view, html} = live(conn, "/bookings/events/#{ctx.event.uuid}")
       assert html =~ "Studio 2"
-      assert html =~ "15.00 EUR"
+      assert html =~ "€15.00"
 
       html =
         view
